@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stock Boundaries">
+<title>Stock Boundaries</title>
+<meta name="claude:search" content="A trading-screen style stock chart tool: a company list on the left, a large chart in the middle with blue and red channel lines for every price swing, entry and exit points and a news-based projection, and a News says panel with Enter and Exit buttons on the right. Lines can be calculated over a chosen time period. A Membership page lets people join with their phone, WhatsApp and stocks; the owner sees the member list with a Send on WhatsApp button. Switches between English, Hebrew, Russian and Arabic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#060c1f);--panel:light-dark(#ffffff,#0d1733);--panel2:light-dark(#f6f8fc,#111e40);--ink:light-dark(#0b1f4b,#e6ebf7);--mute:light-dark(#5a6683,#93a0c0);--line:light-dark(#dbe1ee,#1d2a50);--band:#0b1f4b;--acc:#e0115f;--blue:#1f6feb;--red:#e5383b;--in:#12b76a;--out:#f79009;--pur:#7a5af8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:700}
+button,select,input{font:inherit;font-size:15px}
+button{min-height:42px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:500}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=search],input[type=number],input[type=datetime-local]{min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;font-size:16px}
+.scroll{overflow-x:auto}.note{font-size:13px;color:var(--mute);margin:0}.pos{color:var(--in);font-weight:600}.neg{color:var(--red);font-weight:600}.empty{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}.agrid>.panel{margin:0}
+@media(min-width:1101px){
+ #zoom{gap:6px;flex-wrap:wrap;align-items:center}#zoom button,#zoom select{min-height:34px;padding:0 10px;font-size:14px}
+ #zoom input[type=datetime-local]{width:178px;min-height:34px;font-size:13px;padding:0 6px}#zoom .plbl{gap:4px;font-size:13px}
+ #zoom .plbl:has(#lastonly){font-size:12px}#pinfo{font-size:12px;margin:2px 0 0}#cw{padding:8px 10px}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px}
+.brand{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:700;margin-inline-end:8px;white-space:nowrap}
+.top input,.top select{background:#13285e;border-color:#2c4482;color:#fff}.top input::placeholder{color:#9fb0dc}
+.top #q{flex:1 1 260px}
+.top .cbtn{background:#fff;color:var(--band);font-weight:700;border:0}
+.top .play{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.top .lang{display:flex;gap:6px;align-items:center;font-size:13px;color:#c9d3ee}
+</style>
+<header class="top">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 20 L10 9 L15 15 L25 4" fill="none" stroke="#1f6feb" stroke-width="3"/><path d="M3 25 L10 14 L15 20 L25 9" fill="none" stroke="#e5383b" stroke-width="3"/></svg><span data-i="title">Stock Boundaries</span></div>
+  <input id="q" type="search" data-ph="search_ph" aria-label="Search">
+  <select id="sec" aria-label="Sector"><option value="" data-i="all_sectors"></option></select>
+  <select id="exch" aria-label="Exchange"><option value="" data-i="all_ex"></option><option value="US" data-i="ex_us"></option><option value="TASE" data-i="ex_tase"></option><option value="Commodities" data-i="ex_com"></option></select>
+  <button id="gomem" class="cbtn"></button><button class="play" id="play"></button>
+  <label class="lang"><span data-i="lang"></span><select id="lang"><option value="en">English</option><option value="he">עברית</option><option value="ru">Русский</option><option value="ar">العربية</option></select></label>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:200px minmax(0,1fr) 290px;gap:12px;max-width:1800px;margin:0 auto;padding:12px 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.panel h2{font-size:18px;margin-bottom:8px}
+.clist{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 150px);overflow:auto}
+.clist button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;text-align:start;padding:8px 10px;min-height:56px;height:auto;flex:none;line-height:1.3;background:var(--panel2);border-color:transparent}
+.clist button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;background:var(--panel)}
+.clist b{font-size:15px}.clist small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clist .px{text-align:end;font-weight:600}
+.clist .tag{font-size:12px;color:var(--mute)}
+.pnote{padding:6px 8px;border-radius:8px;font-weight:600}.pnote.real{background:rgba(18,183,106,.12);color:var(--in)}.pnote.sim{background:rgba(247,144,9,.15);color:#b54708}
+.crow{display:flex;gap:6px;align-items:stretch}.crow button{flex:1 1 auto}.crow input{width:22px;height:22px;margin:auto 0;flex:none;accent-color:var(--acc)}
+.lt{display:flex;gap:6px;margin:0 0 6px}.lt button{min-height:34px;padding:0 10px;font-size:14px}.lt button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+@media(max-width:1250px){.crow{flex:0 0 220px}}
+@media(max-width:1250px){.app{grid-template-columns:minmax(0,1fr) 280px}.app>.left{grid-column:1/-1}.clist{flex-direction:row;overflow-x:auto;max-height:none}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="app">
+  <aside class="left panel"><h2 data-i="companies"></h2><div class="lt" id="lt"><button data-l="all" aria-pressed="true" data-i="show_all"></button><button data-l="fav" id="favbtn"></button></div><p class="note" data-i="fav_tip" style="margin:0 0 6px"></p><div class="clist" id="chips"></div><p class="note pnote" id="pnote" style="margin-top:8px"></p></aside>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}.kpis .k{padding:6px 10px}.kpis .k b{font-size:17px}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.k b{display:block;font-size:22px;font-weight:700;line-height:1.25}.k span{font-size:12px;color:var(--mute)}
+.k.hot{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.k.hot b{color:var(--acc)}
+.zoom{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.zoom button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.plbl{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+#cw{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+#cw:fullscreen{background:var(--bg)}#cw:fullscreen #chart{height:calc(100vh - 110px)}
+#chart{height:max(620px,calc(100vh - 200px))}
+.vmode{margin-bottom:10px}.vmode button{min-height:40px;font-weight:700}
+body.vgrid #kpis,body.vgrid #chart,body.vgrid #pinfo,body.vgrid #levels,body.vgrid #fs{display:none}
+body.vgrid #cw{padding:8px 10px}
+#grid:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px;margin-top:12px}
+.gc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 8px 4px;cursor:pointer}
+.gc:hover{border-color:var(--acc)}
+.gh{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:2px 4px 0}.gh b{font-size:17px}.gh .px{margin-inline-start:auto;font-weight:700;font-size:16px}
+.gh small{color:var(--mute);font-size:12px}.gs{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff}.gs.inside{background:#667085}.gs.above{background:var(--blue)}.gs.below{background:var(--red)}.gs.entry{background:var(--in)}.gs.exit{background:var(--out)}
+.gplot{height:240px}.gwrap{position:relative}.gcover{position:absolute;inset:0;z-index:2}
+</style>
+  <main class="center">
+    <div class="lt vmode" id="vmode"><button data-m="one" aria-pressed="true" data-i="vm_one"></button><button data-m="grid" id="vmgrid"></button></div>
+    <div class="kpis" id="kpis"></div>
+    <div id="cw">
+      <div class="zoom" id="zoom"><span class="plbl" data-i="period_lbl"></span><button data-h="24" data-i="d1"></button><button data-h="72" data-i="d3"></button><button data-h="168" data-i="w1" aria-pressed="true"></button><button data-h="336" data-i="w2"></button><button data-h="0" data-i="all"></button>
+        <label class="plbl"><span data-i="from"></span><input type="datetime-local" id="pfrom"></label><label class="plbl"><span data-i="to"></span><input type="datetime-local" id="pto"></label><button id="papply" data-i="use_dates"></button><button id="fs" data-i="fullscreen"></button>
+        <label class="plbl"><span data-i="sf_lbl"></span><select id="sf"><option value="all" data-i="sf_all"></option><option value="fewer" data-i="sf_fewer" selected></option><option value="strong" data-i="sf_strong"></option></select></label>
+        <label class="plbl"><input type="checkbox" id="lastonly" style="width:20px;height:20px;accent-color:var(--acc)"><span data-i="sf_last"></span></label></div>
+      <p class="note" id="pinfo"></p>
+      <div id="chart" dir="ltr"></div>
+    </div>
+    <div id="grid" hidden></div>
+    <p class="note" id="levels" style="margin-top:8px"></p>
+  </main>
+
+<style>
+.side{display:flex;flex-direction:column;gap:14px}
+#decide{border-width:2px;border-color:var(--pur)}
+.dsum{margin:4px 0 12px;font-size:14px}.dsum b{display:block;font-size:24px;margin-bottom:4px}
+.dbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dbtn button{color:#fff;border:0;font-size:16px;font-weight:700;min-height:50px}
+.pj{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--panel2);font-size:14px}.pj p{margin:4px 0}.pjk{display:inline!important;font-size:14px!important;padding:1px 6px;border-radius:6px;color:#fff}.pjk.entry{background:var(--in)}.pjk.exit{background:var(--out)}.pjk.down{background:var(--red)}.pjk.risk{background:var(--acc)}
+.go{background:var(--in)}.stop{background:var(--red)}
+#alerts{max-height:300px;overflow:auto}
+.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}.presets button{min-height:38px;padding:0 10px}.presets button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.rl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;margin:6px 0 10px}.rl b{font-size:17px}
+.meter{position:relative;height:34px;margin:6px 0 4px;border-radius:8px;background:linear-gradient(90deg,rgba(229,56,59,.18) 0 var(--l),var(--panel2) var(--l) var(--r),rgba(31,111,235,.18) var(--r) 100%)}
+.meter i{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);border-radius:2px}.meter span{position:absolute;bottom:-18px;font-size:11px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+</style>
+  <aside class="side">
+    <section class="panel" id="decide"><h2 id="dtitle"></h2><div class="lt" id="pjd" style="flex-wrap:wrap;align-items:center"><span class="plbl" data-i="pj_h"></span><button data-d="1">1</button><button data-d="3" aria-pressed="true">3</button><button data-d="5">5</button><button data-d="7">7</button><span class="plbl" data-i="pj_days"></span><button id="pjupd" data-i="pj_upd"></button></div><div id="dsum" class="dsum"></div>
+      <div class="dbtn"><button id="benter" class="go" data-i="enter_btn"></button><button id="bexit" class="stop" data-i="exit_btn"></button></div>
+      <div id="mine"></div></section>
+  </aside>
+</div>
+
+<style>
+.tabs{max-width:1700px;margin:0 auto 28px;padding:0 16px}
+.tabbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:-1px}
+.tabbar button{border-radius:10px 10px 0 0;border-bottom-color:transparent;font-weight:700;min-height:46px;padding:0 18px}
+.tabbar button[aria-selected=true]{background:var(--panel);border-color:var(--line);border-bottom-color:var(--panel);color:var(--acc)}
+.tabbar button[aria-selected=false]{background:transparent;border-color:transparent;color:var(--mute)}
+.tabpane{background:var(--panel);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:16px}
+.bar{height:8px;border-radius:4px;background:var(--line);position:relative;width:90px}.bar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;color:#fff;white-space:nowrap}.pill.company{background:#475467}.pill.world{background:#1f6feb}.pill.weather{background:#0e9384}
+#news input{width:22px;height:22px;accent-color:var(--acc)}
+#news a{color:inherit}
+.spg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin-bottom:16px}
+.sp h3{font-size:16px;margin-bottom:2px}.sp .note{margin-bottom:8px}
+.sprow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:13px;padding:3px 0}
+.spl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spb{height:14px;background:var(--panel2);border-radius:4px;overflow:hidden}.spb i{display:block;height:100%;border-radius:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:middle}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px 20px;align-items:end}
+.ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+.ctl input[type=range]{accent-color:var(--acc);min-height:32px}
+.ctl .chk{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:42px}
+.ctl .chk input{width:20px;height:20px;accent-color:var(--acc)}
+.cgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px}@media(max-width:900px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.cform{display:flex;flex-direction:column;gap:10px;background:var(--panel2);padding:14px;border-radius:10px}.cform h3{font-size:17px}
+.cform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.cform label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+.cform input:not([type=checkbox]),.cform select{width:100%}.cform input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.cform fieldset{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.cform legend{font-size:13px;color:var(--mute);padding:0 4px}
+.cstocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 8px;max-height:200px;overflow:auto}.cev{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.cprev{white-space:pre-wrap;background:var(--panel2);padding:12px;border-radius:8px;font:14px/1.5 Rubik,sans-serif;margin:6px 0}
+.mstat{margin:0;padding:8px 10px;border-radius:8px;background:var(--panel);font-size:14px}.mstat:empty{display:none}.wsend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:var(--panel);border-inline-start:4px solid #25d366;border-radius:8px;padding:8px 10px;margin-bottom:12px}.wsend small{flex-basis:100%}.madm{background:var(--panel2);border-radius:10px;padding:12px;margin-bottom:16px}.mlist{padding-inline-start:20px;line-height:1.8}.mpill{font-size:11px;background:var(--pur);color:#fff;border-radius:99px;padding:1px 7px;margin-inline-start:6px}
+#m_list .wa{display:inline-flex;align-items:center;min-height:34px;padding:0 10px;border-radius:8px;background:#25d366;color:#fff;font-weight:700;font-size:13px;text-decoration:none}
+#m_list button{min-height:34px;padding:0 10px;font-size:13px}
+#toast{position:fixed;inset-inline-end:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:9;max-width:min(380px,calc(100vw - 32px))}
+#toast div{background:var(--band);color:#fff;border-inline-start:5px solid var(--acc);padding:12px 14px;border-radius:8px;box-shadow:0 6px 24px #0005;font-size:14px}
+</style>
+<section class="tabs">
+  <div class="tabbar" role="tablist" id="tabbar"><button role="tab" aria-selected="true" data-tab="tn" data-i="tab_news"></button><button role="tab" aria-selected="false" data-tab="tt" data-i="tab_trades"></button><button role="tab" aria-selected="false" data-tab="ta" data-i="tab_alerts"></button><button role="tab" aria-selected="false" data-tab="ts" data-i="tab_set"></button><button role="tab" aria-selected="false" data-tab="tm_" data-i="tab_mem"></button></div>
+  <div class="tabpane" id="tn"><div id="spread" class="spg"></div><p class="note" id="newsnote" style="margin-bottom:10px"></p><div class="scroll"><table class="stack" id="news"></table></div></div>
+  <div class="tabpane" id="tt" hidden><div id="trades"></div></div>
+  <div class="tabpane" id="ta" hidden><div class="agrid">
+    <section class="panel" id="rule"><h2 id="rtitle"></h2>
+      <p class="note" style="font-size:14px;color:var(--ink)" data-i="r_what"></p>
+      <div class="presets" id="presets"><button data-v="0.001">0.001%</button><button data-v="1">1%</button><button data-v="5">5%</button><button data-v="15">15%</button>
+        <label class="plbl"><span data-i="r_custom"></span><input type="number" id="thr" value="15" step="0.5" min="0" style="width:90px"></label></div>
+      <div id="rlevels"></div>
+      <p class="note" data-i="r_note"></p></section>
+    <section class="panel" id="alpanel"><h2 data-i="alerts"></h2>
+      <label class="plbl" style="margin-bottom:8px"><span data-i="show"></span><select id="af"><option value="all" data-i="all_co"></option><option value="cur" data-i="cur_co"></option><option value="fav" data-i="fav_co"></option></select></label>
+      <div id="alerts"></div></section>
+  </div></div>
+  <div class="tabpane" id="tm_" hidden>
+    <div class="cgrid">
+      <form id="mform" class="cform" autocomplete="off">
+        <h3 id="m_title"></h3><p class="note" style="color:var(--ink);font-size:14px" data-i="m_intro"></p>
+        <p id="m_status" class="mstat"></p>
+        <label><span data-i="cf_name"></span><input id="m_name" required maxlength="80"></label>
+        <label><span data-i="m_country"></span><select id="m_country" required></select></label>
+        <label><span data-i="cf_phone"></span><input id="m_phone" type="tel" inputmode="tel" placeholder="+972501234567" maxlength="20" dir="ltr"></label>
+        <label><span data-i="cf_channel"></span><select id="m_channel"><option value="whatsapp" selected>WhatsApp</option><option value="sms">SMS</option><option value="telegram">Telegram</option></select></label>
+        <label><span data-i="cf_lang"></span><select id="m_lang"><option value="he">עברית</option><option value="en">English</option><option value="ru">Русский</option><option value="ar">العربية</option></select></label>
+        <fieldset><legend data-i="cf_stocks"></legend><input id="m_q" type="search" data-ph="cf_search" aria-label="search"><div id="m_stocks" class="cstocks"></div></fieldset>
+        <fieldset><legend data-i="cf_events"></legend><div class="cev" id="m_ev">
+          <label class="chk"><input type="checkbox" value="entry" checked><span data-i="lg_entry"></span></label><label class="chk"><input type="checkbox" value="exit" checked><span data-i="lg_exit"></span></label>
+          <label class="chk"><input type="checkbox" value="breakout" checked><span data-i="cf_break"></span></label><label class="chk"><input type="checkbox" value="news"><span data-i="lg_news"></span></label><label class="chk"><input type="checkbox" value="status" checked><span data-i="cf_status"></span></label></div></fieldset>
+        <label class="chk"><input type="checkbox" id="m_consent"><span data-i="m_consent"></span></label>
+        <div class="dbtn"><button type="submit" class="go" id="m_save"></button><button type="button" id="m_leave" class="stop" data-i="m_leave" hidden></button></div>
+        <p class="note" id="m_msg" role="status"></p>
+      </form>
+      <div><section id="m_adm" hidden class="madm"><div class="wsend"><b data-i="ws_title"></b><span dir="ltr">+1 555 144 7852</span><small class="note" data-i="ws_note"></small></div><h3 data-i="ml_title"></h3><p class="note" id="m_count"></p><p class="note" data-i="ml_where"></p><div class="scroll" id="m_list"></div><button id="m_copy" data-i="ml_copy" style="margin-top:8px"></button></section><h3 data-i="m_what"></h3><ul class="mlist"><li data-i="m_b1"></li><li data-i="m_b2"></li><li data-i="m_b3"></li><li data-i="m_b4"></li></ul><p class="note" id="m_owner"></p></div>
+    </div>
+  </div>
+  <div class="tabpane" id="ts" hidden>
+    <div class="ctl">
+      <label><span data-i="s_lines"></span><select id="lm"><option value="swing" data-i="opt_swing"></option><option value="one" data-i="opt_one"></option></select></label>
+      <label id="msw"><span data-i="s_minswing"></span><input type="number" id="ms" value="2" step="0.5" min="0"></label>
+      <label><span><span data-i="s_pivot"></span>: <output id="pwv">5</output></span><input type="range" id="pw" min="2" max="15" value="5"></label>
+      <label id="puw"><span><span data-i="s_pivots"></span>: <output id="puv">3</output></span><input type="range" id="pu" min="2" max="8" value="3"></label>
+      <label><span data-i="s_entry"></span><select id="ent"><option value="breakout" data-i="opt_e_break"></option><option value="swinglow" data-i="opt_e_low"></option><option value="bounce" data-i="opt_e_bounce"></option></select></label>
+      <label><span data-i="s_exit"></span><select id="exr"><option value="swingmin" data-i="opt_x_min"></option><option value="peak" data-i="opt_x_peak"></option><option value="target" data-i="opt_x_target"></option></select></label>
+      <label class="chk"><input type="checkbox" id="tc" checked><span data-i="s_tc"></span></label>
+      <label class="chk"><input type="checkbox" id="ep"><span data-i="s_ep"></span></label>
+      <label class="chk"><input type="checkbox" id="zz"><span data-i="s_zz"></span></label>
+      <label class="chk"><input type="checkbox" id="snd" checked><span data-i="s_snd"></span></label>
+      <label><span data-i="s_csv"></span><input type="file" id="csv" accept=".csv,text/csv"></label>
+    </div>
+    <p class="note" style="margin-top:14px" data-i="sim_note"></p>
+  </div>
+</section>
+<style>
+.bnav{display:none}
+#welcome{position:fixed;inset:0;z-index:30;overflow:auto;background:linear-gradient(160deg,#0b1f4b 0%,#132c6b 55%,#3b1d5e 100%);color:#fff;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+#welcome[hidden]{display:none}
+.wl-in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.wl-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.wl-top .brand{font-size:19px}
+.wl-top select{background:#13285e;border-color:#2c4482;color:#fff;min-height:40px}
+#welcome h1{font-size:clamp(26px,7vw,36px);margin-top:8px}.wl-sub{margin:0;color:#c9d3ee;font-size:16px}
+.wl-b{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.wl-b li{display:flex;gap:10px;align-items:center;font-size:15px}.wl-b i{flex:none;width:12px;height:12px;border-radius:50%}
+#welcome .cform{background:var(--panel);color:var(--ink);border-radius:14px;box-shadow:0 10px 40px #0006}
+.wl-skip{background:transparent;border:1px solid #ffffff55;color:#fff;min-height:48px;border-radius:12px}
+@media(max-width:1100px){
+ .app{grid-template-columns:minmax(0,1fr)!important}
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .top{padding:calc(8px + env(safe-area-inset-top)) 12px 8px;gap:8px}.brand{font-size:17px}.brand svg{width:24px;height:24px}
+ .top .lang>span,#gomem{display:none}.top .play{min-height:38px;padding:0 12px;margin-inline-start:auto}.top .lang select{min-height:38px}
+ body:not([data-mv=stocks]) #q,body:not([data-mv=stocks]) #sec,body:not([data-mv=stocks]) #exch{display:none}
+ .top #q{flex:1 1 100%;order:5}.top #sec,.top #exch{flex:1 1 40%;order:6}
+ .app{padding:10px;gap:10px}.tabs{padding:0 10px;margin-bottom:10px}
+ body[data-mv] .app>.left,body[data-mv] .center,body[data-mv] #decide,body[data-mv] .tabs{display:none}
+ body[data-mv=stocks] .app>.left,body[data-mv=chart] .center,body[data-mv=chart] #decide,body[data-mv=alerts] .tabs,body[data-mv=news] .tabs,body[data-mv=me] .tabs{display:block}
+ body[data-mv=stocks] .clist{flex-direction:column;overflow:visible;max-height:none}body[data-mv=stocks] .crow{flex:none}
+ body[data-mv=news] .app,body[data-mv=me] .app,body[data-mv=alerts] .app{display:none}
+ body[data-mv=me] .tabbar,body[data-mv=alerts] .tabbar{display:none}body[data-mv=me] .tabpane{border-radius:12px}
+ .kpis{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.k{padding:6px 8px;border-radius:8px}.k b{font-size:16px}.k span{font-size:11px;line-height:1.25;display:block}
+ #pinfo{font-size:12px}
+ .zoom{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.zoom>*{flex:none}
+ #cw{padding:6px;border-radius:10px}#chart{height:min(62vh,560px)}
+ #alerts{max-height:none}
+ .tabbar{flex-wrap:nowrap;overflow-x:auto}.tabbar button{padding:0 12px;flex:none}
+ .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset-inline:0;bottom:0;z-index:8;background:var(--panel);border-top:1px solid var(--line);padding:4px 4px env(safe-area-inset-bottom);box-shadow:0 -4px 18px #0002}
+ .bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:0;background:none;color:var(--mute);font-size:12px;padding:0}
+ .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .bnav button[aria-pressed=true]{color:var(--acc)}.bnav button[aria-pressed=true] svg{stroke-width:2.4}
+ #toast{bottom:calc(76px + env(safe-area-inset-bottom));inset-inline:12px;max-width:none}
+ .dbtn button{min-height:54px}
+}
+</style>
+<nav class="bnav" id="bnav" aria-label="Sections"><button data-v="stocks" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i="nv_stocks"></span></button><button data-v="chart" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M3 21h18"/></svg><span data-i="nv_chart"></span></button><button data-v="alerts" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span data-i="nv_alerts"></span></button><button data-v="news" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg><span data-i="nv_news"></span></button><button data-v="me" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span data-i="nv_me"></span></button></nav>
+<div id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="wl_h">
+  <div class="wl-in">
+    <div class="wl-top"><div class="brand"><svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 20 L10 9 L15 15 L25 4" fill="none" stroke="#5b9bff" stroke-width="3"/><path d="M3 25 L10 14 L15 20 L25 9" fill="none" stroke="#ff6b6e" stroke-width="3"/></svg><span>Stock Boundaries</span></div>
+      <select id="wl_lang" aria-label="Language"><option value="en">English</option><option value="he">עברית</option><option value="ru">Русский</option><option value="ar">العربية</option></select></div>
+    <h1 id="wl_h" data-i="wl_title"></h1><p class="wl-sub" data-i="wl_sub"></p>
+    <ul class="wl-b"><li><i style="background:#1f6feb"></i><span data-i="wl_b1"></span></li><li><i style="background:#25d366"></i><span data-i="wl_b2"></span></li><li><i style="background:#f79009"></i><span data-i="wl_b3"></span></li></ul>
+    <div id="wl_form"></div>
+    <button id="wl_skip" class="wl-skip" data-i="wl_skip"></button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+{
+const I18N={
+en:{m_web_note:"Fill in your details and press Join. WhatsApp opens with your details ready – press Send, and Linda adds you to the alerts.",m_web_sent:"Almost done – press Send in WhatsApp so Linda can add you.",tab_alerts:"Alerts & 15% rule",replay:"▶ Replay",replay_on:"Replaying the chosen period candle by candle – watch how the lines and signals formed.",replay_done:"Replay finished. Newest real data loaded.",date_out:"No price data for those dates. Data covers {0} – {1}.",real_prices:"✓ Real prices and news (Yahoo Finance, Google News) · updated {0} · {1} of {2} companies",real_some_sim:"Companies without real data show practice prices.",sim_prices:"⚠ Practice prices, not real. Real data is loading…",vm_one:"One chart",vm_grid:"▦ All charts · My list ({0})",vm_empty:"Tick ☑ the companies you want in the list, and a chart for each one appears here.",clear_f:"Clear search",fav_synced:"WhatsApp alerts now follow: {0}",ws_title:'WhatsApp sender:',nv_stocks:"Stocks",nv_chart:"Chart",nv_alerts:"Alerts",nv_news:"News",nv_me:"Me",wl_title:"Get stock alerts on WhatsApp",wl_sub:"Join Stock Boundaries free. Pick your stocks and we message you when to enter and when to exit.",wl_b1:"Blue and red channel lines on every price swing",wl_b2:"Entry and exit alerts straight to WhatsApp",wl_b3:"World news and weather that move your stocks",wl_skip:"Not now, show me the charts",cf_status:"Daily 'still running' message",ws_note:"Meta test number of your Stock Boundaries business (up to 5 verified phones). Alerts are sent automatically from GitHub every 15 minutes on weekdays, plus a daily \"running\" message. Template stock_alert is in review at Meta; until then members get text messages for 24 hours after they write to this number.",m_country:'Country',m_phone_country:'The phone number should start with {1} for {0}.',ml_title:'Your members',ml_count:'{0} members',ml_since:'Since',ml_empty:'No members yet. Share this page and people can press Join.',ml_removed:'Member removed',ml_copy:'Copy member list for the desktop app',ml_where:'Saved in this page’s private database on Claude (not on your computer). Only you see this list; each member sees only their own details.',join_btn:'👤 Join',my_btn:'👤 My membership',tab_mem:'👤 Membership',m_title_join:'Become a member',m_title_me:'Your membership',m_intro:'Members get entry and exit alerts on their phone for the stocks they choose, in their language.',m_since:'You are a member since {0}.',m_save:'Join',m_update:'Save changes',m_leave:'Cancel membership',m_left:'Your membership was cancelled. You will not get more messages.',m_joined:'Welcome {0}! You are now a member.',m_need_access:'To join, the owner must share this page with you with permission to save, and you need to be signed in to Claude.',m_owner_note:'You are the owner. People you share this page with can join here; they appear on your Customers page with a “member” label.',m_member:'member',m_err:'Could not save. Ask the owner for permission to save on this page.',m_consent:'I agree to receive these alerts on my phone. I can stop at any time by replying STOP.',m_what:'What members get',m_b1:'Entry and exit alerts for the stocks you choose',m_b2:'Strong breakout alerts (15% beyond the line)',m_b3:'Messages in your language: Hebrew, English, Russian or Arabic',m_b4:'Only you and the owner can see your phone number',pj_made:'Fixed line, made {0} at {1}.',pj_upd:'↻ Update projection',pj_updated:'Projection redrawn from the latest candle',cl_wa:'Send on WhatsApp',cl_wa_how:'“Send on WhatsApp” opens WhatsApp with this message ready for that customer: you press Send. To send automatically, without pressing anything, the desktop app uses a WhatsApp Business sender through Twilio.',cust_btn:'📱 Customers',tab_cust:'📱 Customers (phone alerts)',cf_new:'Add a customer',cf_edit:'Edit {0}',cf_name:'Name',cf_phone:'Phone number',cf_phone_help:'With country code, e.g. +972501234567. For Telegram: leave empty – the customer joins through your bot.',cf_channel:'Send by',cf_lang:'Message language',cf_stocks:'Stocks to follow',cf_all:'All stocks',cf_search:'Search stocks…',cf_events:'Send these alerts',cf_break:'Breakout (15%)',cf_consent:'The customer agreed to receive these messages',cf_save:'Save customer',cf_cancel:'Clear',cf_bad_phone:'Enter the phone with country code, e.g. +972501234567',cf_need_consent:'Tick that the customer agreed to receive messages.',cf_need_stock:'Pick at least one stock, or All stocks.',cf_saved:'Saved {0}',cf_err:'Could not save – try again.',cl_title:'Your customers',cl_empty:'No customers yet. Add the first one with the form.',cl_edit:'Edit',cl_del:'Delete',cl_sure:'Sure?',cl_off:'off',cl_preview:'Message preview',cl_how:'The messages are sent by the desktop app (Stock-Boundaries.zip) running on your computer: SMS and WhatsApp through Twilio, Telegram through your bot. Copy the list and paste it on its Customers page.',cl_copy:'Copy list for the desktop app',cl_copied:'Copied {0} customers',cl_copy_fail:'Copy is blocked here',cl_saved_db:'Saved in this page’s database – only you (and editors you invite) can see it.',cl_saved_local:'Saved in this browser only.',more_src:'+{0} more outlets with 1 story each',sp_title:'How widely each story was reported',sp_sub:'Number of news outlets that carried each story. Hover a bar to see them.',sp_pos:'positive',sp_neg:'negative',sp_neu:'neutral',src_title:'Where the news comes from',src_sub:'Stories per outlet',th_by:'Reported by',sp_w:' Stories reported by more outlets weigh more in the projection (×1 for one outlet, ×1.5 for four, ×1.75 for eight).',pj_h:'Projection:',pj_days:'days ahead',show_all:'All',my_list:'My list',my_co:'★ My list ({0})',fav_co:'My list (several companies)',fav_tip:'Tick several companies to build My list. Play live watches all of them.',no_fav:'Tick the box next to companies to add them to My list.',pj_entry:'PROJECTED ENTRY',pj_exit:'PROJECTED EXIT',pj_down:'PROJECTED BREAKDOWN',pj_risk:'EXIT RISK',lg_pj:'Projected entry / exit',pj_why_blue:'news path crosses above the blue line',pj_why_red:'news path crosses below the red line',pj_why_stop:'news path falls below your exit level (swing minimum)',pj_why_risk:'the low edge of the projection range touches your exit level',pj_line:'around {0} at about {1}: {2}.',pj_none:'In the next {0} days the news path stays between the lines: no projected entry or exit.',sf_lbl:'Signals',sf_all:'Every signal',sf_fewer:'Fewer (confirmed)',sf_strong:'Only strong',sf_last:'Show only the latest trade',r_title:'Alert rule: {0}% beyond the line',r_what:'You get an alert only when the price moves this far outside the channel: above the blue line by this % (strong breakout up) or below the red line by this % (strong breakdown). Small touches of the lines do not alert. Entry and exit signals still use the exact lines.',r_custom:'Other %',r_up:'Alert above',r_dn:'Alert below',r_up_how:'blue line {0} + {1}%',r_dn_how:'red line {0} − {1}%',r_away:'from now',r_now_in:'Now: inside the alert zone, no alert.',r_now_out:'Now: beyond the alert level, alert fired.',r_note:'15% is a big move for most stocks (several weeks of normal swings) and is rare on hourly candles; for indexes or oil, 3–5% already counts as large. Use 0.001% to be told about every touch.',future:'FUTURE (projection) →',dir:'ltr',loc:'en-GB',title:'Stock Boundaries',search_ph:'Search company or ticker (oil, bank, NVDA…)',all_sectors:'All sectors',all_ex:'All exchanges',ex_us:'US (NASDAQ / NYSE)',ex_tase:'Tel Aviv (TASE)',ex_com:'Commodities',
+play:'▶ Play live',pause:'❚❚ Pause',companies:'Companies',no_match:'No company matches',more:'+{0} more – refine the search',your_file:'Your file',
+period_lbl:'Calculate the lines over',d1:'1 day',d3:'3 days',w1:'1 week',w2:'2 weeks',all:'All',from:'From',to:'To',use_dates:'Use dates',fullscreen:'Full screen',exit_fs:'Exit full screen',
+pinfo:'Lines calculated from {0} to {1} ({2} candles).',pinfo_past:' A past period: the faded candles after it show what happened next.',
+last_candle:'last candle',blue_now:'Blue line now',red_now:'Red line now',from_price:'from price',status:'Status',above:'Above blue ▲',below:'Below red ▼',inside:'Inside',no_breakout:'no breakout',beyond:'beyond the line',
+entry_trigger:'Entry trigger',exit_stop:'Exit stop',entry_zone:'Entry zone',exit_target:'Exit target',sugg_exit:'Suggested exit (swing min)',in_trade_since:'In trade since {0}, {1}',
+lv_swing:'Lines follow the current swing (from the last peak or low). ',ent_breakout:'Entry: a candle closes above the blue line. ',ent_swinglow:'Entry: each swing minimum, confirmed when price closes {0}% above it. ',ent_bounce:'Entry: price touches the red line and closes back above it. ',
+ex_swingmin:'Exit: a close below the latest swing minimum (the pink step line moves up to each higher minimum).',ex_peak:'Exit: each swing peak, confirmed when price closes {0}% below it; the pink line stays as protection.',ex_target:"Exit: the trade channel's blue line, with the pink line as protection.",not_advice:' Not investment advice.',
+lg_blue_each:'Blue (each swing)',lg_red_each:'Red (each swing)',lg_blue_cur:'Blue (current swing)',lg_red_cur:'Red (current swing)',lg_blue:'Blue (upper)',lg_red:'Red (lower)',lg_peakline:'Line at each peak',lg_lowline:'Line at each low',lg_max:'Max points',lg_min:'Min points',
+lg_trade:'Trade channel (entry → exit)',lg_open:'Open trade channel',lg_minpeak:'Swing min → peak',lg_exitlvl:'Exit level (swing minimum)',lg_swingmin:'Swing minimum',lg_proj_range:'News projection range',lg_proj:'News projection',lg_mine:'Your decisions',lg_entry:'Entry',lg_exit:'Exit',lg_news:'News',lg_after:'After the period',
+t_entry:'ENTRY',t_exit:'EXIT',t_sugg:'SUGGESTED EXIT',t_news:'NEWS',t_you_in:'YOU ENTERED',t_you_out:'YOU EXITED',t_minpeak:'MIN→PEAK',
+w_above:'close above blue line',w_bounce:'bounce off red line',w_swinglow:'swing minimum {0} confirmed',w_below_min:'closed below the last swing minimum',w_peak:'swing peak {0} confirmed',w_target:"reached the trade's blue line",
+alerts:'Alerts',show:'Show',all_co:'All companies',cur_co:'Only the company on the chart',no_alerts:'No alerts yet. Press Play live and wait for the price to cross a line.',th_candle:'Candle',th_stock:'Stock',th_type:'Type',th_msg:'Message',
+a_break:'Breakout',a_above:'broke ABOVE the blue line: {0} is {1}% over {2}',a_below:'broke BELOW the red line: {0} is {1}% under {2}',a_signal:'{0} signal at {1} ({2})',
+tab_news:'News',tab_trades:'Entry & exit',tab_set:'Settings',open_since:'Open since {0} at {1}:',trades_sum:'{0} trades · win rate {1}% · total',th_entry:'Entry',th_exit:'Exit',th_result:'Result',th_why:'Why exit',no_trades:'No completed entry/exit pairs yet.',
+news_says:'News says',lean_UP:'Lean UP',lean_DOWN:'Lean DOWN',lean_SIDEWAYS:'Lean SIDEWAYS',lean_txt:'over the next {0} days (to {1}). {2} positive, {3} negative, {4} switched off. The purple dashed line on the chart shows the path.',no_news_co:'No headlines for this company in the browser version. The desktop app loads real news for every company.',
+newsnote_real:'Real headlines from 29 Nov to 11 Dec 2026 (shortened, in English), on simulated prices. ',newsnote_sample:'Sample headlines (English). ',newsnote_rest:'Each headline pushes the projection by tone × weight × typical daily move ({0}%), fading with age (half-life 3 days). Untick a headline you don\'t believe and the projection updates.',
+th_use:'Use',th_when:'When',th_head:'Headline',th_tone:'Tone',th_push:'Push',th_actual:'Actual after',pending:'pending',cat_company:'Company',cat_world:'World',cat_weather:'Weather',
+enter_btn:'Enter (buy) now',exit_btn:'Exit now',your_dec:'Your decisions',th_dec:'Decision',th_price:'Price',th_newssaid:'News said',th_since:'Since then',entered:'Entered',exited:'Exited',gain:'gain',saved:'saved',toast_dec:'{0}: you {1} at {2}',
+s_lines:'Lines',opt_swing:'Channel for each swing',opt_one:'One channel for the whole period',s_minswing:'Min swing size (%)',s_pivot:'Pivot strength',s_pivots:'Pivots per line',s_thr:'Alert beyond line (%)',s_entry:'Entry',opt_e_break:'Close above blue line',opt_e_low:'At each swing minimum',opt_e_bounce:'Bounce off red line',
+s_exit:'Exit',opt_x_min:'Close below last swing minimum',opt_x_peak:'At each swing peak',opt_x_target:'Trade channel blue line',s_tc:'Channel from entry to exit',s_ep:'Parallel line at every peak (one-channel mode)',s_zz:'Connect max/min points',s_snd:'Sound on alert',s_csv:'Your own prices (CSV: Date,Open,High,Low,Close)',
+sim_note:"Prices (hourly candles, Yahoo Finance) and news (Yahoo, Google News, weather) are real. They are fetched by your GitHub every hour on trading days and published with this page. Prices of Tel Aviv stocks are in agorot (7,460 = ₪74.60).",csv_err:'CSV needs columns Date, Open, High, Low, Close',csv_rows:'Need at least 30 rows of prices',csv_loaded:'Loaded {0} candles for {1}',date_err:'Pick a From date before the To date',fs_err:'Full screen is not allowed here',lang:'Language'},
+
+he:{m_web_note:"מלאו את הפרטים ולחצו הצטרפות. וואטסאפ ייפתח עם הפרטים מוכנים – לחצו שלח, ולינדה תוסיף אתכם להתראות.",m_web_sent:"כמעט סיימנו – לחצו שלח בוואטסאפ כדי שלינדה תוסיף אתכם.",tab_alerts:"התראות וכלל 15%",replay:"▶ הפעל מחדש",replay_on:"מריץ מחדש את התקופה שנבחרה נר אחר נר – רואים איך הקווים והאותות נוצרו.",replay_done:"ההרצה הסתיימה. נטענו הנתונים האמיתיים העדכניים.",date_out:"אין נתוני מחיר לתאריכים האלה. הנתונים מכסים {0} – {1}.",real_prices:"✓ מחירים וחדשות אמיתיים (Yahoo Finance, Google News) · עודכן {0} · {1} מתוך {2} חברות",real_some_sim:"חברות בלי נתונים אמיתיים מציגות מחירי תרגול.",sim_prices:"⚠ מחירי תרגול, לא אמיתיים. הנתונים האמיתיים נטענים…",vm_one:"גרף אחד",vm_grid:"▦ כל הגרפים · הרשימה שלי ({0})",vm_empty:"סמנו ☑ את החברות ברשימה, ולכל אחת יופיע כאן גרף.",clear_f:"נקה חיפוש",fav_synced:"התראות הוואטסאפ עוקבות עכשיו אחרי: {0}",ws_title:'שולח וואטסאפ:',nv_stocks:"מניות",nv_chart:"גרף",nv_alerts:"התראות",nv_news:"חדשות",nv_me:"אני",wl_title:"התראות מניות בוואטסאפ",wl_sub:"הצטרפו ל-Stock Boundaries בחינם. בחרו מניות ונשלח לכם הודעה מתי להיכנס ומתי לצאת.",wl_b1:"קווי ערוץ כחול ואדום לכל תנודת מחיר",wl_b2:"התראות כניסה ויציאה ישר לוואטסאפ",wl_b3:"חדשות עולם ומזג אוויר שמזיזים את המניות שלכם",wl_skip:"לא עכשיו, הראו לי את הגרפים",cf_status:"הודעה יומית \"המערכת פועלת\"",ws_note:"מספר הבדיקה של Meta לעסק Stock Boundaries (עד 5 טלפונים מאומתים). ההתראות נשלחות אוטומטית מ-GitHub כל 15 דקות בימי חול, ובנוסף הודעה יומית \"פועל\". התבנית stock_alert בבדיקה אצל Meta; עד לאישור חברים מקבלים הודעות טקסט במשך 24 שעות אחרי שכתבו למספר הזה.",m_country:'מדינה',m_phone_country:'מספר הטלפון צריך להתחיל ב-{1} עבור {0}.',ml_title:'המנויים שלך',ml_count:'{0} מנויים',ml_since:'מאז',ml_empty:'אין עדיין מנויים. שתפו את העמוד ואנשים יוכלו ללחוץ הצטרפות.',ml_removed:'המנוי הוסר',ml_copy:'העתק רשימת מנויים לאפליקציית המחשב',ml_where:'נשמר במסד הנתונים הפרטי של העמוד ב-Claude (לא במחשב שלך). רק את/ה רואה את הרשימה; כל מנוי רואה רק את הפרטים שלו.',join_btn:'👤 הצטרפות',my_btn:'👤 המנוי שלי',tab_mem:'👤 מנוי',m_title_join:'הצטרפות כמנוי',m_title_me:'המנוי שלך',m_intro:'מנויים מקבלים התראות כניסה ויציאה לטלפון על המניות שבחרו, בשפה שלהם.',m_since:'את/ה מנוי/ה מאז {0}.',m_save:'הצטרף',m_update:'שמור שינויים',m_leave:'ביטול המנוי',m_left:'המנוי בוטל. לא יישלחו עוד הודעות.',m_joined:'ברוכים הבאים {0}! את/ה עכשיו מנוי/ה.',m_need_access:'כדי להצטרף, הבעלים צריך לשתף איתך את העמוד עם הרשאה לשמור, ועליך להיות מחובר/ת ל-Claude.',m_owner_note:'את/ה הבעלים. אנשים שתשתף/י איתם את העמוד יכולים להצטרף כאן; הם יופיעו בעמוד הלקוחות עם התווית „מנוי”.',m_member:'מנוי',m_err:'השמירה נכשלה. בקשו מהבעלים הרשאה לשמור בעמוד.',m_consent:'אני מסכים/ה לקבל התראות אלה לטלפון. אפשר להפסיק בכל רגע בתשובה STOP.',m_what:'מה מקבלים המנויים',m_b1:'התראות כניסה ויציאה על המניות שבחרתם',m_b2:'התראות פריצה חזקה (15% מעבר לקו)',m_b3:'הודעות בשפה שלכם: עברית, אנגלית, רוסית או ערבית',m_b4:'רק אתם והבעלים רואים את מספר הטלפון',pj_made:'קו קבוע, נוצר {0} ב-{1}.',pj_upd:'↻ עדכן תחזית',pj_updated:'התחזית צוירה מחדש מהנר האחרון',cl_wa:'שלח בוואטסאפ',cl_wa_how:'„שלח בוואטסאפ” פותח את וואטסאפ עם ההודעה מוכנה ללקוח: אתם לוחצים שליחה. לשליחה אוטומטית, בלי ללחוץ, אפליקציית המחשב משתמשת בשולח WhatsApp Business דרך Twilio.',cust_btn:'📱 לקוחות',tab_cust:'📱 לקוחות (התראות לטלפון)',cf_new:'הוספת לקוח',cf_edit:'עריכת {0}',cf_name:'שם',cf_phone:'מספר טלפון',cf_phone_help:'עם קידומת מדינה, למשל ‎+972501234567. לטלגרם: השאירו ריק – הלקוח מצטרף דרך הבוט.',cf_channel:'שליחה ב-',cf_lang:'שפת ההודעה',cf_stocks:'מניות למעקב',cf_all:'כל המניות',cf_search:'חיפוש מניות…',cf_events:'שלח את ההתראות האלה',cf_break:'פריצה (15%)',cf_consent:'הלקוח הסכים לקבל הודעות אלה',cf_save:'שמור לקוח',cf_cancel:'נקה',cf_bad_phone:'הזינו טלפון עם קידומת מדינה, למשל ‎+972501234567',cf_need_consent:'סמנו שהלקוח הסכים לקבל הודעות.',cf_need_stock:'בחרו לפחות מניה אחת, או כל המניות.',cf_saved:'{0} נשמר',cf_err:'השמירה נכשלה – נסו שוב.',cl_title:'הלקוחות שלך',cl_empty:'אין עדיין לקוחות. הוסיפו את הראשון בטופס.',cl_edit:'עריכה',cl_del:'מחיקה',cl_sure:'בטוח?',cl_off:'כבוי',cl_preview:'תצוגה מקדימה של ההודעה',cl_how:'ההודעות נשלחות מאפליקציית המחשב (Stock-Boundaries.zip) במחשב שלך: SMS ו-WhatsApp דרך Twilio, טלגרם דרך הבוט. העתיקו את הרשימה והדביקו בעמוד הלקוחות שלה.',cl_copy:'העתק רשימה לאפליקציית המחשב',cl_copied:'הועתקו {0} לקוחות',cl_copy_fail:'ההעתקה חסומה כאן',cl_saved_db:'נשמר במסד הנתונים של העמוד – רק את/ה (ועורכים שהזמנת) רואים.',cl_saved_local:'נשמר בדפדפן הזה בלבד.',more_src:'+{0} מקורות נוספים עם סיפור אחד כל אחד',sp_title:'כמה רחב דווח כל סיפור',sp_sub:'מספר כלי התקשורת שפרסמו כל סיפור. רחפו מעל פס כדי לראות אותם.',sp_pos:'חיובי',sp_neg:'שלילי',sp_neu:'ניטרלי',src_title:'מאיפה החדשות מגיעות',src_sub:'סיפורים לכל מקור',th_by:'דווח ע״י',sp_w:' סיפורים שדווחו ביותר מקורות משפיעים יותר על התחזית (×1 למקור אחד, ×1.5 לארבעה, ×1.75 לשמונה).',pj_h:'תחזית:',pj_days:'ימים קדימה',show_all:'הכל',my_list:'הרשימה שלי',my_co:'★ הרשימה שלי ({0})',fav_co:'הרשימה שלי (כמה חברות)',fav_tip:'סמנו כמה חברות כדי לבנות את הרשימה שלכם. הפעלה חיה עוקבת אחרי כולן.',no_fav:'סמנו את התיבה ליד חברות כדי להוסיף אותן לרשימה.',pj_entry:'כניסה צפויה',pj_exit:'יציאה צפויה',pj_down:'שבירה צפויה',pj_risk:'סיכון יציאה',lg_pj:'כניסה / יציאה צפויה',pj_why_blue:'מסלול החדשות חוצה מעל הקו הכחול',pj_why_red:'מסלול החדשות חוצה מתחת לקו האדום',pj_why_stop:'מסלול החדשות יורד מתחת לרמת היציאה שלך (מינימום גל)',pj_why_risk:'הקצה התחתון של טווח התחזית נוגע ברמת היציאה',pj_line:'בסביבות {0} בערך ב-{1}: {2}.',pj_none:'ב-{0} הימים הבאים מסלול החדשות נשאר בין הקווים: אין כניסה או יציאה צפויה.',sf_lbl:'אותות',sf_all:'כל אות',sf_fewer:'פחות (מאושרים)',sf_strong:'רק חזקים',sf_last:'הצג רק את העסקה האחרונה',r_title:'כלל התראה: {0}% מעבר לקו',r_what:'תקבלו התראה רק כשהמחיר יוצא מהערוץ במרחק הזה: מעל הקו הכחול באחוז הזה (פריצה חזקה למעלה) או מתחת לקו האדום באחוז הזה (שבירה חזקה למטה). נגיעות קטנות בקווים לא מתריעות. אותות כניסה ויציאה עדיין משתמשים בקווים המדויקים.',r_custom:'אחוז אחר',r_up:'התראה מעל',r_dn:'התראה מתחת',r_up_how:'קו כחול {0} + {1}%',r_dn_how:'קו אדום {0} − {1}%',r_away:'מהמחיר עכשיו',r_now_in:'עכשיו: בתוך אזור ההתראה, אין התראה.',r_now_out:'עכשיו: מעבר לרמת ההתראה, נשלחה התראה.',r_note:'15% הוא מהלך גדול לרוב המניות (כמה שבועות של תנודות רגילות) ונדיר בנרות של שעה; במדדים או בנפט, 3–5% כבר נחשב גדול. השתמשו ב-0.001% כדי לקבל התראה על כל נגיעה.',future:'עתיד (תחזית) ←',dir:'rtl',loc:'he-IL',title:'גבולות מניה',search_ph:'חיפוש חברה או סימול (נפט, בנק, NVDA…)',all_sectors:'כל הענפים',all_ex:'כל הבורסות',ex_us:'ארה״ב (נאסד״ק / NYSE)',ex_tase:'תל אביב (בורסה)',ex_com:'סחורות',
+play:'▶ הפעל חי',pause:'❚❚ השהה',companies:'חברות',no_match:'אין חברה מתאימה',more:'+{0} נוספות – צמצמו את החיפוש',your_file:'הקובץ שלך',
+period_lbl:'חשב את הקווים לפי',d1:'יום',d3:'3 ימים',w1:'שבוע',w2:'שבועיים',all:'הכל',from:'מ-',to:'עד',use_dates:'השתמש בתאריכים',fullscreen:'מסך מלא',exit_fs:'יציאה ממסך מלא',
+pinfo:'הקווים חושבו מ-{0} עד {1} ({2} נרות).',pinfo_past:' תקופה שעברה: הנרות הבהירים אחריה מראים מה קרה אחר כך.',
+last_candle:'נר אחרון',blue_now:'קו כחול עכשיו',red_now:'קו אדום עכשיו',from_price:'מהמחיר',status:'מצב',above:'מעל הכחול ▲',below:'מתחת לאדום ▼',inside:'בתוך הערוץ',no_breakout:'אין פריצה',beyond:'מעבר לקו',
+entry_trigger:'טריגר כניסה',exit_stop:'סטופ יציאה',entry_zone:'אזור כניסה',exit_target:'יעד יציאה',sugg_exit:'יציאה מוצעת (מינימום גל)',in_trade_since:'בעסקה מאז {0}, {1}',
+lv_swing:'הקווים עוקבים אחרי הגל הנוכחי (מהשיא או השפל האחרון). ',ent_breakout:'כניסה: נר נסגר מעל הקו הכחול. ',ent_swinglow:'כניסה: בכל מינימום של גל, מאושר כשהמחיר נסגר {0}% מעליו. ',ent_bounce:'כניסה: המחיר נוגע בקו האדום ונסגר מעליו. ',
+ex_swingmin:'יציאה: סגירה מתחת למינימום הגל האחרון (קו המדרגות הוורוד עולה לכל מינימום גבוה יותר).',ex_peak:'יציאה: בכל שיא של גל, מאושר כשהמחיר נסגר {0}% מתחתיו; הקו הוורוד נשאר כהגנה.',ex_target:'יציאה: בקו הכחול של ערוץ העסקה, עם הקו הוורוד כהגנה.',not_advice:' אין זו המלצת השקעה.',
+lg_blue_each:'כחול (כל גל)',lg_red_each:'אדום (כל גל)',lg_blue_cur:'כחול (גל נוכחי)',lg_red_cur:'אדום (גל נוכחי)',lg_blue:'כחול (עליון)',lg_red:'אדום (תחתון)',lg_peakline:'קו בכל שיא',lg_lowline:'קו בכל שפל',lg_max:'נקודות מקסימום',lg_min:'נקודות מינימום',
+lg_trade:'ערוץ עסקה (כניסה → יציאה)',lg_open:'ערוץ עסקה פתוחה',lg_minpeak:'מינימום → שיא',lg_exitlvl:'רמת יציאה (מינימום גל)',lg_swingmin:'מינימום גל',lg_proj_range:'טווח תחזית חדשות',lg_proj:'תחזית חדשות',lg_mine:'ההחלטות שלך',lg_entry:'כניסה',lg_exit:'יציאה',lg_news:'חדשות',lg_after:'אחרי התקופה',
+t_entry:'כניסה',t_exit:'יציאה',t_sugg:'יציאה מוצעת',t_news:'חדשות',t_you_in:'נכנסת',t_you_out:'יצאת',t_minpeak:'מינימום→שיא',
+w_above:'סגירה מעל הקו הכחול',w_bounce:'קפיצה מהקו האדום',w_swinglow:'מינימום גל {0} אושר',w_below_min:'סגירה מתחת למינימום הגל האחרון',w_peak:'שיא גל {0} אושר',w_target:'הגיע לקו הכחול של העסקה',
+alerts:'התראות',show:'הצג',all_co:'כל החברות',cur_co:'רק החברה בגרף',no_alerts:'אין התראות עדיין. לחצו "הפעל חי" וחכו שהמחיר יחצה קו.',th_candle:'נר',th_stock:'מניה',th_type:'סוג',th_msg:'הודעה',
+a_break:'פריצה',a_above:'פרצה מעל הקו הכחול: {0} גבוה ב-{1}% מ-{2}',a_below:'ירדה מתחת לקו האדום: {0} נמוך ב-{1}% מ-{2}',a_signal:'אות {0} ב-{1} ({2})',
+tab_news:'חדשות',tab_trades:'כניסות ויציאות',tab_set:'הגדרות',open_since:'פתוחה מאז {0} ב-{1}:',trades_sum:'{0} עסקאות · אחוז הצלחה {1}% · סה״כ',th_entry:'כניסה',th_exit:'יציאה',th_result:'תוצאה',th_why:'סיבת יציאה',no_trades:'אין עדיין זוגות כניסה/יציאה.',
+news_says:'מה אומרות החדשות',lean_UP:'נטייה למעלה',lean_DOWN:'נטייה למטה',lean_SIDEWAYS:'נטייה לצדדים',lean_txt:'ב-{0} הימים הבאים (עד {1}). {2} חיוביות, {3} שליליות, {4} כבויות. הקו הסגול המקווקו בגרף מראה את המסלול.',no_news_co:'אין כותרות לחברה זו בגרסת הדפדפן. אפליקציית המחשב טוענת חדשות אמיתיות לכל חברה.',
+newsnote_real:'כותרות אמיתיות מ-29 בנובמבר עד 11 בדצמבר 2026 (מקוצרות, באנגלית), על מחירים מדומים. ',newsnote_sample:'כותרות לדוגמה (באנגלית). ',newsnote_rest:'כל כותרת מזיזה את התחזית לפי טון × משקל × תנודה יומית טיפוסית ({0}%), ונחלשת עם הזמן (מחצית חיים 3 ימים). בטלו סימון של כותרת שאינכם מאמינים לה והתחזית תתעדכן.',
+th_use:'להשתמש',th_when:'מתי',th_head:'כותרת',th_tone:'טון',th_push:'השפעה',th_actual:'בפועל אחרי',pending:'ממתין',cat_company:'חברה',cat_world:'עולם',cat_weather:'מזג אוויר',
+enter_btn:'היכנס (קנה) עכשיו',exit_btn:'צא עכשיו',your_dec:'ההחלטות שלך',th_dec:'החלטה',th_price:'מחיר',th_newssaid:'החדשות אמרו',th_since:'מאז',entered:'נכנסת',exited:'יצאת',gain:'רווח',saved:'נחסך',toast_dec:'{0}: {1} ב-{2}',
+s_lines:'קווים',opt_swing:'ערוץ לכל גל',opt_one:'ערוץ אחד לכל התקופה',s_minswing:'גודל גל מינימלי (%)',s_pivot:'חוזק נקודת מפנה',s_pivots:'נקודות לכל קו',s_thr:'התראה מעבר לקו (%)',s_entry:'כניסה',opt_e_break:'סגירה מעל הקו הכחול',opt_e_low:'בכל מינימום גל',opt_e_bounce:'קפיצה מהקו האדום',
+s_exit:'יציאה',opt_x_min:'סגירה מתחת למינימום הגל האחרון',opt_x_peak:'בכל שיא גל',opt_x_target:'הקו הכחול של ערוץ העסקה',s_tc:'ערוץ מכניסה ליציאה',s_ep:'קו מקביל בכל שיא (מצב ערוץ אחד)',s_zz:'חבר נקודות מקסימום/מינימום',s_snd:'צליל בהתראה',s_csv:'המחירים שלך (CSV: Date,Open,High,Low,Close)',
+sim_note:"המחירים (נרות שעתיים, Yahoo Finance) והחדשות (Yahoo, Google News, מזג אוויר) אמיתיים. הם נאספים ע״י ה-GitHub שלך כל שעה בימי מסחר ומתפרסמים עם הדף. מחירי מניות תל אביב באגורות (7,460 = ‏74.60 ₪).",csv_err:'קובץ ה-CSV צריך עמודות Date, Open, High, Low, Close',csv_rows:'צריך לפחות 30 שורות מחירים',csv_loaded:'נטענו {0} נרות עבור {1}',date_err:'בחרו תאריך התחלה לפני תאריך הסיום',fs_err:'מסך מלא אינו מותר כאן',lang:'שפה'},
+
+ru:{m_web_note:"Заполните данные и нажмите «Вступить». Откроется WhatsApp с готовыми данными – нажмите «Отправить», и Линда добавит вас к сигналам.",m_web_sent:"Почти готово – нажмите «Отправить» в WhatsApp, чтобы Линда добавила вас.",tab_alerts:"Сигналы и правило 15%",replay:"▶ Повтор",replay_on:"Повтор выбранного периода свеча за свечой – видно, как строились линии и сигналы.",replay_done:"Повтор окончен. Загружены свежие реальные данные.",date_out:"Нет цен за эти даты. Данные есть с {0} по {1}.",real_prices:"✓ Реальные цены и новости (Yahoo Finance, Google News) · обновлено {0} · {1} из {2} компаний",real_some_sim:"Компании без реальных данных показывают учебные цены.",sim_prices:"⚠ Учебные цены, не реальные. Загружаются реальные данные…",vm_one:"Один график",vm_grid:"▦ Все графики · Мой список ({0})",vm_empty:"Отметьте ☑ компании в списке — здесь появится график для каждой.",clear_f:"Сбросить поиск",fav_synced:"Сигналы WhatsApp теперь по: {0}",ws_title:'Отправитель WhatsApp:',nv_stocks:"Акции",nv_chart:"График",nv_alerts:"Сигналы",nv_news:"Новости",nv_me:"Я",wl_title:"Сигналы по акциям в WhatsApp",wl_sub:"Вступите в Stock Boundaries бесплатно. Выберите акции, и мы напишем, когда входить и когда выходить.",wl_b1:"Синие и красные линии канала на каждом колебании цены",wl_b2:"Сигналы входа и выхода прямо в WhatsApp",wl_b3:"Мировые новости и погода, которые двигают ваши акции",wl_skip:"Не сейчас, покажите графики",cf_status:"Ежедневное сообщение «работает»",ws_note:"Тестовый номер Meta вашего бизнеса Stock Boundaries (до 5 подтверждённых телефонов). Сигналы отправляются автоматически из GitHub каждые 15 минут в будни, плюс ежедневное сообщение «работает». Шаблон stock_alert на проверке в Meta; до этого участники получают текст в течение 24 часов после того, как написали на этот номер.",m_country:'Страна',m_phone_country:'Для страны «{0}» номер должен начинаться с {1}.',ml_title:'Ваши участники',ml_count:'Участников: {0}',ml_since:'С',ml_empty:'Участников пока нет. Поделитесь страницей, и люди смогут нажать «Вступить».',ml_removed:'Участник удалён',ml_copy:'Копировать список для приложения',ml_where:'Хранится в закрытой базе этой страницы в Claude (не на вашем компьютере). Список видите только вы; каждый участник видит только свои данные.',join_btn:'👤 Вступить',my_btn:'👤 Моя подписка',tab_mem:'👤 Подписка',m_title_join:'Стать участником',m_title_me:'Ваша подписка',m_intro:'Участники получают на телефон сигналы входа и выхода по выбранным акциям, на своём языке.',m_since:'Вы участник с {0}.',m_save:'Вступить',m_update:'Сохранить изменения',m_leave:'Отменить подписку',m_left:'Подписка отменена. Сообщения больше не придут.',m_joined:'Добро пожаловать, {0}! Теперь вы участник.',m_need_access:'Чтобы вступить, владелец должен поделиться с вами страницей с правом сохранения, а вы должны войти в Claude.',m_owner_note:'Вы владелец. Люди, с которыми вы поделитесь страницей, могут вступить здесь; они появятся на странице клиентов с меткой «участник».',m_member:'участник',m_err:'Не удалось сохранить. Попросите у владельца право сохранять на этой странице.',m_consent:'Я согласен получать эти оповещения на телефон. Можно отказаться в любой момент, ответив STOP.',m_what:'Что получают участники',m_b1:'Сигналы входа и выхода по выбранным акциям',m_b2:'Оповещения о сильном пробое (15% за линией)',m_b3:'Сообщения на вашем языке: иврит, английский, русский или арабский',m_b4:'Ваш номер видите только вы и владелец',pj_made:'Фиксированная линия, построена {0} по {1}.',pj_upd:'↻ Обновить прогноз',pj_updated:'Прогноз перестроен от последней свечи',cl_wa:'Отправить в WhatsApp',cl_wa_how:'«Отправить в WhatsApp» открывает WhatsApp с готовым сообщением для клиента: вы нажимаете «Отправить». Для автоматической отправки настольное приложение использует отправителя WhatsApp Business через Twilio.',cust_btn:'📱 Клиенты',tab_cust:'📱 Клиенты (оповещения на телефон)',cf_new:'Добавить клиента',cf_edit:'Изменить: {0}',cf_name:'Имя',cf_phone:'Номер телефона',cf_phone_help:'С кодом страны, например +972501234567. Для Telegram оставьте пустым – клиент подключится через бота.',cf_channel:'Канал',cf_lang:'Язык сообщений',cf_stocks:'Акции для отслеживания',cf_all:'Все акции',cf_search:'Поиск акций…',cf_events:'Отправлять оповещения',cf_break:'Пробой (15%)',cf_consent:'Клиент согласился получать эти сообщения',cf_save:'Сохранить клиента',cf_cancel:'Очистить',cf_bad_phone:'Введите телефон с кодом страны, например +972501234567',cf_need_consent:'Отметьте согласие клиента на получение сообщений.',cf_need_stock:'Выберите хотя бы одну акцию или «Все акции».',cf_saved:'Сохранено: {0}',cf_err:'Не удалось сохранить – попробуйте ещё раз.',cl_title:'Ваши клиенты',cl_empty:'Клиентов пока нет. Добавьте первого в форме.',cl_edit:'Изменить',cl_del:'Удалить',cl_sure:'Точно?',cl_off:'выкл.',cl_preview:'Пример сообщения',cl_how:'Сообщения отправляет настольное приложение (Stock-Boundaries.zip) на вашем компьютере: SMS и WhatsApp через Twilio, Telegram через бота. Скопируйте список и вставьте на его странице клиентов.',cl_copy:'Копировать список для приложения',cl_copied:'Скопировано клиентов: {0}',cl_copy_fail:'Копирование здесь заблокировано',cl_saved_db:'Сохранено в базе этой страницы – видите только вы (и приглашённые редакторы).',cl_saved_local:'Сохранено только в этом браузере.',more_src:'+{0} источников ещё, по 1 новости',sp_title:'Насколько широко освещалась каждая новость',sp_sub:'Сколько СМИ опубликовали каждую новость. Наведите на полосу, чтобы увидеть их.',sp_pos:'позитивная',sp_neg:'негативная',sp_neu:'нейтральная',src_title:'Откуда новости',src_sub:'Новостей на источник',th_by:'Источники',sp_w:' Новости из большего числа источников весят больше в прогнозе (×1 для одного, ×1.5 для четырёх, ×1.75 для восьми).',pj_h:'Прогноз:',pj_days:'дн. вперёд',show_all:'Все',my_list:'Мой список',my_co:'★ Мой список ({0})',fav_co:'Мой список (несколько компаний)',fav_tip:'Отметьте несколько компаний, чтобы составить свой список. «Запустить» следит за всеми.',no_fav:'Отметьте компании, чтобы добавить их в свой список.',pj_entry:'ОЖИДАЕМЫЙ ВХОД',pj_exit:'ОЖИДАЕМЫЙ ВЫХОД',pj_down:'ОЖИДАЕМЫЙ ПРОБОЙ ВНИЗ',pj_risk:'РИСК ВЫХОДА',lg_pj:'Ожидаемый вход / выход',pj_why_blue:'путь по новостям пересекает синюю линию вверх',pj_why_red:'путь по новостям пересекает красную линию вниз',pj_why_stop:'путь по новостям опускается ниже вашего уровня выхода (минимум волны)',pj_why_risk:'нижний край диапазона прогноза касается уровня выхода',pj_line:'около {0}, примерно {1}: {2}.',pj_none:'В ближайшие {0} дн. путь по новостям остаётся между линиями: ожидаемых входов и выходов нет.',sf_lbl:'Сигналы',sf_all:'Каждый сигнал',sf_fewer:'Меньше (подтверждённые)',sf_strong:'Только сильные',sf_last:'Показать только последнюю сделку',r_title:'Правило оповещения: {0}% за линией',r_what:'Оповещение приходит, только когда цена выходит за канал на это расстояние: выше синей линии на этот % (сильный пробой вверх) или ниже красной на этот % (сильный пробой вниз). Небольшие касания линий не вызывают оповещений. Сигналы входа и выхода по-прежнему используют точные линии.',r_custom:'Другой %',r_up:'Оповещение выше',r_dn:'Оповещение ниже',r_up_how:'синяя линия {0} + {1}%',r_dn_how:'красная линия {0} − {1}%',r_away:'от текущей цены',r_now_in:'Сейчас: внутри зоны, оповещения нет.',r_now_out:'Сейчас: за уровнем оповещения, оповещение отправлено.',r_note:'15% — большое движение для большинства акций (несколько недель обычных колебаний) и редкость на часовых свечах; для индексов или нефти уже 3–5% считается много. Поставьте 0.001%, чтобы получать оповещение о каждом касании.',future:'БУДУЩЕЕ (прогноз) →',dir:'ltr',loc:'ru-RU',title:'Границы акций',search_ph:'Поиск компании или тикера (нефть, банк, NVDA…)',all_sectors:'Все отрасли',all_ex:'Все биржи',ex_us:'США (NASDAQ / NYSE)',ex_tase:'Тель-Авив (TASE)',ex_com:'Сырьё',
+play:'▶ Запустить',pause:'❚❚ Пауза',companies:'Компании',no_match:'Нет подходящих компаний',more:'+{0} ещё – уточните поиск',your_file:'Ваш файл',
+period_lbl:'Рассчитать линии за',d1:'1 день',d3:'3 дня',w1:'1 неделя',w2:'2 недели',all:'Всё',from:'С',to:'По',use_dates:'Применить даты',fullscreen:'Во весь экран',exit_fs:'Выйти из полноэкранного',
+pinfo:'Линии рассчитаны с {0} по {1} ({2} свечей).',pinfo_past:' Прошлый период: бледные свечи после него показывают, что было дальше.',
+last_candle:'последняя свеча',blue_now:'Синяя линия сейчас',red_now:'Красная линия сейчас',from_price:'от цены',status:'Статус',above:'Выше синей ▲',below:'Ниже красной ▼',inside:'Внутри канала',no_breakout:'нет пробоя',beyond:'за линией',
+entry_trigger:'Сигнал входа',exit_stop:'Стоп выхода',entry_zone:'Зона входа',exit_target:'Цель выхода',sugg_exit:'Предлагаемый выход (минимум волны)',in_trade_since:'В сделке с {0}, {1}',
+lv_swing:'Линии следуют за текущей волной (от последнего пика или минимума). ',ent_breakout:'Вход: свеча закрылась выше синей линии. ',ent_swinglow:'Вход: на каждом минимуме волны, подтверждённом, когда цена закрылась на {0}% выше. ',ent_bounce:'Вход: цена коснулась красной линии и закрылась выше неё. ',
+ex_swingmin:'Выход: закрытие ниже последнего минимума волны (розовая ступенька поднимается к каждому более высокому минимуму).',ex_peak:'Выход: на каждом пике волны, подтверждённом, когда цена закрылась на {0}% ниже; розовая линия остаётся защитой.',ex_target:'Выход: на синей линии канала сделки, розовая линия — защита.',not_advice:' Не является инвестиционной рекомендацией.',
+lg_blue_each:'Синяя (каждая волна)',lg_red_each:'Красная (каждая волна)',lg_blue_cur:'Синяя (текущая волна)',lg_red_cur:'Красная (текущая волна)',lg_blue:'Синяя (верхняя)',lg_red:'Красная (нижняя)',lg_peakline:'Линия на каждом пике',lg_lowline:'Линия на каждом минимуме',lg_max:'Максимумы',lg_min:'Минимумы',
+lg_trade:'Канал сделки (вход → выход)',lg_open:'Канал открытой сделки',lg_minpeak:'Минимум → пик',lg_exitlvl:'Уровень выхода (минимум волны)',lg_swingmin:'Минимум волны',lg_proj_range:'Диапазон прогноза по новостям',lg_proj:'Прогноз по новостям',lg_mine:'Ваши решения',lg_entry:'Вход',lg_exit:'Выход',lg_news:'Новости',lg_after:'После периода',
+t_entry:'ВХОД',t_exit:'ВЫХОД',t_sugg:'ПРЕДЛАГАЕМЫЙ ВЫХОД',t_news:'НОВОСТИ',t_you_in:'ВЫ ВОШЛИ',t_you_out:'ВЫ ВЫШЛИ',t_minpeak:'МИН→ПИК',
+w_above:'закрытие выше синей линии',w_bounce:'отскок от красной линии',w_swinglow:'минимум волны {0} подтверждён',w_below_min:'закрытие ниже последнего минимума волны',w_peak:'пик волны {0} подтверждён',w_target:'достигнута синяя линия сделки',
+alerts:'Оповещения',show:'Показать',all_co:'Все компании',cur_co:'Только компанию на графике',no_alerts:'Оповещений пока нет. Нажмите «Запустить» и дождитесь пересечения линии.',th_candle:'Свеча',th_stock:'Акция',th_type:'Тип',th_msg:'Сообщение',
+a_break:'Пробой',a_above:'пробила ВВЕРХ синюю линию: {0} на {1}% выше {2}',a_below:'пробила ВНИЗ красную линию: {0} на {1}% ниже {2}',a_signal:'сигнал «{0}» на {1} ({2})',
+tab_news:'Новости',tab_trades:'Входы и выходы',tab_set:'Настройки',open_since:'Открыта с {0} по {1}:',trades_sum:'{0} сделок · доля прибыльных {1}% · итого',th_entry:'Вход',th_exit:'Выход',th_result:'Результат',th_why:'Причина выхода',no_trades:'Пока нет завершённых сделок.',
+news_says:'Что говорят новости',lean_UP:'Склонность ВВЕРХ',lean_DOWN:'Склонность ВНИЗ',lean_SIDEWAYS:'Склонность В БОКОВИК',lean_txt:'на следующие {0} дн. (до {1}). {2} позитивных, {3} негативных, {4} отключено. Фиолетовая пунктирная линия на графике показывает путь.',no_news_co:'Для этой компании в браузерной версии нет заголовков. Настольное приложение загружает реальные новости по каждой компании.',
+newsnote_real:'Реальные заголовки с 29 ноября по 11 декабря 2026 (кратко, на английском), на смоделированных ценах. ',newsnote_sample:'Примеры заголовков (на английском). ',newsnote_rest:'Каждый заголовок сдвигает прогноз на тон × вес × типичное дневное движение ({0}%), с затуханием со временем (полураспад 3 дня). Снимите отметку с заголовка, которому не верите, и прогноз обновится.',
+th_use:'Учитывать',th_when:'Когда',th_head:'Заголовок',th_tone:'Тон',th_push:'Влияние',th_actual:'Фактически после',pending:'ожидается',cat_company:'Компания',cat_world:'Мир',cat_weather:'Погода',
+enter_btn:'Войти (купить)',exit_btn:'Выйти',your_dec:'Ваши решения',th_dec:'Решение',th_price:'Цена',th_newssaid:'Новости говорили',th_since:'С тех пор',entered:'Вход',exited:'Выход',gain:'прибыль',saved:'сэкономлено',toast_dec:'{0}: {1} по {2}',
+s_lines:'Линии',opt_swing:'Канал для каждой волны',opt_one:'Один канал на весь период',s_minswing:'Мин. размер волны (%)',s_pivot:'Сила разворота',s_pivots:'Точек на линию',s_thr:'Оповещение за линией (%)',s_entry:'Вход',opt_e_break:'Закрытие выше синей линии',opt_e_low:'На каждом минимуме волны',opt_e_bounce:'Отскок от красной линии',
+s_exit:'Выход',opt_x_min:'Закрытие ниже последнего минимума',opt_x_peak:'На каждом пике волны',opt_x_target:'Синяя линия канала сделки',s_tc:'Канал от входа до выхода',s_ep:'Параллельная линия на каждом пике (один канал)',s_zz:'Соединить максимумы/минимумы',s_snd:'Звук при оповещении',s_csv:'Ваши цены (CSV: Date,Open,High,Low,Close)',
+sim_note:"Цены (часовые свечи, Yahoo Finance) и новости (Yahoo, Google News, погода) реальные. Ваш GitHub загружает их каждый час в торговые дни и публикует с этой страницей. Цены акций Тель-Авива в агоротах (7 460 = 74,60 ₪).",csv_err:'В CSV нужны столбцы Date, Open, High, Low, Close',csv_rows:'Нужно минимум 30 строк цен',csv_loaded:'Загружено {0} свечей для {1}',date_err:'Дата «С» должна быть раньше даты «По»',fs_err:'Полноэкранный режим здесь недоступен',lang:'Язык'},
+
+ar:{m_web_note:"املأ بياناتك واضغط انضمام. سيُفتح واتساب والبيانات جاهزة – اضغط إرسال وستضيفك ليندا إلى التنبيهات.",m_web_sent:"اقتربنا – اضغط إرسال في واتساب لتضيفك ليندا.",tab_alerts:"التنبيهات وقاعدة 15%",replay:"▶ إعادة تشغيل",replay_on:"إعادة الفترة المختارة شمعة بشمعة – شاهد كيف تكوّنت الخطوط والإشارات.",replay_done:"انتهت الإعادة. تم تحميل أحدث البيانات الحقيقية.",date_out:"لا توجد أسعار لهذه التواريخ. البيانات من {0} إلى {1}.",real_prices:"✓ أسعار وأخبار حقيقية (Yahoo Finance, Google News) · تحديث {0} · {1} من {2} شركة",real_some_sim:"الشركات بلا بيانات حقيقية تعرض أسعار تدريب.",sim_prices:"⚠ أسعار تدريب، ليست حقيقية. يتم تحميل البيانات الحقيقية…",vm_one:"رسم واحد",vm_grid:"▦ كل الرسوم · قائمتي ({0})",vm_empty:"ضع علامة ☑ على الشركات في القائمة، وسيظهر هنا رسم لكل واحدة.",clear_f:"مسح البحث",fav_synced:"تنبيهات واتساب تتابع الآن: {0}",ws_title:'مُرسِل واتساب:',nv_stocks:"الأسهم",nv_chart:"الرسم",nv_alerts:"التنبيهات",nv_news:"الأخبار",nv_me:"أنا",wl_title:"تنبيهات الأسهم على واتساب",wl_sub:"انضم إلى Stock Boundaries مجانًا. اختر أسهمك وسنرسل لك متى تدخل ومتى تخرج.",wl_b1:"خطوط قناة زرقاء وحمراء لكل تأرجح في السعر",wl_b2:"تنبيهات الدخول والخروج مباشرة على واتساب",wl_b3:"أخبار العالم والطقس التي تحرك أسهمك",wl_skip:"ليس الآن، أرني الرسوم",cf_status:"رسالة يومية «النظام يعمل»",ws_note:"رقم الاختبار من Meta لنشاط Stock Boundaries (حتى 5 هواتف مُتحقق منها). تُرسل التنبيهات تلقائيًا من GitHub كل 15 دقيقة في أيام العمل، مع رسالة يومية «يعمل». القالب stock_alert قيد المراجعة لدى Meta؛ حتى ذلك يتلقى الأعضاء رسائل نصية لمدة 24 ساعة بعد مراسلة هذا الرقم.",m_country:'الدولة',m_phone_country:'يجب أن يبدأ رقم الهاتف بـ {1} لـ {0}.',ml_title:'مشتركوك',ml_count:'{0} مشتركين',ml_since:'منذ',ml_empty:'لا يوجد مشتركون بعد. شارك الصفحة ليضغط الناس انضم.',ml_removed:'تمت إزالة المشترك',ml_copy:'انسخ قائمة المشتركين لتطبيق الحاسوب',ml_where:'محفوظة في قاعدة البيانات الخاصة لهذه الصفحة على Claude (ليس على حاسوبك). القائمة تراها أنت فقط؛ وكل مشترك يرى بياناته فقط.',join_btn:'👤 انضم',my_btn:'👤 اشتراكي',tab_mem:'👤 الاشتراك',m_title_join:'كن مشتركًا',m_title_me:'اشتراكك',m_intro:'يتلقى المشتركون تنبيهات الدخول والخروج على هواتفهم للأسهم التي يختارونها، بلغتهم.',m_since:'أنت مشترك منذ {0}.',m_save:'انضم',m_update:'احفظ التغييرات',m_leave:'إلغاء الاشتراك',m_left:'تم إلغاء اشتراكك. لن تصلك رسائل أخرى.',m_joined:'أهلًا {0}! أنت الآن مشترك.',m_need_access:'للانضمام، يجب أن يشارك المالك هذه الصفحة معك مع إذن بالحفظ، وأن تكون مسجّلًا الدخول إلى Claude.',m_owner_note:'أنت المالك. يمكن للأشخاص الذين تشارك معهم الصفحة الانضمام هنا؛ يظهرون في صفحة العملاء بعلامة «مشترك».',m_member:'مشترك',m_err:'تعذّر الحفظ. اطلب من المالك إذنًا بالحفظ في هذه الصفحة.',m_consent:'أوافق على تلقي هذه التنبيهات على هاتفي. يمكنني التوقف في أي وقت بالرد STOP.',m_what:'ماذا يحصل المشتركون',m_b1:'تنبيهات الدخول والخروج للأسهم التي تختارها',m_b2:'تنبيهات الاختراق القوي (15% خارج الخط)',m_b3:'رسائل بلغتك: العبرية أو الإنجليزية أو الروسية أو العربية',m_b4:'رقم هاتفك يراه أنت والمالك فقط',pj_made:'خط ثابت، أُنشئ {0} عند {1}.',pj_upd:'↻ حدّث التوقع',pj_updated:'أُعيد رسم التوقع من آخر شمعة',cl_wa:'أرسل عبر واتساب',cl_wa_how:'«أرسل عبر واتساب» يفتح واتساب والرسالة جاهزة للعميل: تضغط إرسال. للإرسال التلقائي دون ضغط، يستخدم تطبيق الحاسوب مُرسِل WhatsApp Business عبر Twilio.',cust_btn:'📱 العملاء',tab_cust:'📱 العملاء (تنبيهات الهاتف)',cf_new:'إضافة عميل',cf_edit:'تعديل {0}',cf_name:'الاسم',cf_phone:'رقم الهاتف',cf_phone_help:'مع رمز الدولة، مثل ‎+972501234567. لتيليجرام: اتركه فارغًا – ينضم العميل عبر البوت.',cf_channel:'الإرسال عبر',cf_lang:'لغة الرسالة',cf_stocks:'الأسهم للمتابعة',cf_all:'كل الأسهم',cf_search:'ابحث عن سهم…',cf_events:'أرسل هذه التنبيهات',cf_break:'اختراق (15%)',cf_consent:'وافق العميل على تلقي هذه الرسائل',cf_save:'احفظ العميل',cf_cancel:'مسح',cf_bad_phone:'أدخل الهاتف مع رمز الدولة، مثل ‎+972501234567',cf_need_consent:'حدّد أن العميل وافق على تلقي الرسائل.',cf_need_stock:'اختر سهمًا واحدًا على الأقل، أو كل الأسهم.',cf_saved:'تم حفظ {0}',cf_err:'تعذّر الحفظ – حاول مرة أخرى.',cl_title:'عملاؤك',cl_empty:'لا يوجد عملاء بعد. أضف الأول من النموذج.',cl_edit:'تعديل',cl_del:'حذف',cl_sure:'متأكد؟',cl_off:'متوقف',cl_preview:'معاينة الرسالة',cl_how:'تُرسل الرسائل من تطبيق الحاسوب (Stock-Boundaries.zip) على جهازك: SMS وواتساب عبر Twilio، وتيليجرام عبر البوت. انسخ القائمة والصقها في صفحة العملاء فيه.',cl_copy:'انسخ القائمة لتطبيق الحاسوب',cl_copied:'تم نسخ {0} عملاء',cl_copy_fail:'النسخ محظور هنا',cl_saved_db:'محفوظ في قاعدة بيانات هذه الصفحة – تراه أنت فقط (والمحررون الذين تدعوهم).',cl_saved_local:'محفوظ في هذا المتصفح فقط.',more_src:'+{0} مصادر أخرى بخبر واحد لكل منها',sp_title:'مدى انتشار كل خبر',sp_sub:'عدد وسائل الإعلام التي نشرت كل خبر. مرّر فوق الشريط لرؤيتها.',sp_pos:'إيجابي',sp_neg:'سلبي',sp_neu:'محايد',src_title:'من أين تأتي الأخبار',src_sub:'عدد الأخبار لكل مصدر',th_by:'نشره',sp_w:' الأخبار التي نشرتها مصادر أكثر يكون وزنها أكبر في التوقع (×1 لمصدر واحد، ×1.5 لأربعة، ×1.75 لثمانية).',pj_h:'التوقع:',pj_days:'أيام قادمة',show_all:'الكل',my_list:'قائمتي',my_co:'★ قائمتي ({0})',fav_co:'قائمتي (عدة شركات)',fav_tip:'حدّد عدة شركات لبناء قائمتك. التشغيل المباشر يراقبها كلها.',no_fav:'حدّد المربع بجانب الشركات لإضافتها إلى قائمتك.',pj_entry:'دخول متوقع',pj_exit:'خروج متوقع',pj_down:'كسر متوقع',pj_risk:'خطر خروج',lg_pj:'دخول / خروج متوقع',pj_why_blue:'مسار الأخبار يعبر فوق الخط الأزرق',pj_why_red:'مسار الأخبار يعبر تحت الخط الأحمر',pj_why_stop:'مسار الأخبار ينزل تحت مستوى خروجك (قاع الموجة)',pj_why_risk:'الحد السفلي لنطاق التوقع يلمس مستوى الخروج',pj_line:'نحو {0} عند حوالي {1}: {2}.',pj_none:'خلال الأيام الـ {0} القادمة يبقى مسار الأخبار بين الخطين: لا دخول أو خروج متوقع.',sf_lbl:'الإشارات',sf_all:'كل إشارة',sf_fewer:'أقل (مؤكدة)',sf_strong:'القوية فقط',sf_last:'اعرض آخر صفقة فقط',r_title:'قاعدة التنبيه: {0}% خارج الخط',r_what:'يصلك تنبيه فقط عندما يخرج السعر من القناة بهذه المسافة: فوق الخط الأزرق بهذه النسبة (اختراق قوي صعودًا) أو تحت الخط الأحمر بهذه النسبة (كسر قوي هبوطًا). اللمسات الصغيرة للخطوط لا تُطلق تنبيهًا. إشارات الدخول والخروج ما زالت تستخدم الخطوط الدقيقة.',r_custom:'نسبة أخرى',r_up:'تنبيه أعلى من',r_dn:'تنبيه أدنى من',r_up_how:'الخط الأزرق {0} + {1}%',r_dn_how:'الخط الأحمر {0} − {1}%',r_away:'من السعر الآن',r_now_in:'الآن: داخل منطقة التنبيه، لا تنبيه.',r_now_out:'الآن: خارج مستوى التنبيه، أُرسل تنبيه.',r_note:'15% حركة كبيرة لمعظم الأسهم (عدة أسابيع من التقلبات العادية) ونادرة على شموع الساعة؛ للمؤشرات أو النفط تُعد 3–5% كبيرة. استخدم 0.001% لتصلك تنبيهات عند كل لمسة.',future:'المستقبل (توقع) ←',dir:'rtl',loc:'ar-u-nu-latn',title:'حدود الأسهم',search_ph:'ابحث عن شركة أو رمز (نفط، بنك، NVDA…)',all_sectors:'كل القطاعات',all_ex:'كل البورصات',ex_us:'أمريكا (ناسداك / NYSE)',ex_tase:'تل أبيب (TASE)',ex_com:'السلع',
+play:'▶ تشغيل مباشر',pause:'❚❚ إيقاف مؤقت',companies:'الشركات',no_match:'لا توجد شركة مطابقة',more:'+{0} أخرى – حدّد البحث',your_file:'ملفك',
+period_lbl:'احسب الخطوط على مدى',d1:'يوم',d3:'3 أيام',w1:'أسبوع',w2:'أسبوعان',all:'الكل',from:'من',to:'إلى',use_dates:'استخدم التواريخ',fullscreen:'ملء الشاشة',exit_fs:'الخروج من ملء الشاشة',
+pinfo:'حُسبت الخطوط من {0} إلى {1} ({2} شمعة).',pinfo_past:' فترة سابقة: الشموع الباهتة بعدها تُظهر ما حدث لاحقًا.',
+last_candle:'آخر شمعة',blue_now:'الخط الأزرق الآن',red_now:'الخط الأحمر الآن',from_price:'من السعر',status:'الحالة',above:'فوق الأزرق ▲',below:'تحت الأحمر ▼',inside:'داخل القناة',no_breakout:'لا يوجد اختراق',beyond:'خارج الخط',
+entry_trigger:'إشارة الدخول',exit_stop:'وقف الخروج',entry_zone:'منطقة الدخول',exit_target:'هدف الخروج',sugg_exit:'الخروج المقترح (أدنى الموجة)',in_trade_since:'في الصفقة منذ {0}، {1}',
+lv_swing:'تتبع الخطوط الموجة الحالية (من آخر قمة أو قاع). ',ent_breakout:'الدخول: شمعة تُغلق فوق الخط الأزرق. ',ent_swinglow:'الدخول: عند كل قاع موجة، يُؤكَّد عندما يُغلق السعر أعلى منه بنسبة {0}%. ',ent_bounce:'الدخول: يلمس السعر الخط الأحمر ثم يُغلق فوقه. ',
+ex_swingmin:'الخروج: إغلاق تحت آخر قاع موجة (خط الدرج الوردي يرتفع إلى كل قاع أعلى).',ex_peak:'الخروج: عند كل قمة موجة، تُؤكَّد عندما يُغلق السعر أدنى منها بنسبة {0}%؛ يبقى الخط الوردي للحماية.',ex_target:'الخروج: عند الخط الأزرق لقناة الصفقة، مع الخط الوردي للحماية.',not_advice:' ليست نصيحة استثمارية.',
+lg_blue_each:'أزرق (كل موجة)',lg_red_each:'أحمر (كل موجة)',lg_blue_cur:'أزرق (الموجة الحالية)',lg_red_cur:'أحمر (الموجة الحالية)',lg_blue:'أزرق (علوي)',lg_red:'أحمر (سفلي)',lg_peakline:'خط عند كل قمة',lg_lowline:'خط عند كل قاع',lg_max:'نقاط القمم',lg_min:'نقاط القيعان',
+lg_trade:'قناة الصفقة (دخول → خروج)',lg_open:'قناة الصفقة المفتوحة',lg_minpeak:'قاع → قمة',lg_exitlvl:'مستوى الخروج (قاع الموجة)',lg_swingmin:'قاع الموجة',lg_proj_range:'نطاق توقع الأخبار',lg_proj:'توقع الأخبار',lg_mine:'قراراتك',lg_entry:'دخول',lg_exit:'خروج',lg_news:'أخبار',lg_after:'بعد الفترة',
+t_entry:'دخول',t_exit:'خروج',t_sugg:'خروج مقترح',t_news:'الأخبار',t_you_in:'دخلتَ',t_you_out:'خرجتَ',t_minpeak:'قاع→قمة',
+w_above:'إغلاق فوق الخط الأزرق',w_bounce:'ارتداد من الخط الأحمر',w_swinglow:'تأكّد قاع الموجة {0}',w_below_min:'إغلاق تحت آخر قاع موجة',w_peak:'تأكّدت قمة الموجة {0}',w_target:'بلغ الخط الأزرق للصفقة',
+alerts:'التنبيهات',show:'عرض',all_co:'كل الشركات',cur_co:'الشركة المعروضة فقط',no_alerts:'لا توجد تنبيهات بعد. اضغط تشغيل مباشر وانتظر أن يعبر السعر خطًا.',th_candle:'الشمعة',th_stock:'السهم',th_type:'النوع',th_msg:'الرسالة',
+a_break:'اختراق',a_above:'اخترق الخط الأزرق صعودًا: {0} أعلى بنسبة {1}% من {2}',a_below:'كسر الخط الأحمر هبوطًا: {0} أدنى بنسبة {1}% من {2}',a_signal:'إشارة {0} عند {1} ({2})',
+tab_news:'الأخبار',tab_trades:'الدخول والخروج',tab_set:'الإعدادات',open_since:'مفتوحة منذ {0} عند {1}:',trades_sum:'{0} صفقات · نسبة الربح {1}% · الإجمالي',th_entry:'دخول',th_exit:'خروج',th_result:'النتيجة',th_why:'سبب الخروج',no_trades:'لا توجد صفقات مكتملة بعد.',
+news_says:'ماذا تقول الأخبار',lean_UP:'ميل صعودي',lean_DOWN:'ميل هبوطي',lean_SIDEWAYS:'ميل جانبي',lean_txt:'خلال الأيام الـ {0} القادمة (حتى {1}). {2} إيجابية، {3} سلبية، {4} مُعطّلة. الخط البنفسجي المتقطع على الرسم يُظهر المسار.',no_news_co:'لا توجد عناوين لهذه الشركة في نسخة المتصفح. تطبيق الحاسوب يجلب أخبارًا حقيقية لكل شركة.',
+newsnote_real:'عناوين حقيقية من 29 نوفمبر إلى 11 ديسمبر 2026 (مختصرة، بالإنجليزية)، على أسعار محاكاة. ',newsnote_sample:'عناوين نموذجية (بالإنجليزية). ',newsnote_rest:'كل عنوان يحرّك التوقع بمقدار النبرة × الوزن × الحركة اليومية المعتادة ({0}%)، ويضعف مع الوقت (نصف عمر 3 أيام). ألغِ تحديد عنوان لا تصدّقه وسيتحدّث التوقع.',
+th_use:'استخدام',th_when:'متى',th_head:'العنوان',th_tone:'النبرة',th_push:'التأثير',th_actual:'الفعلي بعده',pending:'قيد الانتظار',cat_company:'الشركة',cat_world:'العالم',cat_weather:'الطقس',
+enter_btn:'ادخل (اشترِ) الآن',exit_btn:'اخرج الآن',your_dec:'قراراتك',th_dec:'القرار',th_price:'السعر',th_newssaid:'ما قالته الأخبار',th_since:'منذ ذلك',entered:'دخلتَ',exited:'خرجتَ',gain:'ربح',saved:'تم توفيره',toast_dec:'{0}: {1} عند {2}',
+s_lines:'الخطوط',opt_swing:'قناة لكل موجة',opt_one:'قناة واحدة للفترة كلها',s_minswing:'أدنى حجم للموجة (%)',s_pivot:'قوة نقطة الانعطاف',s_pivots:'نقاط لكل خط',s_thr:'تنبيه خارج الخط (%)',s_entry:'الدخول',opt_e_break:'إغلاق فوق الخط الأزرق',opt_e_low:'عند كل قاع موجة',opt_e_bounce:'ارتداد من الخط الأحمر',
+s_exit:'الخروج',opt_x_min:'إغلاق تحت آخر قاع موجة',opt_x_peak:'عند كل قمة موجة',opt_x_target:'الخط الأزرق لقناة الصفقة',s_tc:'قناة من الدخول إلى الخروج',s_ep:'خط موازٍ عند كل قمة (وضع القناة الواحدة)',s_zz:'صِل نقاط القمم/القيعان',s_snd:'صوت عند التنبيه',s_csv:'أسعارك (CSV: Date,Open,High,Low,Close)',
+sim_note:"الأسعار (شموع كل ساعة، Yahoo Finance) والأخبار (Yahoo وGoogle News والطقس) حقيقية. يجلبها GitHub الخاص بك كل ساعة في أيام التداول وتُنشر مع هذه الصفحة. أسعار أسهم تل أبيب بالأغورات (7,460 = ‏74.60 ₪).",csv_err:'يجب أن يحتوي ملف CSV على الأعمدة Date, Open, High, Low, Close',csv_rows:'يلزم 30 صفًا على الأقل من الأسعار',csv_loaded:'تم تحميل {0} شمعة لـ {1}',date_err:'اختر تاريخ بداية قبل تاريخ النهاية',fs_err:'ملء الشاشة غير مسموح هنا',lang:'اللغة'}};
+
+let LANG='en';try{LANG=localStorage.getItem('sb_lang')||((navigator.language||'').startsWith('he')?'he':'en')}catch(e){}
+if(!I18N[LANG])LANG='en';
+const T=(k,...a)=>(I18N[LANG][k]??I18N.en[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COMPANIES=[["NVDA","Nvidia","Semiconductors","US"],["AMD","Advanced Micro Devices","Semiconductors","US"],["INTC","Intel","Semiconductors","US"],["TSM","Taiwan Semiconductor","Semiconductors","US"],
+ ["AAPL","Apple","Technology","US"],["MSFT","Microsoft","Technology","US"],["GOOGL","Alphabet (Google)","Technology","US"],["META","Meta Platforms","Technology","US"],["AMZN","Amazon","Consumer","US"],
+ ["TSLA","Tesla","Automotive","US"],["NFLX","Netflix","Media","US"],["JPM","JPMorgan Chase","Banks","US"],["BAC","Bank of America","Banks","US"],["XOM","Exxon Mobil","Energy","US"],
+ ["JNJ","Johnson & Johnson","Healthcare","US"],["PFE","Pfizer","Healthcare","US"],["KO","Coca-Cola","Consumer","US"],["WMT","Walmart","Consumer","US"],["DIS","Disney","Media","US"],
+ ["CHKP","Check Point Software","Technology","US"],["WIX","Wix.com","Technology","US"],["MNDY","monday.com","Technology","US"],["NICE","NICE Ltd","Technology","US"],
+ ["TEVA.TA","Teva Pharmaceutical","Healthcare","TASE"],["LUMI.TA","Bank Leumi","Banks","TASE"],["POLI.TA","Bank Hapoalim","Banks","TASE"],["DSCT.TA","Israel Discount Bank","Banks","TASE"],
+ ["ESLT.TA","Elbit Systems","Defense","TASE"],["ICL.TA","ICL Group","Materials","TASE"],["NVMI.TA","Nova","Semiconductors","TASE"],["TSEM.TA","Tower Semiconductor","Semiconductors","TASE"],
+ ["BEZQ.TA","Bezeq","Telecom","TASE"],["ORL.TA","Bazan (Oil Refineries)","Energy","TASE"],
+ ["CL=F","Crude oil (WTI)","Energy","Commodities"],["BZ=F","Crude oil (Brent)","Energy","Commodities"],["HO=F","Heating oil","Energy","Commodities"],["NG=F","Natural gas","Energy","Commodities"],
+ ["CVX","Chevron","Energy","US"],["OXY","Occidental Petroleum","Energy","US"],["AZRG.TA","Azrieli Group","Real estate","TASE"],["DLEKG.TA","Delek Group","Energy","TASE"]];
+const CO=Object.fromEntries(COMPANIES.map(c=>[c[0],{name:c[1],sector:c[2],ex:c[3]}]));
+const TICKERS={"CL=F":{p:83.5,v:.28,trend:-.004,shocks:[["2026-12-01T15",3.6],["2026-12-03T15",-2.2],["2026-12-11T15",-4.6]]},"BZ=F":{p:91,v:.3,trend:-.004,shocks:[["2026-12-01T15",3.6],["2026-12-03T15",-2.2],["2026-12-11T15",-4.6]]},"HO=F":{p:2.9,v:.012,trend:0,shocks:[["2026-12-07T15",2.5],["2026-12-11T15",-3.5]]},NVDA:{p:170,v:.9,trend:.02,crash:true},AAPL:{p:230,v:.5,trend:.03},TSLA:{p:340,v:1.4,trend:-.01},"TEVA.TA":{p:6200,v:20,trend:1}};
+// Real headlines (paraphrased) gathered on 13 Dec 2026. cat: company | world | weather. s = tone -1..1, imp = weight
+const OIL_NEWS=[
+ {d:"2026-12-11T20",out:["EnergyNow","Investing.com"],cat:"world",s:-.8,imp:3,src:"EnergyNow",url:"https://energynow.com/2026/12/closing-the-week-oil-prices-plunge-on-iran-peace-hopes-wti-and-brent-lose-more-than-7-for-the-week/",title:"Iran peace hopes sink oil: WTI and Brent each lose over 7% on the week (WTI $77.20, Brent $84.77)"},
+ {d:"2026-12-10T12",out:["Equentis"],cat:"world",s:-.5,imp:1,src:"Equentis",url:"https://www.equentis.com/blog/oil-prices-tumble-over-6-in-a-week-5-factors-driving-the-decline-in-brent-and-wti/",title:"Selling pressure returns: Brent slips under $90 and WTI under $82"},
+ {d:"2026-12-07T12",out:["WCAX"],cat:"weather",s:.4,imp:1,src:"WCAX",url:"https://www.wcax.com/2026/12/07/home-heating-bills-rise-temperatures-drop/?outputType=amp",title:"Temperatures drop in the US Northeast; heating oil prices climb as global diesel demand stays tight"},
+ {d:"2026-12-04T21",out:["Oil Monitor"],cat:"world",s:-.4,imp:1,src:"Oil Monitor",url:"https://unbiasednews.substack.com/p/oil-monitor-weekly-summary-shipping",title:"Rising US supply erases most of the Hormuz-driven rally by Friday"},
+ {d:"2026-12-02T12",out:["OilPrice.com","Bloomberg (cited)"],cat:"weather",s:-.4,imp:1,src:"OilPrice.com",url:"https://oilprice.com/Energy/Energy-General/El-Nio-Is-Spoiling-the-Party-for-Natural-Gas-Bulls.html",title:"El Niño keeps the eastern US warmer than normal into mid-December, cutting heating demand"},
+ {d:"2026-12-01T15",out:["Oil Monitor","OilPrice.com","Investing.com"],cat:"world",s:.8,imp:3,src:"Oil Monitor",url:"https://unbiasednews.substack.com/p/oil-monitor-weekly-summary-shipping",title:"Tankers hit mines leaving the Strait of Hormuz; WTI jumps 4.9% to $86.41"},
+ {d:"2026-11-30T12",out:["Oil & Gas Journal","Reuters / Al-Monitor","News On AIR","Proactive Investors","Zawya","The Financial","EnergyNews.pro","Digg"],cat:"world",s:.15,imp:3,src:"Oil & Gas Journal",url:"https://www.ogj.com/general-interest/economics-markets/news/55421942/opec-defers-2027-output-decision-amid-production-capacity-disputes",title:"OPEC+ keeps current output policy and postpones 2027 quotas to June amid capacity disputes"},
+ {d:"2026-11-30T09",out:["EIA","AJOT"],cat:"weather",s:.3,imp:1,src:"EIA",url:"https://www.eia.gov/todayinenergy/detail.php?id=68264",title:"EIA: US distillate (diesel/heating oil) stocks heading into winter about 11% below the 5-year average"}];
+OIL_NEWS.push({d:"2026-11-01T17",out:["World Oil / Bloomberg","Saudi Gazette","Star-Advertiser / Reuters","Enerdata","Bernama","Daily Sabah","OPEC.org","China Daily HK","Engineering News","Devdiscourse"],cat:"world",s:.1,imp:3,src:"World Oil",url:"https://www.worldoil.com/news/2026/10/30/opec-subgroup-keeps-oil-production-quotas-unchanged-for-december",title:"OPEC+ keeps December output quotas unchanged for a third month"});
+const spreadW=n=>1+.25*Math.log2(Math.max(1,(n.out||[n.src||1]).length));
+const OIL_LINKED={"CL=F":1,"BZ=F":1,"HO=F":1,"NG=F":.7,"XOM":.6,"CVX":.6,"OXY":.8,"ORL.TA":.5,"DLEKG.TA":.4};
+const NEWS={
+ NVDA:[["CEO resigns unexpectedly, shares plunge in early trading",-40],["Chipmaker beats earnings estimates and raises guidance",-150],["Analyst upgrade lifts chip stocks",-90],["Regulators open investigation into export practices",-60],["Company announces new data-center partnership",-200]],
+ AAPL:[["Phone maker reports record services revenue",-120],["Analyst downgrade on slowing hardware demand",-70],["New product launch event announced",-30]],
+ TSLA:[["Carmaker misses delivery estimates",-50],["Recall announced for 200,000 vehicles",-110],["Robotaxi approval expands to new city",-160]],
+ "TEVA.TA":[["Drugmaker wins FDA approval for new treatment",-60],["Company raises full-year guidance",-130],["Lawsuit settlement weighs on shares",-25]]};
+const POS={beat:1,beats:1,record:.8,surge:1,soar:1,jump:.8,rally:.8,upgrade:1,lifts:.6,"raises guidance":1.2,approval:.8,wins:.6,partnership:.6,launch:.3,expands:.5};
+const NEG={miss:1,misses:1,plunge:1.2,tumble:1,crash:1.3,falls:.6,downgrade:1,lawsuit:.9,probe:1,investigation:1,fraud:1.5,recall:1,resigns:1.3,"steps down":1.2,weighs:.6,slowing:.6,ban:1};
+const HIGH=["ceo","founder","resign","earnings","guidance","investigation","fda","recall","export","lawsuit"];
+function sentiment(t){t=' '+t.toLowerCase()+' ';let h=0,k=[];for(const[w,v]of Object.entries(POS))if(new RegExp('\\b'+w+'\\b').test(t)){h+=v;k.push('+'+w)}for(const[w,v]of Object.entries(NEG))if(new RegExp('\\b'+w+'\\b').test(t)){h-=v;k.push('−'+w)}const imp=HIGH.some(x=>t.includes(x))?3:1;return{score:Math.tanh(h/1.5),imp,k}}
+
+function rng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r())}
+let state={},cur="CL=F",timer=null,alerts=[],lastState={},lastSig={};
+function gen(t){const h=[...t].reduce((a,ch)=>a*31+ch.charCodeAt(0),7)%1e6,r0=rng(h);const c=TICKERS[t]||(()=>{const p=CO[t]?.ex==='TASE'?800+r0()*9000:20+r0()*400;return{p,v:p*(.003+r0()*.004),trend:p*(r0()-.45)*.0003}})(),r=rng([...t].reduce((a,ch)=>a+ch.charCodeAt(0),7)*97),n=300,bars=[];let base=c.p;const t0=Date.UTC(2026,11,11,21)-(n-1)*3600e3;const shock={};(c.shocks||[]).forEach(([d,pc])=>shock[Math.round((Date.parse(d+':00:00Z')-t0)/3600e3)]=pc);
+ for(let i=0;i<n;i++){base+=c.trend+c.v*0.45*gauss(r)+Math.sin(i/16)*c.v*.55;if(c.crash&&i>n-40&&i<n-28)base-=c.v*2.6;if(shock[i])base*=1+shock[i]/100;bars.push(candle(t0+i*3600e3,base,c.v,r))}
+ return{bars,r,base,c}}
+function candle(ts,base,v,r){const o=base+v*.3*gauss(r),cl=base+v*.3*gauss(r);return{t:ts,o,c:cl,h:Math.max(o,cl)+Math.abs(v*.6*gauss(r)),l:Math.min(o,cl)-Math.abs(v*.6*gauss(r))}}
+function step(s){if(s.real)return;const c=s.c,r=s.r;const last=s.bars[s.bars.length-1];s.base+=c.trend+c.v*.6*gauss(r)+(r()<.08?c.v*3*(r()<.5?-1:1):0);s.bars.push(candle(last.t+3600e3,s.base,c.v,r))}
+
+function pivots(b,w){const ph=[],pl=[];for(let i=w;i<b.length-w;i++){let hi=true,lo=true;for(let j=i-w;j<=i+w;j++){if(b[j].h>b[i].h)hi=false;if(b[j].l<b[i].l)lo=false}if(hi&&(!ph.length||i-ph.at(-1)>1))ph.push(i);if(lo&&(!pl.length||i-pl.at(-1)>1))pl.push(i)}return{ph,pl}}
+function fit(xs,ys){const n=xs.length;if(n===1)return{s:0,b:ys[0]};const mx=xs.reduce((a,x)=>a+x,0)/n,my=ys.reduce((a,y)=>a+y,0)/n;let nu=0,de=0;for(let i=0;i<n;i++){nu+=(xs[i]-mx)*(ys[i]-my);de+=(xs[i]-mx)**2}const s=nu/de;return{s,b:my-s*mx}}
+function channel(b,hx,lx){// one shared slope (parallel lines): pooled regression of highs and lows
+ const mh=hx.reduce((a,i)=>a+i,0)/hx.length,ml=lx.reduce((a,i)=>a+i,0)/lx.length,yh=hx.reduce((a,i)=>a+b[i].h,0)/hx.length,yl=lx.reduce((a,i)=>a+b[i].l,0)/lx.length;
+ let nu=0,de=0;hx.forEach(i=>{nu+=(i-mh)*(b[i].h-yh);de+=(i-mh)**2});lx.forEach(i=>{nu+=(i-ml)*(b[i].l-yl);de+=(i-ml)**2});const s=de?nu/de:0;
+ // blue touches the highest max point, red touches the lowest min point
+ return{up:{s,b:Math.max(...hx.map(i=>b[i].h-s*i))},lo:{s,b:Math.min(...lx.map(i=>b[i].l-s*i))}}}
+function lines(b,w,u){const{ph,pl}=pivots(b,w);if(!ph.length||!pl.length)return null;const hx=ph.slice(-u),lx=pl.slice(-u),c=channel(b,hx,lx),from=Math.min(hx[0],lx[0]);return{up:{...c.up,from},lo:{...c.lo,from},ph,pl}}
+const at=(L,x)=>L.s*x+L.b;
+// ---- swing channels: one parallel channel per leg (peak -> low, low -> peak)
+function zigzag(b,ph,pl,mp){const pts=ph.map(i=>({i,t:'H',v:b[i].h})).concat(pl.map(i=>({i,t:'L',v:b[i].l}))).sort((a,c)=>a.i-c.i),z=[];
+ for(const p of pts){const q=z.at(-1);if(!q){z.push(p);continue}
+  if(p.t===q.t){if(p.t==='H'?p.v>q.v:p.v<q.v)z[z.length-1]=p;continue}
+  if(p.i>q.i&&Math.abs(p.v/q.v-1)*100>=mp)z.push(p)}return z}
+function leg(b,a,e){let n=0,sx=0,sy=0;for(let i=a;i<=e;i++){n++;sx+=i;sy+=(b[i].h+b[i].l)/2}const mx=sx/n,my=sy/n;let nu=0,de=0;
+ for(let i=a;i<=e;i++){nu+=(i-mx)*((b[i].h+b[i].l)/2-my);de+=(i-mx)**2}const s=de?nu/de:0;let ub=-Infinity,lb=Infinity;
+ for(let i=a;i<=e;i++){ub=Math.max(ub,b[i].h-s*i);lb=Math.min(lb,b[i].l-s*i)}return{s,ub,lb,a,e}}
+function swingRolling(b,w,mp){const{ph,pl}=pivots(b,w),U=[],D=[];for(let i=0;i<b.length;i++){const z=zigzag(b,ph.filter(p=>p+w<=i),pl.filter(p=>p+w<=i),mp),q=z.at(-1);
+ if(!q||i-1-q.i<3){U.push(NaN);D.push(NaN);continue}const c=leg(b,q.i,i-1);U.push(c.s*i+c.ub);D.push(c.s*i+c.lb)}return{U,D}}
+function swingTraces(b,AX,w,mp){const{ph,pl}=pivots(b,w),z=zigzag(b,ph,pl,mp),TT=[],x=b.length-1;
+ const add=(c,a,e,wd,op,nm)=>{const xs=AX.slice(a,e+1);TT.push({x:xs,y:xs.map((_,k)=>c.s*(a+k)+c.ub),mode:'lines',line:{color:'#1f6feb',width:wd},opacity:op,name:T('lg_blue_'+nm),legendgroup:'b'+nm,showlegend:!TT.some(t=>t.legendgroup==='b'+nm),hoverinfo:'skip'},{x:xs,y:xs.map((_,k)=>c.s*(a+k)+c.lb),mode:'lines',line:{color:'#e5383b',width:wd},opacity:op,name:T('lg_red_'+nm),legendgroup:'r'+nm,showlegend:!TT.some(t=>t.legendgroup==='r'+nm),hoverinfo:'skip'})};
+ for(let k=0;k+1<z.length;k++){const c=leg(b,z[k].i,z[k+1].i);add(c,c.a,c.e,2,.8,'each')}
+ const q=z.at(-1);if(q&&x-1-q.i>=3)add(leg(b,q.i,x-1),q.i,AX.length-1,3.5,1,'cur');
+ return TT}
+function rolling(b,w,u){const{ph,pl}=pivots(b,w),U=[],D=[];for(let i=0;i<b.length;i++){const hx=ph.filter(p=>p+w<=i).slice(-u),lx=pl.filter(p=>p+w<=i).slice(-u);if(hx.length&&lx.length){const c=channel(b,hx,lx);U.push(c.up.s*i+c.up.b);D.push(c.lo.s*i+c.lo.b)}else{U.push(NaN);D.push(NaN)}}return{U,D}}
+function signals(b,U,D,ent,exr,t,w,mp,F={conf:1,cool:0}){t/=100;let lastExit=-1e9;const above=i=>{for(let k=0;k<F.conf;k++){const j=i-k;if(j<0||isNaN(U[j])||!(b[j].c>U[j]*(1+t)))return false}return true};const{ph,pl}=pivots(b,w),sig=[],tr=[],turns=[];let pos=null;
+ // live turning-point detector: a low is confirmed when price closes mp% above it, a peak when it closes mp% below it
+ let dir=-1,ext=b[0].l,exti=0;
+ for(let i=1;i<b.length;i++){const u=U[i],l=D[i],C=b[i].c;let ev=null;
+  if(dir===1){if(b[i].h>=ext){ext=b[i].h;exti=i}else if(C<=ext*(1-mp/100)){ev={k:'peak',at:exti,v:ext};turns.push(ev);dir=-1;ext=b[i].l;exti=i}}
+  else{if(b[i].l<=ext){ext=b[i].l;exti=i}else if(C>=ext*(1+mp/100)){ev={k:'low',at:exti,v:ext};turns.push(ev);dir=1;ext=b[i].h;exti=i}}
+  if(!pos){let why=null;
+   if(i-lastExit<F.cool){}else if(ent==="breakout"&&!isNaN(u)&&above(i)&&!above(i-1))why=T("w_above");
+   else if(i-lastExit>=F.cool&&ent==="bounce"&&!isNaN(l)&&b[i].l<=l*(1+t)&&C>l)why=T("w_bounce");
+   else if(i-lastExit>=F.cool&&ent==="swinglow"&&ev&&ev.k==='low')why=T("w_swinglow",fmt(ev.v));
+   if(why){pos={i,p:C,kind:"entry",why};
+    const z=zigzag(b,ph.filter(q=>q+w<=i),pl.filter(q=>q+w<=i),mp),q=z.at(-1),st=q?q.i:Math.max(0,i-20);let m=st;for(let k=st;k<=i;k++)if(b[k].l<b[m].l)m=k;
+    if(ev&&ev.k==='low')m=ev.at;pos.stop=b[m].l;pos.low=m;pos.path=[{i,s:pos.stop}];pos.mins=[m];sig.push(pos)}}
+  else{for(const q of pl)if(q+w===i&&q>pos.mins.at(-1)&&b[q].l>pos.stop){pos.stop=b[q].l;pos.mins.push(q);pos.path.push({i,s:pos.stop})}
+   let why=null,px=C,peak=null;
+   if((()=>{for(let k=0;k<F.conf;k++){const j=i-k;if(j<=pos.i||!(b[j].c<pos.stop*(1-t)))return false}return true})())why=T("w_below_min");
+   else if(exr==="peak"&&ev&&ev.k==='peak'&&ev.at>=pos.i){why=T("w_peak",fmt(ev.v));peak=ev.at}
+   else if(exr==="target"&&i-1-pos.i>=2){const c=leg(b,pos.i,i-1),u2=c.s*i+c.ub;if(b[i].h>=u2){why=T("w_target");px=u2}}
+   if(why){if(peak==null){peak=pos.i;for(let k=pos.i;k<=i;k++)if(b[k].h>b[peak].h)peak=k}
+    sig.push({i,p:px,kind:"exit",why});lastExit=i;tr.push({ei:pos.i,ep:pos.p,xi:i,xp:px,pnl:(px/pos.p-1)*100,why,path:pos.path,mins:pos.mins,low:pos.low,peak});pos=null}}}
+ return{sig,tr,open:pos,turns}}
+function projection(s,b,x,vol){const H=PJD*24,now=b[x].t;let drift=0,nUp=0,nDn=0,nOff=0;
+ for(const n of s.news||[]){if(!n.on){nOff++;continue}if(n.i>x)continue;const ageD=Math.max(0,(now-(b[Math.max(0,n.i)]?.t??now))/864e5),dec=Math.pow(.5,ageD/3);
+  const push=n.score*n.imp*vol*(n.cat==='weather'?.6:1)*spreadW(n)*dec;drift+=push;if(push>0)nUp++;else if(push<0)nDn++}
+ const hv=vol/Math.sqrt(7);return{H,drift,nUp,nDn,nOff,path:[...Array(H+1)].map((_,k)=>({k,m:drift*k/H,band:hv*Math.sqrt(k)}))}}
+function stopTrace(b,X,AX,path,mins,from,to,dash,nm,show){const xs=[],ys=[];let k=0;for(let i=from;i<=to;i++){while(k+1<path.length&&path[k+1].i<=i)k++;xs.push(AX[i]);ys.push(path[k].s)}
+ return[{x:xs,y:ys,mode:'lines',line:{color:'#e0115f',width:3,shape:'hv',dash},name:nm,legendgroup:nm,showlegend:show,hoverinfo:'skip'},
+  {x:mins.filter(m=>m>=0).map(m=>X[m]),y:mins.map(m=>b[m].l),mode:'markers',marker:{size:13,color:'#e0115f',line:{width:2,color:'#fff'}},name:T('lg_swingmin'),legendgroup:'mins',showlegend:show,hovertext:mins.map(m=>T('lg_swingmin')+' '+fmt(b[m].l)),hoverinfo:'text'}]}
+const fmt=x=>x>=1000?x.toLocaleString('en-US',{maximumFractionDigits:0}):x.toFixed(2);
+const lbl=ts=>{const d=new Date(ts);return d.toLocaleDateString(I18N[LANG].loc,{day:'numeric',month:'short',year:'numeric'})+' '+String(d.getHours()).padStart(2,'0')+':00'};
+const ISO=x=>I18N[LANG].dir==='rtl'?'\u2066'+x+'\u2069':x;
+const sgnC=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
+const sgn=v=>ISO(sgnC(v));
+let ctx=null,per={h:168},listMode='all',PJD=3,REPLAY=null;
+let FAV=new Set(['CL=F','BZ=F','NVDA']);try{const f=JSON.parse(localStorage.getItem('sb_fav')||'null');if(Array.isArray(f))FAV=new Set(f)}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('sb_fav',JSON.stringify([...FAV]))}catch(e){}};
+function beep(){if(!$('snd').checked)return;try{ctx=ctx||new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.18)}catch(e){}}
+function toast(msg){const d=document.createElement('div');d.textContent=msg;$('toast').prepend(d);setTimeout(()=>d.remove(),6000);beep()}
+function alertMsg(t,kind,msg,ts){alerts.unshift({t,kind,msg,ts});alerts=alerts.slice(0,60);toast(`${t} · ${kind}: ${msg}`)}
+const volOf=b=>{const r=b.slice(-120).map((c,i,a)=>i?c.c/a[i-1].c-1:0).slice(1);const m=r.reduce((a,v)=>a+v,0)/r.length;return Math.sqrt(r.reduce((a,v)=>a+(v-m)**2,0)/r.length)*100*Math.sqrt(7)};
+
+function render(quiet){
+ const s0=state[cur],all=s0.bars;let a0=0,e0=all.length-1;
+ if(per.from!=null){a0=all.findIndex(c=>c.t>=per.from);if(a0<0)a0=0;let k=all.length-1;while(k>0&&all[k].t>per.to)k--;e0=k}else if(per.h){const from=all[e0].t-per.h*3600e3;a0=all.findIndex(c=>c.t>=from);if(a0<0)a0=0}
+ if(REPLAY&&per.from==null)e0=Math.max(Math.min(a0+30,all.length-1),e0-REPLAY.hide);
+ if(e0-a0<30)a0=Math.max(0,e0-30);
+ while(a0>0&&!lines(all.slice(a0,e0+1),+$('pw').value,+$('pu').value))a0=Math.max(0,a0-24);
+ const live=e0===all.length-1,b=all.slice(a0,e0+1),after=REPLAY?[]:all.slice(e0+1,e0+1+Math.max(8,b.length/3|0));
+ const s={...s0,news:(s0.news||[]).map(n=>({...n,i:n.i-a0})),manual:(s0.manual||[]).map(m=>({...m,i:m.i-a0})).filter(m=>m.i>=0&&m.i<b.length+after.length)};
+ const w=+$('pw').value,u=+$('pu').value,thr=+$('thr').value||0,ent=$('ent').value,exr=$('exr').value,mode=ent+exr;
+ const lm=$('lm').value,mp=+$('ms').value||0;
+ const L=lines(b,w,u);if(!L)return;
+ const{U,D}=lm==='swing'?swingRolling(b,w,mp):rolling(b,w,u);
+ const x=b.length-1,price=b[x].c;let up=at(L.up,x),lo=at(L.lo,x);if(lm==='swing'&&!isNaN(U[x])){up=U[x];lo=D[x]}
+ let st="inside",beyond=0;if(price>up*(1+thr/100)){st="above";beyond=(price-up)/up*100}else if(price<lo*(1-thr/100)){st="below";beyond=(lo-price)/lo*100}
+ const FP={all:{t:.001,conf:1,cool:0},fewer:{t:.1,conf:2,cool:24},strong:{t:.4,conf:3,cool:48}}[$('sf').value]||{t:.001,conf:1,cool:0},SIG_T=FP.t,S0=signals(b,U,D,ent,exr,SIG_T,w,mp,FP);
+ const S=$('lastonly').checked?{...S0,sig:S0.sig.filter(q=>q.i>=(S0.open?S0.open.i:(S0.tr.at(-1)?.ei??1e9))),tr:S0.tr.slice(S0.open?S0.tr.length:-1)}:S0;
+ const key=cur+mode+w+u+thr+lm;
+ if(live&&lastState[key]!==undefined&&st!==lastState[key]&&st!=="inside")alertMsg(cur,T('a_break'),st==="above"?T('a_above',fmt(price),beyond.toFixed(3),fmt(up)):T('a_below',fmt(price),beyond.toFixed(3),fmt(lo)),lbl(b[x].t));
+ lastState[key]=st;
+ const ls=S.sig.at(-1);if(ls){const k=ls.kind+ls.i;if(live&&ls.i>=x-1&&lastSig[key]!==undefined&&lastSig[key]!==k)alertMsg(cur,T(ls.kind==='entry'?'t_entry':'t_exit'),T('a_signal',T(ls.kind==='entry'?'t_entry':'t_exit'),fmt(ls.p),ls.why),lbl(b[ls.i].t));lastSig[key]=k}
+ if(quiet)return;
+ $('pwv').textContent=w;$('puv').textContent=u;$('msw').style.display=lm==='swing'?'':'none';$('puw').style.display=lm==='swing'?'none':'';
+ $('pinfo').textContent=T('pinfo',lbl(b[0].t),lbl(b.at(-1).t),b.length)+(live?'':T('pinfo_past'));
+ // KPIs
+ const ch=(price/b[x-1].c-1)*100;
+ let lvl;if(S.open)lvl=[T('sugg_exit'),fmt(S.open.stop),T('in_trade_since',lbl(b[S.open.i].t),sgn((price/S.open.p-1)*100))];
+ else lvl=ent==="breakout"?[T('entry_trigger'),fmt(up*(1+SIG_T/100)),T('exit_stop')+' '+fmt(lo*(1-SIG_T/100))]:[T('entry_zone'),fmt(lo),T('exit_target')+' '+fmt(up)];
+ const K=[[cur+(CO[cur]?' · '+CO[cur].name:''),fmt(price),`${sgn(ch)} ${T('last_candle')}`],[T('blue_now'),fmt(up),`${ISO(((price/up-1)*100).toFixed(3)+'%')} ${T('from_price')}`],[T('red_now'),fmt(lo),`${ISO(((price/lo-1)*100).toFixed(3)+'%')} ${T('from_price')}`],
+  [T('status'),T(st),st==="inside"?T('no_breakout'):`${ISO(beyond.toFixed(3)+'%')} ${T('beyond')}`,st!=="inside"],lvl];
+ $('kpis').innerHTML=K.map(k=>`<div class="k${k[3]?' hot':''}"><span>${esc(k[0])}</span><b>${esc(k[1])}</b><span>${esc(k[2])}</span></div>`).join('');
+ $('levels').textContent=(lm==="swing"?T('lv_swing'):'')+T({breakout:'ent_breakout',swinglow:'ent_swinglow',bounce:'ent_bounce'}[ent],mp)+T({swingmin:'ex_swingmin',peak:'ex_peak',target:'ex_target'}[exr],mp)+T('not_advice');
+ // alert rule chapter
+ const aUp=up*(1+thr/100),aDn=lo*(1-thr/100),toUp=(aUp/price-1)*100,toDn=(1-aDn/price)*100;
+ $('rtitle').textContent=T('r_title',thr);
+ document.querySelectorAll('#presets [data-v]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===thr));
+ const span=aUp-aDn,pos=v=>Math.max(0,Math.min(100,(v-aDn)/span*100));
+ $('rlevels').innerHTML=`<div class="rl"><span>${T('r_up')}</span><b style="color:var(--blue)">${fmt(aUp)}</b><span></span><span class="note">${esc(T('r_up_how',fmt(up),thr))} · ${ISO((toUp>=0?'+':'')+toUp.toFixed(2)+'%')} ${T('r_away')}</span>
+  <span>${T('r_dn')}</span><b style="color:var(--red)">${fmt(aDn)}</b><span></span><span class="note">${esc(T('r_dn_how',fmt(lo),thr))} · ${ISO('-'+toDn.toFixed(2)+'%')} ${T('r_away')}</span></div>
+  <div class="meter" dir="ltr" style="--l:${pos(lo)}%;--r:${pos(up)}%"><i style="left:${pos(price)}%"></i><span style="left:0;transform:none">${fmt(aDn)}</span><span style="left:${pos(lo)}%">${T('lg_red_cur').split(' ')[0]}</span><span style="left:${pos(up)}%">${T('lg_blue_cur').split(' ')[0]}</span><span style="right:0;left:auto;transform:none">${fmt(aUp)}</span></div>
+  <p class="note" style="margin-top:22px">${T(st==='inside'?'r_now_in':'r_now_out')}</p>`;
+ // chart
+ const X=b.map(c=>lbl(c.t)),XA=after.map(c=>lbl(c.t)),ext=PJD*24+2,fut=[...Array(ext)].map((_,k)=>lbl((after.at(-1)||b[x]).t+(k+1)*3600e3)+' ');const AX=X.concat(XA,fut);
+ const css=getComputedStyle(document.documentElement),ink=css.getPropertyValue('--ink').trim()||'#0b1f4b',grid=css.getPropertyValue('--line').trim()||'#dde3ef';
+ const FONT='Rubik, system-ui, sans-serif';
+ const trA=after.length?[{type:'candlestick',x:XA,open:after.map(c=>c.o),high:after.map(c=>c.h),low:after.map(c=>c.l),close:after.map(c=>c.c),name:T('lg_after'),opacity:.45,increasing:{line:{color:'#26a69a'}},decreasing:{line:{color:'#ef5350'}}}]:[];
+ const tr=[{type:'candlestick',x:X,open:b.map(c=>c.o),high:b.map(c=>c.h),low:b.map(c=>c.l),close:b.map(c=>c.c),name:cur,increasing:{line:{color:'#26a69a'}},decreasing:{line:{color:'#ef5350'}}}];
+ if(lm==='swing')tr.push(...swingTraces(b,AX,w,mp));
+ else{tr.push({x:AX.slice(L.up.from),y:AX.slice(L.up.from).map((_,k)=>at(L.up,k+L.up.from)),mode:'lines',line:{color:'#1f6feb',width:3},name:T('lg_blue')},{x:AX.slice(L.lo.from),y:AX.slice(L.lo.from).map((_,k)=>at(L.lo,k+L.lo.from)),mode:'lines',line:{color:'#e5383b',width:3},name:T('lg_red')});
+  if($('ep').checked){const sl=L.up.s,end=AX.length-1,mk=(idx,y0,col,nm)=>idx.forEach((i,k)=>tr.push({x:[X[i],AX[end]],y:[y0(i),y0(i)+sl*(end-i)],mode:'lines',line:{color:col,width:1.2},opacity:.25+.55*(k+1)/idx.length,name:nm,legendgroup:nm,showlegend:k===idx.length-1,hoverinfo:'skip'}));
+   mk(L.ph,i=>b[i].h,'#1f6feb',T('lg_peakline'));mk(L.pl,i=>b[i].l,'#e5383b',T('lg_lowline'))}}
+ if($('zz').checked)tr.push({x:L.ph.map(i=>X[i]),y:L.ph.map(i=>b[i].h),mode:'lines+markers',line:{color:'#1f6feb',width:1,dash:'dot'},marker:{size:10},name:T('lg_max'),opacity:.75},{x:L.pl.map(i=>X[i]),y:L.pl.map(i=>b[i].l),mode:'lines+markers',line:{color:'#e5383b',width:1,dash:'dot'},marker:{size:10},name:T('lg_min'),opacity:.75});
+ if($('tc').checked){const band=(c,a,e,col,dash,nm)=>{const xs=AX.slice(a,e+1);tr.push({x:xs,y:xs.map((_,k)=>c.s*(a+k)+c.lb),mode:'lines',line:{color:'#e5383b',width:2,dash},name:nm,legendgroup:nm,showlegend:false,hoverinfo:'skip'},{x:xs,y:xs.map((_,k)=>c.s*(a+k)+c.ub),mode:'lines',line:{color:'#1f6feb',width:2,dash},fill:'tonexty',fillcolor:col,name:nm,legendgroup:nm,showlegend:!tr.some(t=>t.name===nm),hoverinfo:'skip'})};
+  S.tr.forEach(t=>band(leg(b,t.ei,t.xi),t.ei,t.xi,t.pnl>=0?'rgba(18,183,106,.16)':'rgba(229,56,59,.13)','solid',T('lg_trade')));
+  S.tr.forEach((t,k)=>{const g=(b[t.peak].h/b[t.low].l-1)*100;tr.push({x:[X[t.low],X[t.peak]],y:[b[t.low].l,b[t.peak].h],mode:'lines+markers+text',line:{color:'#7a5af8',width:2,dash:'dot'},marker:{size:[12,12],color:'#7a5af8',symbol:['circle','star'],line:{width:1.5,color:'#fff'}},text:['',T('t_minpeak')+' +'+g.toFixed(1)+'%'],textposition:'top center',textfont:{color:'#7a5af8',size:12,family:FONT},name:T('lg_minpeak'),legendgroup:'mp',showlegend:k===0,hoverinfo:'skip'})});
+  S.tr.forEach((t,k)=>tr.push(...stopTrace(b,X,AX,t.path,t.mins,t.ei,t.xi,'solid',T('lg_exitlvl'),k===0)));
+  if(S.open){const o=S.open;if(x-o.i>=2)band(leg(b,o.i,x),o.i,x,'rgba(224,17,95,.10)','solid',T('lg_open'));
+   tr.push(...stopTrace(b,X,AX,o.path,o.mins,o.i,x,'solid',T('lg_exitlvl'),!S.tr.length));
+   tr.push({x:[X[x],AX[AX.length-1]],y:[o.stop,o.stop],mode:'lines',line:{color:'#e0115f',width:3,dash:'dash'},showlegend:false,hoverinfo:'skip'},
+    {x:[AX[Math.min(AX.length-1,x+3)]],y:[o.stop],mode:'text',text:[T('t_sugg')+' '+fmt(o.stop)],textposition:'bottom right',textfont:{color:'#e0115f',size:15,family:FONT},showlegend:false,hoverinfo:'skip'})}}
+ const vol=volOf(b),P0=projection(s,b,x,vol);
+ // fixed projection: anchored at the candle where it was made; redrawn only when its inputs change or on Update
+ const pjSig=PJD+'|'+(s0.news||[]).map(n=>n.on?1:0).join('')+'|'+(s0.pjReset||0)+'|'+(live?1:a0+'-'+e0);
+ if(!s0.pj||s0.pj.sig!==pjSig)s0.pj={sig:pjSig,t0:b[x].t,price,P:P0};
+ const A=s0.pj,P=A.P,ax=all.findIndex(c=>c.t===A.t0)-a0,PX=A.price;
+ // ---- projected entry/exit: where the news path crosses the lines in the future area
+ const cl=(()=>{if(lm==='swing'){const{ph,pl}=pivots(b,w),z=zigzag(b,ph.filter(p=>p+w<=x),pl.filter(p=>p+w<=x),mp),q=z.at(-1);if(q&&x-1-q.i>=3){const c=leg(b,q.i,x-1);return{u:k=>c.s*(x+k)+c.ub,l:k=>c.s*(x+k)+c.lb}}}return{u:k=>at(L.up,x+k),l:k=>at(L.lo,x+k)}})();
+ const PJ=[];if(s.news?.length&&ax>=0){const pm=q=>PX*(1+q.m/100),pl_=q=>PX*(1+(q.m-q.band)/100);
+  for(const q0 of P.path.slice(1)){const kk=ax+q0.k-x;if(kk<1)continue;const q={...q0,k:kk},v=pm(q0);
+   if(S.open){if(v<S.open.stop){PJ.push({k:q.k,v,kind:'exit',why:T('pj_why_stop')});break}if(v<cl.l(q.k)){PJ.push({k:q.k,v,kind:'exit',why:T('pj_why_red')});break}}
+   else{if(v>cl.u(q.k)){PJ.push({k:q.k,v,kind:'entry',why:T('pj_why_blue')});break}if(v<cl.l(q.k)){PJ.push({k:q.k,v,kind:'down',why:T('pj_why_red')});break}}}
+  if(S.open){const r=P.path.slice(1).find(q=>ax+q.k-x>=1&&pl_(q)<S.open.stop);if(r)PJ.push({k:ax+r.k-x,v:pl_(r),kind:'risk',why:T('pj_why_risk')})}}
+ if(s.news?.length&&ax>=0){const px=P.path.map(q=>AX[Math.min(AX.length-1,ax+q.k)]),mid=P.path.map(q=>PX*(1+q.m/100));
+  tr.push({x:px,y:P.path.map(q=>PX*(1+(q.m-q.band)/100)),mode:'lines',line:{width:0},showlegend:false,hoverinfo:'skip'},
+   {x:px,y:P.path.map(q=>PX*(1+(q.m+q.band)/100)),mode:'lines',line:{width:0},fill:'tonexty',fillcolor:'rgba(122,90,248,.14)',name:T('lg_proj_range'),hoverinfo:'skip'},
+   {x:[px[0]],y:[mid[0]],mode:'markers',marker:{size:11,color:'#7a5af8',line:{width:2,color:'#fff'}},showlegend:false,hovertext:[T('pj_made',lbl(A.t0),fmt(PX))],hoverinfo:'text'},{x:px,y:mid,mode:'lines+text',line:{color:'#7a5af8',width:3.5},text:mid.map((_,k)=>k===P.H?`${T('t_news')}: ${sgnC(P.drift)}`:''),textposition:'top left',textfont:{color:'#7a5af8',size:14,family:FONT},name:T('lg_proj'),hoverinfo:'skip'})}
+ if(PJ.length){const col={entry:'#12b76a',exit:'#f79009',down:'#e5383b',risk:'#e0115f'},sym={entry:'triangle-up-open',exit:'triangle-down-open',down:'triangle-down-open',risk:'circle-open'};
+  tr.push({x:PJ.map(p=>AX[Math.min(AX.length-1,x+p.k)]),y:PJ.map(p=>p.v),mode:'markers+text',text:PJ.map(p=>T('pj_'+p.kind)),textposition:PJ.map(p=>p.kind==='entry'?'bottom center':'top center'),textfont:{size:13,family:FONT,color:PJ.map(p=>col[p.kind])},
+   marker:{symbol:PJ.map(p=>sym[p.kind]),size:24,line:{width:3},color:PJ.map(p=>col[p.kind])},name:T('lg_pj'),hovertext:PJ.map(p=>`${T('pj_'+p.kind)} ~${fmt(p.v)} · ${lbl(b[x].t+p.k*3600e3)} · ${p.why}`),hoverinfo:'text'})}
+ if(s.manual?.length){const mm=s.manual;tr.push({x:mm.map(m=>AX[m.i]),y:mm.map(m=>m.p),mode:'markers+text',text:mm.map(m=>T(m.kind==='enter'?'t_you_in':'t_you_out')),textposition:mm.map(m=>m.kind==='enter'?'bottom center':'top center'),textfont:{size:13,color:'#7a5af8',family:FONT},marker:{symbol:mm.map(m=>m.kind==='enter'?'star':'x'),size:20,color:'#7a5af8',line:{width:1.5,color:'#fff'}},name:T('lg_mine'),hoverinfo:'skip'})}
+ const en=S.sig.filter(q=>q.kind==="entry"),ex=S.sig.filter(q=>q.kind==="exit");
+ tr.push({x:en.map(q=>X[q.i]),y:en.map(q=>b[q.i].l*.993),mode:'markers+text',text:en.map(()=>T('t_entry')),textposition:'bottom center',textfont:{color:'#12b76a',size:14,family:FONT},marker:{symbol:'triangle-up',size:22,line:{width:1.5,color:'#fff'},color:'#12b76a'},name:T('lg_entry'),hovertext:en.map(q=>`${T('t_entry')} ${fmt(q.p)} · ${q.why}`),hoverinfo:'text'});
+ tr.push({x:ex.map(q=>X[q.i]),y:ex.map(q=>b[q.i].h*1.007),mode:'markers+text',text:ex.map(()=>T('t_exit')),textposition:'top center',textfont:{color:'#f79009',size:14,family:FONT},marker:{symbol:'triangle-down',size:22,line:{width:1.5,color:'#fff'},color:'#f79009'},name:T('lg_exit'),hovertext:ex.map(q=>`${T('t_exit')} ${fmt(q.p)} · ${q.why}`),hoverinfo:'text'});
+ const nw=(s.news||[]).filter(n=>n.i>=0&&n.i<b.length),vh=Math.max(...b.map(c=>c.h)),vl=Math.min(...b.map(c=>c.l)),top=vh+(vh-vl)*.15;
+ tr.push({x:nw.map(n=>X[n.i]),y:nw.map(()=>top),mode:'markers',marker:{symbol:'diamond',size:16,color:nw.map(n=>n.score>.15?'#12b76a':n.score<-.15?'#e5383b':'#98a2b3')},name:T('lg_news'),hovertext:nw.map(n=>`${n.title} · ${n.score.toFixed(2)}`),hoverinfo:'text'});
+ Plotly.react('chart',tr.concat(trA),{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:FONT,color:ink,size:13},margin:matchMedia('(max-width:1100px)').matches?{l:44,r:6,t:30,b:48}:{l:56,r:12,t:20,b:90},dragmode:matchMedia('(pointer:coarse)').matches?false:'zoom',
+  xaxis:{type:'category',tickangle:0,tickmode:'array',tickvals:(()=>{const st=Math.max(1,Math.round(AX.length/6)),v=[];for(let k=0;k<AX.length;k+=st)v.push(AX[k]);return v})(),ticktext:(()=>{const st=Math.max(1,Math.round(AX.length/6)),v=[];for(let k=0;k<AX.length;k+=st){const p=AX[k].trim().split(' ');const hr=p.pop();v.push(p.join(' ')+'<br>'+hr)}return v})(),rangeslider:{visible:false},gridcolor:grid,range:[-.5,AX.length-.5]},yaxis:{gridcolor:grid,range:(()=>{const v=b.concat(after);let lo=Math.min(...v.map(c=>c.l)),hi=Math.max(...v.map(c=>c.h));if(s.news?.length&&ax>=0){const q=P.path.at(-1);lo=Math.min(lo,PX*(1+(q.m-q.band)/100));hi=Math.max(hi,PX*(1+(q.m+q.band)/100))}if(S.open)lo=Math.min(lo,S.open.stop);const p=(hi-lo)*.1;return[lo-p,hi+p*2]})()},
+  legend:{orientation:'h',y:-0.08,yanchor:'top',font:{size:11}},showlegend:!matchMedia('(max-width:760px)').matches,hovermode:'closest',
+  shapes:[{type:'rect',xref:'x',yref:'paper',x0:X.length+XA.length-.5,x1:AX.length-.5,y0:0,y1:1,fillcolor:'rgba(122,90,248,.07)',line:{width:0},layer:'below'},{type:'line',xref:'x',yref:'paper',x0:X.length+XA.length-.5,x1:X.length+XA.length-.5,y0:0,y1:1,line:{color:'#7a5af8',width:1.5,dash:'dot'}}],
+  annotations:[{xref:'x',yref:'paper',x:X.length+XA.length-.5,y:0,xanchor:'left',yanchor:'bottom',text:T('future'),showarrow:false,font:{color:'#7a5af8',size:12,family:FONT},bgcolor:'rgba(122,90,248,.12)',borderpad:4}],uirevision:cur+a0+'-'+e0},{responsive:true,displaylogo:false,displayModeBar:false});
+ // alerts
+ const af=$('af').value,AL=af==='cur'?alerts.filter(a=>a.t===cur):af==='fav'?alerts.filter(a=>FAV.has(a.t)):alerts;
+ $('alerts').innerHTML=AL.length?`<table class="stack"><thead><tr><th>${T('th_candle')}</th><th>${T('th_stock')}</th><th>${T('th_msg')}</th></tr></thead><tbody>${AL.map(a=>`<tr><td>${esc(a.ts)}</td><td><b>${esc(a.t)}</b><br><small>${esc(a.kind)}</small></td><td>${esc(a.msg)}</td></tr>`).join('')}</tbody></table>`:`<p class="empty">${T('no_alerts')}</p>`;
+ // trades
+ const TR=S0.tr.slice().reverse(),win=S0.tr.length?S0.tr.filter(t=>t.pnl>0).length/S0.tr.length*100:0,sum=S0.tr.reduce((a,t)=>a+t.pnl,0);
+ $('trades').innerHTML=(S.open?`<p>${T('open_since',esc(lbl(b[S.open.i].t)),fmt(S.open.p))} <b class="${price>=S.open.p?'pos':'neg'}">${sgn((price/S.open.p-1)*100)}</b></p>`:'')+(TR.length?`<p>${T('trades_sum',S0.tr.length,win.toFixed(0))} <b class="${sum>=0?'pos':'neg'}">${sgn(sum)}</b></p><table class="stack"><thead><tr><th>${T('th_entry')}</th><th>${T('th_exit')}</th><th>${T('th_result')}</th><th>${T('th_why')}</th></tr></thead><tbody>${TR.map(t=>`<tr><td>${esc(lbl(b[t.ei].t))} @ ${fmt(t.ep)}</td><td>${esc(lbl(b[t.xi].t))} @ ${fmt(t.xp)}</td><td class="${t.pnl>=0?'pos':'neg'}">${sgn(t.pnl)}</td><td>${esc(t.why)}</td></tr>`).join('')}</tbody></table>`:`<p class="empty">${T('no_trades')}</p>`);
+ // news says
+ const lean=P.drift>.25?'UP':P.drift<-.25?'DOWN':'SIDEWAYS',lc=lean==='UP'?'pos':lean==='DOWN'?'neg':'';
+ $('dtitle').textContent=`${T('news_says')}: ${CO[cur]?.name||cur}`;
+ $('dsum').innerHTML=s.news?.length?`<b class="${lc}">${T('lean_'+lean)} ${sgn(P.drift)}</b>${esc(T('lean_txt',PJD,lbl(A.t0+P.H*3600e3),P.nUp,P.nDn,P.nOff))}<br><small class="note">${esc(T('pj_made',lbl(A.t0),fmt(PX)))}</small>`
+  +`<div class="pj">${PJ.length?PJ.map(p=>`<p><b class="pjk ${p.kind}">${T('pj_'+p.kind)}</b> ${esc(T('pj_line',lbl(b[x].t+p.k*3600e3),fmt(p.v),p.why))}</p>`).join(''):`<p>${esc(T('pj_none',PJD))}</p>`}</div>`:esc(T('no_news_co'));
+ $('newsnote').textContent=(s.news?.some(n=>n.real)?T('newsnote_real'):T('newsnote_sample'))+T('newsnote_rest',vol.toFixed(2))+T('sp_w');
+ const rows=(s.news||[]).map((n,j)=>({n,j,est:n.score*n.imp*vol*(n.cat==='weather'?.6:1)*spreadW(n)})).sort((a,c)=>c.n.i-a.n.i);
+ $('news').innerHTML=rows.length?`<thead><tr><th>${T('th_use')}</th><th>${T('th_when')}</th><th>${T('th_type')}</th><th>${T('th_head')}</th><th>${T('th_by')}</th><th>${T('th_tone')}</th><th>${T('th_push')}</th><th>${T('th_actual')}</th></tr></thead><tbody>${rows.map(({n,j,est})=>{const a=n.i>=0&&n.i+7<b.length?(b[n.i+7].c/b[Math.max(0,n.i-1)].c-1)*100:null;const wd=Math.min(45,Math.abs(n.score)*45);
+  return`<tr><td><input type="checkbox" data-j="${j}" ${n.on?'checked':''} aria-label="${T('th_use')}"></td><td>${esc(n.date?new Date(n.date+':00:00Z').toLocaleDateString(I18N[LANG].loc,{day:'numeric',month:'short'}):lbl(all[Math.max(0,n.i+a0)]?.t??b[x].t))}</td><td><span class="pill ${n.cat}">${T('cat_'+n.cat)}</span></td><td dir="ltr" style="text-align:start">${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>`:esc(n.title)}<br><small class="note">${esc(n.src||'')}</small></td><td><b>${(n.out||[n.src]).length}</b> <small class="note">${esc((n.out||[n.src]).join(', '))}</small></td><td><div class="bar"><i style="left:${n.score<0?50-wd:50}%;width:${wd}%;background:${n.score<0?'var(--red)':'var(--in)'}"></i></div></td><td class="${est>=0?'pos':'neg'}">${sgn(est)}</td><td class="${a==null?'':a>=0?'pos':'neg'}">${a==null?T('pending'):sgn(a)}</td></tr>`}).join('')}</tbody>`:`<tbody><tr><td class="empty">${T('no_news_co')}</td></tr></tbody>`;
+ // news spread: how widely each story was reported + where the news comes from
+ const NS=(s.news||[]);
+ if(NS.length){const st_=NS.map(n=>({n,c:(n.out||[n.src]).length})).sort((a,c)=>c.c-a.c),mx=Math.max(...st_.map(q=>q.c));
+  const per_={};NS.forEach(n=>(n.out||[n.src]).forEach(o=>{per_[o]=(per_[o]||0)+1}));const src=Object.entries(per_).sort((a,c)=>c[1]-a[1]),ms=src[0][1];
+  const col=v=>v>.15?'var(--in)':v<-.15?'var(--red)':'#98a2b3';
+  $('spread').innerHTML=`<div class="sp"><h3>${T('sp_title')}</h3><p class="note">${T('sp_sub')}</p>${st_.map(q=>`<div class="sprow" title="${esc((q.n.out||[q.n.src]).join(', '))}"><span class="spl">${esc(q.n.title)}</span><span class="spb"><i style="width:${q.c/mx*100}%;background:${col(q.n.score)}"></i></span><b>${q.c}</b></div>`).join('')}
+   <p class="note" style="margin-top:6px"><span class="dot" style="background:var(--in)"></span>${T('sp_pos')} <span class="dot" style="background:var(--red)"></span>${T('sp_neg')} <span class="dot" style="background:#98a2b3"></span>${T('sp_neu')}</p></div>
+   <div class="sp"><h3>${T('src_title')}</h3><p class="note">${T('src_sub')}</p>${src.slice(0,12).map(([o,c])=>`<div class="sprow"><span class="spl">${esc(o)}</span><span class="spb"><i style="width:${c/ms*100}%;background:var(--blue)"></i></span><b>${c}</b></div>`).join('')}${src.length>12?`<p class="note">${T('more_src',src.length-12)}</p>`:''}</div>`}
+ else $('spread').innerHTML='';
+ // your decisions
+ const M=s.manual||[];
+ $('mine').innerHTML=M.length?`<h3 style="font-size:15px;margin:14px 0 6px">${T('your_dec')}</h3><table class="stack"><thead><tr><th>${T('th_when')}</th><th>${T('th_dec')}</th><th>${T('th_price')}</th><th>${T('th_since')}</th></tr></thead><tbody>`+M.slice().reverse().map(m=>{const cg=(price/m.p-1)*100*(m.kind==='enter'?1:-1);return`<tr><td>${esc(lbl(all[m.i+a0]?.t??b[x].t))}</td><td>${T(m.kind==='enter'?'entered':'exited')}<br><small class="note">${esc(m.lean)}</small></td><td>${fmt(m.p)}</td><td class="${cg>=0?'pos':'neg'}">${sgn(cg)} ${T(m.kind==='enter'?'gain':'saved')}</td></tr>`}).join('')+'</tbody></table>':'';
+}
+
+function ensure(t){if(!state[t]){if(hasReal(t)){state[t]=realSeries(t);return}const s=gen(t);const t0=s.bars[0].t;
+  if(OIL_LINKED[t]){const k=OIL_LINKED[t],wx=t==='HO=F'||t==='NG=F';s.news=OIL_NEWS.map(n=>({title:n.title,src:n.src,out:n.out,url:n.url,cat:n.cat,real:true,date:n.d,i:Math.round((Date.parse(n.d+':00:00Z')-t0)/3600e3),score:n.s*k*(n.cat==='weather'&&wx?1.6:1),imp:n.imp,k:[],on:true}))}
+  else s.news=(NEWS[t]||[]).map(([title,off])=>{const se=sentiment(title);return{title,i:s.bars.length+off,...se,cat:/regulat|export|investigation|fed|rates/i.test(title)?'world':'company',src:'Sample',on:true}});
+  s.manual=[];state[t]=s}}
+function load(t){ensure(t);cur=t;chips();render()}
+
+function chips(){const q=($('q').value||'').trim().toLowerCase(),sec=$('sec').value,ex=$('exch').value;
+ const own=Object.keys(state).filter(k=>!CO[k]).map(k=>[k,T('your_file'),'','']);
+ const list=COMPANIES.concat(own).filter(c=>(listMode==='all'||FAV.has(c[0]))&&(!q||c[0].toLowerCase().includes(q)||c[1].toLowerCase().includes(q)||c[2].toLowerCase().includes(q))&&(!sec||c[2]===sec)&&(!ex||c[3]===ex));
+ const show=list.slice(0,24);if(listMode==='all'&&!show.some(c=>c[0]===cur)&&!q&&!sec&&!ex)show.unshift(COMPANIES.find(c=>c[0]===cur)||[cur,T('your_file'),'','']);
+ $('chips').innerHTML=(show.length?show.map(c=>{const st=state[c[0]]||(state[c[0]]=null,null);const g=st||genPreview(c[0]);const bb=g.bars,last=bb.at(-1).c,chg=(last/bb[Math.max(0,bb.length-25)].c-1)*100;
+   return`<div class="crow"><input type="checkbox" data-f="${esc(c[0])}" ${FAV.has(c[0])?'checked':''} aria-label="${esc(T('my_list'))}: ${esc(c[0])}"><button data-t="${esc(c[0])}" aria-pressed="${c[0]===cur}"><b>${esc(c[0])}</b><span class="px">${fmt(last)}</span><small>${esc(c[1])}</small><small class="${chg>=0?'pos':'neg'}" style="text-align:end">${sgn(chg)}</small></button></div>`}).join(''):`<span class="tag">${T(listMode==='fav'?'no_fav':'no_match')}</span>`)+(list.length>24?`<span class="tag">${T('more',list.length-24)}</span>`:'');
+ $('play').textContent=T(timer?'pause':(hasReal(cur)?'replay':'play'));$('favbtn').textContent=T('my_co',FAV.size);document.querySelectorAll('#lt [data-l]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===listMode));
+ let cb=$('clearf');if(q||sec||ex){if(!cb){cb=document.createElement('button');cb.id='clearf';cb.addEventListener('click',()=>{$('q').value='';$('sec').value='';$('exch').value='';chips()});$('lt').append(cb)}cb.textContent='✕ '+T('clear_f')}else cb?.remove()}
+const PREV={};function genPreview(t){return state[t]||PREV[t]||(PREV[t]=hasReal(t)?realSeries(t):gen(t))}
+// ---- REAL market data (hourly prices + news), exported by GitHub Actions and published with the page as data/all.json
+let REAL=null;
+function hasReal(t){return !!(REAL&&REAL.tickers&&REAL.tickers[t]&&Array.isArray(REAL.tickers[t].b)&&REAL.tickers[t].b.length>=40)}
+function realSeries(t){const x=REAL.tickers[t];const bars=x.b.filter(r=>r&&r.length===5&&r.every(v=>typeof v==='number'&&isFinite(v))).map(([s,o,h,l,c])=>({t:s*1000,o,h,l,c}));const last=bars.at(-1);
+ const idx=ms=>{let lo=0,hi=bars.length-1;if(ms>=bars[hi].t)return hi;if(ms<=bars[0].t)return 0;while(lo<hi){const m=(lo+hi)>>1;if(bars[m].t<ms)lo=m+1;else hi=m}return lo};
+ const news=(x.n||[]).filter(n=>n&&typeof n.title==='string').map(n=>{const ms=Date.parse(String(n.d)+':00:00Z');return{title:n.title,src:String(n.src||''),out:Array.isArray(n.out)?n.out.map(String):[String(n.src||'')],url:/^https:\/\//.test(n.url||'')?n.url:'',cat:['company','world','weather'].includes(n.cat)?n.cat:'company',real:true,date:String(n.d),i:isNaN(ms)?bars.length-1:idx(ms),score:+n.s||0,imp:+n.imp||1,k:[],on:true}}).filter(n=>n.i>=0);
+ return{bars,news,manual:[],r:rng(7),base:last.c,c:{p:last.c,v:last.c*.004,trend:0},real:true}}
+function notePrices(){const p=$('pnote');if(!p)return;const tot=COMPANIES.length,n=COMPANIES.filter(c=>hasReal(c[0])).length;
+ if(REAL&&n){const d=new Date(REAL.updated);p.className='note pnote real';p.textContent=T('real_prices',isNaN(d)?'':d.toLocaleString(I18N[LANG].loc,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),n,tot)+(n<tot?' '+T('real_some_sim'):'')}
+ else{p.className='note pnote sim';p.textContent=T('sim_prices')}}
+async function loadReal(){try{const r=await fetch('data/all.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();if(!d||typeof d.tickers!=='object')throw new Error('bad');
+  const first=!REAL;REAL=d;for(const k of Object.keys(PREV))delete PREV[k];for(const k of Object.keys(state))if(hasReal(k))delete state[k];ensure(cur);chips();render();notePrices()}catch(e){notePrices()}}
+for(const k in state)if(state[k]===null)delete state[k];
+
+function applyLang(){const L=I18N[LANG];document.documentElement.lang=LANG;document.documentElement.dir=L.dir;$('lang').value=LANG;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=T(e.dataset.ph));
+ document.title=T('title');$('fs').textContent=T(document.fullscreenElement?'exit_fs':'fullscreen');
+ try{localStorage.setItem('sb_lang',LANG)}catch(e){}}
+$('lang').addEventListener('input',()=>{LANG=$('lang').value;applyLang();chips();render();try{fillCountries();renderMember()}catch(e){}});
+
+$('sec').innerHTML+=[...new Set(COMPANIES.map(c=>c[2]))].sort().map(x=>`<option>${esc(x)}</option>`).join('');
+['q','sec','exch'].forEach(id=>$(id).addEventListener('input',chips));
+$('af').addEventListener('input',()=>render());
+$('chips').addEventListener('click',e=>{const t=e.target.closest('button[data-t]');if(t)load(t.dataset.t)});
+$('chips').addEventListener('change',e=>{const f=e.target.dataset?.f;if(!f)return;e.target.checked?FAV.add(f):FAV.delete(f);saveFav();chips();favToMember()});
+let favT=null;function favToMember(){clearTimeout(favT);favT=setTimeout(async()=>{if(typeof MEM==='undefined'||!MEM||!MYID||!DB||!FAV.size)return;const tk=[...FAV];if(JSON.stringify([...(MEM.tickers||[])].sort())===JSON.stringify([...tk].sort()))return;
+ try{await DB.doc('members/'+MYID).set({...MEM,tickers:tk});toast(T('fav_synced',tk.join(', ')))}catch(err){toast(T('m_err'))}},900)}
+$('pjd').addEventListener('click',e=>{const t=e.target.closest('[data-d]');if(!t)return;PJD=+t.dataset.d;document.querySelectorAll('#pjd [data-d]').forEach(x=>x.setAttribute('aria-pressed',x===t));render()});
+$('pjupd').addEventListener('click',()=>{state[cur].pjReset=Date.now();render();toast(T('pj_updated'))});
+$('lt').addEventListener('click',e=>{const t=e.target.closest('[data-l]');if(!t)return;listMode=t.dataset.l;chips()});
+function stopReplay(){if(!REPLAY)return;clearInterval(timer);timer=null;REPLAY=null;render();chips()}
+$('play').addEventListener('click',()=>{if(REPLAY){stopReplay();return}
+ if(!timer&&hasReal(cur)){ // real prices: replay the chosen period candle by candle, then fetch the newest data
+  if(per.from!=null){per={h:168};syncPer()}
+  const all=state[cur].bars,last=all.at(-1).t,n=per.h?all.filter(c=>c.t>=last-per.h*3600e3).length:Math.min(all.length,300);
+  REPLAY={hide:Math.max(0,n-30)};beep();toast(T('replay_on'));
+  timer=setInterval(()=>{REPLAY.hide=Math.max(0,REPLAY.hide-1);render();if(!REPLAY.hide){stopReplay();loadReal();toast(T('replay_done'))}},Math.max(40,12000/Math.max(1,n)));chips();return}
+ if(timer){clearInterval(timer);timer=null}else{beep();const c1=cur;FAV.forEach(f=>{if(!state[f])load(f)});load(c1);timer=setInterval(()=>{for(const k in state)if(state[k]?.c)step(state[k]);const c0=cur;for(const k in state)if(k!==c0&&state[k]){cur=k;render(true)}cur=c0;render();chips()},900)}chips()});
+$('tabbar').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(!t)return;document.querySelectorAll('#tabbar [data-tab]').forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);$(x.dataset.tab).hidden=!on});setTimeout(()=>{rsz()},50)});
+const toLocal=t=>{const d=new Date(t-new Date(t).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)};
+function applyDates(){const f=Date.parse($('pfrom').value),to=Date.parse($('pto').value);if(isNaN(f)||isNaN(to)||to<=f){toast(T('date_err'));return}
+ const all=state[cur].bars,first=all[0].t,last=all.at(-1).t;
+ if(to<first||f>last){const o={day:'numeric',month:'short',year:'numeric'},L=I18N[LANG].loc;toast(T('date_out',new Date(first).toLocaleDateString(L,o),new Date(last).toLocaleDateString(L,o)));return}
+ stopReplay();per={from:f,to};syncPer();render();if(VM==='grid')renderGrid(true)}
+['pfrom','pto'].forEach(id=>$(id).addEventListener('change',()=>{if($('pfrom').value&&$('pto').value)applyDates()}));
+function syncPer(){document.querySelectorAll('#zoom [data-h]').forEach(x=>x.setAttribute('aria-pressed',per.from==null&&+x.dataset.h===per.h))}
+$('zoom').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='fs'){const el=$('cw');(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen?.())?.catch?.(()=>toast(T('fs_err')));return}
+ if(t.id==='papply'){applyDates();return}
+ per={h:+t.dataset.h};syncPer();render()});
+document.addEventListener('fullscreenchange',()=>{$('fs').textContent=T(document.fullscreenElement?'exit_fs':'fullscreen');setTimeout(()=>Plotly.Plots.resize('chart'),100)});
+$('news').addEventListener('change',e=>{const j=e.target.dataset?.j;if(j==null)return;state[cur].news[+j].on=e.target.checked;render()});
+function decide(kind){if(per.from!=null){per={h:0};syncPer()}const s=state[cur],b=s.bars,x=b.length-1;const d=$('dsum').querySelector('b')?.textContent||'';s.manual.push({kind,i:x,p:b[x].c,lean:d});toast(T('toast_dec',cur,T(kind==='enter'?'entered':'exited'),fmt(b[x].c)));render()}
+$('benter').addEventListener('click',()=>decide('enter'));$('bexit').addEventListener('click',()=>decide('exit'));
+$('presets').addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(!t)return;$('thr').value=t.dataset.v;render()});
+['pw','pu','thr','zz','ep','lm','ms','tc','ent','exr','sf','lastonly'].forEach(id=>$(id).addEventListener('input',()=>render()));
+$('csv').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const rows=(await f.text()).trim().split(/\r?\n/);const h=rows[0].toLowerCase().split(',').map(x=>x.trim());const ix=k=>h.findIndex(x=>x.startsWith(k));const[di,oi,hi,li,ci]=['date','open','high','low','close'].map(ix);
+ if([di,oi,hi,li,ci].some(i=>i<0)){toast(T('csv_err'));return}
+ const bars=rows.slice(1).map(r=>r.split(',')).filter(c=>c.length>ci&&!isNaN(+c[ci])).map(c=>({t:Date.parse(c[di]),o:+c[oi],h:+c[hi],l:+c[li],c:+c[ci]})).filter(x=>!isNaN(x.t)).sort((a,b)=>a.t-b.t);
+ if(bars.length<30){toast(T('csv_rows'));return}const name=f.name.replace(/\.csv$/i,'').slice(0,12).toUpperCase();state[name]={bars,news:[],manual:[]};per={h:0};syncPer();cur=name;chips();render();toast(T('csv_loaded',bars.length,name))});
+const ro=new ResizeObserver(()=>{rsz()});ro.observe($('chart'));
+applyLang();load('CL=F');notePrices();loadReal();setInterval(loadReal,10*60e3);
+$('lang').addEventListener('input',notePrices);
+{const b=state[cur].bars;$('pfrom').value=toLocal(b[Math.max(0,b.length-121)].t);$('pto').value=toLocal(b[b.length-49].t)}
+
+// ======================= shared: database + WhatsApp message =======================
+const MSG={en:{entry:'📈 {t} ENTRY signal at {p}. Suggested exit if it closes below {s}.',foot:'Not investment advice. Reply STOP to unsubscribe.'},
+ he:{entry:'📈 {t} אות כניסה ב-{p}. יציאה מוצעת אם ייסגר מתחת ל-{s}.',foot:'אין זו המלצת השקעה. השיבו STOP להסרה.'},
+ ru:{entry:'📈 {t} сигнал ВХОДА по {p}. Предлагаемый выход при закрытии ниже {s}.',foot:'Не является инвестиционной рекомендацией. Ответьте STOP, чтобы отписаться.'},
+ ar:{entry:'📈 {t} إشارة دخول عند {p}. الخروج المقترح إذا أُغلق تحت {s}.',foot:'ليست نصيحة استثمارية. أرسل STOP لإلغاء الاشتراك.'}};
+let DB=null,MEMBERS=[],USER=null,MYID=null,MEM=null,IS_OWNER=false,mStocks=new Set(FAV);
+const WA={en:{head:'Stock Boundaries – {0}',line:'{t}: ENTER above {e} · EXIT below {x} · news {l}',inT:'{t}: in a trade since {d} – EXIT if it closes below {x} · news {l}'},
+ he:{head:'גבולות מניה – {0}',line:'{t}: כניסה מעל {e} · יציאה מתחת ל-{x} · חדשות {l}',inT:'{t}: בעסקה מאז {d} – צאו אם ייסגר מתחת ל-{x} · חדשות {l}'},
+ ru:{head:'Границы акций – {0}',line:'{t}: ВХОД выше {e} · ВЫХОД ниже {x} · новости {l}',inT:'{t}: в сделке с {d} – ВЫХОД при закрытии ниже {x} · новости {l}'},
+ ar:{head:'حدود الأسهم – {0}',line:'{t}: دخول فوق {e} · خروج تحت {x} · الأخبار {l}',inT:'{t}: في صفقة منذ {d} – اخرج إذا أُغلق تحت {x} · الأخبار {l}'}};
+function levelsFor(t){const st=state[t]||genPreview(t);if(!st.news)ensure(t);const all=(state[t]||st).bars,b=all.slice(-169),x=b.length-1;
+ const w=+$('pw').value,mp=+$('ms').value||0,lm=$('lm').value,u_=+$('pu').value;const{U,D}=lm==='swing'?swingRolling(b,w,mp):rolling(b,w,u_);
+ const L=lines(b,w,u_);let up=isNaN(U[x])?at(L.up,x):U[x],lo=isNaN(D[x])?at(L.lo,x):D[x];
+ const S=signals(b,U,D,$('ent').value,$('exr').value,.001,w,mp);const s0=state[t]||{news:[]};const off=all.length-b.length;
+ const P=projection({news:(s0.news||[]).map(n=>({...n,i:n.i-off}))},b,x,volOf(b));return{t,up,lo,open:S.open,openT:S.open?b[S.open.i].t:null,drift:P.drift,hasNews:!!(s0.news||[]).length}}
+function waText(c){const L=WA[c?.lang]||WA.en,lg=c?.lang||'en';const tk=(c?.tickers||['*']).includes('*')?[...FAV]:(c?.tickers||[]);
+ const loc=(I18N[lg]||I18N.en).loc,now=new Date(state[cur].bars.at(-1).t).toLocaleDateString(loc,{day:'numeric',month:'short',year:'numeric'});
+ const rows=tk.slice(0,6).map(t=>{const v=levelsFor(t),l=v.hasNews?(v.drift>=0?'+':'')+v.drift.toFixed(1)+'%':'–';
+  return v.open?L.inT.replace('{t}',t).replace('{d}',new Date(v.openT).toLocaleDateString(loc,{day:'numeric',month:'short'})).replace('{x}',fmt(v.open.stop)).replace('{l}',l)
+   :L.line.replace('{t}',t).replace('{e}',fmt(v.up)).replace('{x}',fmt(v.lo)).replace('{l}',l)});
+ return L.head.replace('{0}',now)+'\n'+rows.join('\n')+'\n'+(MSG[lg]||MSG.en).foot}
+const waLink=c=>'https://wa.me/'+String(c.address||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(c));
+const WEB=!(window.claude&&typeof window.claude.use==='function'); // opened as a normal website (no Claude account)
+const OWNER_WA='972548098014';
+function webMember(){try{return JSON.parse(localStorage.getItem('sb_member')||'null')}catch(e){return null}}
+(async()=>{try{DB=await window.claude?.use?.('db')}catch(e){DB=null}if(DB===undefined)DB=null})();
+function renderMembersList(){const box=$('m_list');if(!box)return;$('m_adm').hidden=!IS_OWNER;if(!IS_OWNER)return;
+ $('m_count').textContent=T('ml_count',MEMBERS.length);
+ box.innerHTML=MEMBERS.length?`<table class="stack"><thead><tr><th>${T('cf_name')}</th><th>${T('m_country')}</th><th>${T('cf_phone')}</th><th>${T('cf_channel')}</th><th>${T('cf_stocks')}</th><th>${T('cf_lang')}</th><th>${T('ml_since')}</th><th></th></tr></thead><tbody>${MEMBERS.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.country?cName(c.country):'')}</td><td dir="ltr">${esc(c.address)}</td><td>${esc(c.channel)}</td><td>${esc((c.tickers||[]).join(', '))}</td><td>${esc(c.lang)}</td><td>${esc(c.since?new Date(c.since).toLocaleDateString(I18N[LANG].loc,{day:'numeric',month:'short',year:'numeric'}):'')}</td><td style="white-space:nowrap">${c.address&&c.channel==='whatsapp'?`<a class="wa" href="${esc(waLink(c))}" target="_blank" rel="noopener">${T('cl_wa')}</a> `:''}<button data-md="${esc(c.id)}">${T('cl_del')}</button></td></tr>`).join('')}</tbody></table>`:`<p class="empty">${T('ml_empty')}</p>`}
+// ======================= membership =======================
+function renderMStocks(){const q=($('m_q').value||'').toLowerCase();$('m_stocks').innerHTML=COMPANIES.filter(c=>!q||c[0].toLowerCase().includes(q)||c[1].toLowerCase().includes(q)).map(c=>`<label class="chk"><input type="checkbox" data-ms="${esc(c[0])}" ${mStocks.has(c[0])?'checked':''}><span><b>${esc(c[0])}</b> <small class="note">${esc(c[1])}</small></span></label>`).join('')}
+function renderMember(){const m=MEM;$('m_title').textContent=T(m?'m_title_me':'m_title_join');$('m_save').textContent=T(m?'m_update':'m_save');$('m_leave').hidden=!m;
+ $('gomem').textContent=T(m?'my_btn':'join_btn');
+ $('m_status').textContent=WEB?T('m_web_note'):!USER||!DB?T('m_need_access'):m?T('m_since',new Date(m.since).toLocaleDateString(I18N[LANG].loc,{day:'numeric',month:'long',year:'numeric'})):'';
+ $('m_owner').textContent=IS_OWNER?T('m_owner_note'):'';renderMembersList();
+ if(m&&!$('mform').dataset.dirty){$('m_name').value=m.name||'';if(m.country&&$('m_country').options.length)$('m_country').value=m.country;$('m_phone').value=m.address||'';$('m_channel').value=m.channel||'whatsapp';$('m_lang').value=m.lang||'he';mStocks=new Set(m.tickers||[]);
+  document.querySelectorAll('#m_ev input').forEach(x=>x.checked=(m.events||[]).includes(x.value));$('m_consent').checked=true}
+ renderMStocks()}
+async function initMembers(){if(WEB){MEM=webMember();if(MEM&&Array.isArray(MEM.tickers)&&MEM.tickers.length){FAV=new Set(MEM.tickers);saveFav();chips()}renderMember();setTimeout(wlCheck,600);return}renderMember();
+ try{USER=await window.claude?.use?.('user')}catch(e){USER=null}
+ for(let k=0;k<40&&DB===null&&USER;k++)await new Promise(r=>setTimeout(r,250));
+ if(!USER||!DB){renderMember();return}
+ try{IS_OWNER=await USER.isOwner();MYID=await USER.id()}catch(e){}
+ if(MYID)DB.doc('members/'+MYID).onSnapshot(sn=>{MEM=sn.exists?sn.data():null;if(MEM&&Array.isArray(MEM.tickers)&&MEM.tickers.length&&!MEM.tickers.includes('*')){FAV=new Set(MEM.tickers);saveFav();chips()}renderMember();wlCheck()},()=>renderMember());
+ let admin=IS_OWNER;try{admin=admin||await USER.canEdit()}catch(e){}
+ IS_OWNER=admin;if(admin)DB.collection('members').onSnapshot(q=>{MEMBERS=q.docs.map(d=>({...d.data(),id:d.id}));renderMembersList()},()=>{});
+ renderMember()}
+$('m_q').addEventListener('input',renderMStocks);
+$('m_stocks').addEventListener('change',e=>{const k=e.target.dataset?.ms;if(!k)return;e.target.checked?mStocks.add(k):mStocks.delete(k);$('mform').dataset.dirty='1'});
+$('mform').addEventListener('input',()=>{$('mform').dataset.dirty='1'});
+$('mform').addEventListener('submit',async ev=>{ev.preventDefault();
+ if(!WEB&&(!USER||!DB||!MYID)){$('m_msg').textContent=T('m_need_access');return}
+ let phone=$('m_phone').value.replace(/[\s()-]/g,'');const ch=$('m_channel').value,dc=DIAL[$('m_country').value];if(phone.startsWith('00'))phone='+'+phone.slice(2);if(dc&&phone.startsWith('0'))phone='+'+dc+phone.slice(1);if(dc&&phone.startsWith('+'+dc+'0'))phone='+'+dc+phone.slice(dc.length+2);$('m_phone').value=phone;
+ if(ch!=='telegram'&&!/^\+\d{8,15}$/.test(phone)){$('m_msg').textContent=T('cf_bad_phone');$('m_phone').focus();return}
+ if(ch!=='telegram'&&!phone.startsWith('+'+DIAL[$('m_country').value])){$('m_msg').textContent=T('m_phone_country',cName($('m_country').value),'+'+DIAL[$('m_country').value]);$('m_phone').focus();return}
+ if(!mStocks.size){$('m_msg').textContent=T('cf_need_stock');return}
+ if(!$('m_consent').checked){$('m_msg').textContent=T('cf_need_consent');return}
+ const rec={name:$('m_name').value.trim(),country:$('m_country').value,address:phone,channel:ch,lang:$('m_lang').value,tickers:[...mStocks],events:[...document.querySelectorAll('#m_ev input:checked')].map(x=>x.value),active:true,consent:true,since:MEM?.since||new Date().toISOString()};
+ const was=!!MEM;
+ if(WEB){ // normal website: the details go to the owner on WhatsApp, who adds the member
+  const txt=['Stock Boundaries – '+(was?'update':'new member'),'Name: '+rec.name,'Country: '+cName(rec.country),'Phone: '+rec.address,'Alerts by: '+rec.channel,'Language: '+rec.lang,'Stocks: '+rec.tickers.join(', '),'Alerts: '+rec.events.join(', '),'I agree to receive Stock Boundaries alerts.'].join('\n');
+  try{localStorage.setItem('sb_member',JSON.stringify(rec))}catch(e){}
+  MEM=rec;FAV=new Set(rec.tickers);saveFav();chips();delete $('mform').dataset.dirty;renderMember();
+  $('m_msg').textContent=T('m_web_sent');toast(T('m_web_sent'));
+  const a=document.createElement('a');a.href='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(txt);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
+  if(!$('welcome').hidden)setTimeout(wlClose,1500);return}
+ try{await DB.doc('members/'+MYID).set(rec);delete $('mform').dataset.dirty;$('m_msg').textContent=T(was?'cf_saved':'m_joined',rec.name);toast(T(was?'cf_saved':'m_joined',rec.name))}catch(err){$('m_msg').textContent=T('m_err')}});
+$('m_leave').addEventListener('click',async e=>{if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent=T('cl_sure');return}
+ if(WEB){const m=MEM;try{localStorage.removeItem('sb_member')}catch(x){}MEM=null;delete e.target.dataset.sure;$('mform').reset();renderMember();$('m_msg').textContent=T('m_left');
+  if(m){const a=document.createElement('a');a.href='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent('Stock Boundaries – please remove me: '+m.name+' '+m.address);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}return}
+ try{await DB.doc('members/'+MYID).delete();delete e.target.dataset.sure;delete $('mform').dataset.dirty;$('mform').reset();$('m_msg').textContent=T('m_left')}catch(err){$('m_msg').textContent=T('m_err')}});
+function openMembers(){if(isPhone()){setView('me');return}document.querySelector('#tabbar [data-tab="tm_"]').click();$('tm_').scrollIntoView({behavior:'smooth',block:'start'})}
+// ---- phone layout: one section at a time, bottom navigation
+const MQ=matchMedia('(max-width:1100px)');function isPhone(){return MQ.matches}
+function setView(v){document.body.dataset.mv=v;document.querySelectorAll('#bnav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ if(v==='me')document.querySelector('#tabbar [data-tab="tm_"]').click();
+ if(v==='alerts')document.querySelector('#tabbar [data-tab="ta"]').click();
+ if(v==='news'&&(!$('tm_').hidden||!$('ta').hidden))document.querySelector('#tabbar [data-tab="tn"]').click();
+ window.scrollTo(0,0);if(v==='chart')setTimeout(()=>{rsz()},30)}
+$('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
+$('chips').addEventListener('click',e=>{if(isPhone()&&document.body.dataset.mv==='stocks'&&e.target.closest('button[data-t]'))setView('chart')});
+setView('chart');
+// ---- membership first page: shown when the app opens and this person is not a member yet
+let wlSeen=false;const wlHome=document.createComment('mform');$('mform').before(wlHome);
+function wlOpen(){$('wl_form').append($('mform'));$('wl_lang').value=LANG;$('welcome').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('m_name').focus({preventScroll:true}),50)}
+function wlClose(){if($('welcome').hidden)return;wlHome.after($('mform'));$('welcome').hidden=true;document.body.style.overflow='';try{sessionStorage.setItem('sb_wl','1')}catch(e){}setTimeout(()=>{rsz()},30)}
+function wlCheck(){if(!MEM&&location.hash==='#join'){wlSeen=false;try{sessionStorage.removeItem('sb_wl')}catch(e){}}if(MEM){if(!$('welcome').hidden)setTimeout(wlClose,1400);wlSeen=true;return}
+ if(wlSeen)return;wlSeen=true;let skip=false;try{skip=sessionStorage.getItem('sb_wl')==='1'}catch(e){}if(!skip)wlOpen()}
+$('wl_skip').addEventListener('click',wlClose);
+$('welcome').addEventListener('keydown',e=>{if(e.key==='Escape')wlClose()});
+$('wl_lang').addEventListener('input',()=>{$('lang').value=$('wl_lang').value;$('lang').dispatchEvent(new Event('input'))});
+$('gomem').addEventListener('click',openMembers);
+$('m_list').addEventListener('click',async e=>{const id=e.target.dataset?.md;if(!id)return;if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent=T('cl_sure');return}
+ try{await DB.doc('members/'+id).delete();toast(T('ml_removed'))}catch(err){toast(T('cf_err'))}});
+$('m_copy').addEventListener('click',async()=>{const out=MEMBERS.map(({id,consent,...r})=>r);try{await navigator.clipboard.writeText(JSON.stringify(out,null,1));toast(T('cl_copied',out.length))}catch(e){toast(T('cl_copy_fail'))}});
+window.addEventListener('hashchange',()=>{if(location.hash==='#join')openMembers()});
+initMembers();if(location.hash==='#join')setTimeout(openMembers,300);
+
+// ---- countries (names in the page language, phone code filled in automatically)
+const COUNTRIES=[["IL","972"],["US","1"],["CA","1"],["GB","44"],["IE","353"],["FR","33"],["DE","49"],["NL","31"],["BE","32"],["CH","41"],["AT","43"],["IT","39"],["ES","34"],["PT","351"],["GR","30"],["CY","357"],["SE","46"],["NO","47"],["DK","45"],["FI","358"],["PL","48"],["CZ","420"],["HU","36"],["RO","40"],["BG","359"],["RU","7"],["UA","380"],["BY","375"],["KZ","7"],["GE","995"],["AZ","994"],["MD","373"],["TR","90"],["AE","971"],["SA","966"],["EG","20"],["JO","962"],["MA","212"],["BH","973"],["QA","974"],["IN","91"],["CN","86"],["JP","81"],["KR","82"],["SG","65"],["AU","61"],["NZ","64"],["ZA","27"],["BR","55"],["AR","54"],["MX","52"]];
+const DIAL=Object.fromEntries(COUNTRIES);
+const cName=c=>{try{return new Intl.DisplayNames([I18N[LANG].loc.split('-u-')[0]],{type:'region'}).of(c)}catch(e){return c}};
+function fillCountries(){const sel=$('m_country'),v=sel.value||MEM?.country||(LANG==='ru'?'IL':'IL');
+ const opts=COUNTRIES.map(([c,d])=>[c,cName(c),d]).sort((a,b)=>a[0]==='IL'?-1:b[0]==='IL'?1:a[1].localeCompare(b[1],I18N[LANG].loc));
+ sel.innerHTML=opts.map(([c,n,d])=>`<option value="${c}">${esc(n)} (+${d})</option>`).join('');sel.value=v}
+$('m_country').addEventListener('change',()=>{const d='+'+DIAL[$('m_country').value],p=$('m_phone').value.trim();
+ if(!p||/^\+\d{0,4}$/.test(p)||COUNTRIES.some(([,x])=>p==='+'+x))$('m_phone').value=d;else if(!p.startsWith('+'))$('m_phone').value=d+p.replace(/^0/,'');$('mform').dataset.dirty='1'});
+$('m_phone').addEventListener('blur',()=>{const p=$('m_phone').value.replace(/[\s-]/g,'');if(p&&!p.startsWith('+')&&$('m_country').value)$('m_phone').value='+'+DIAL[$('m_country').value]+p.replace(/^0/,'')});
+fillCountries();
+
+function rsz(){const c=$('chart');if(c&&c.offsetParent)Promise.resolve(Plotly.Plots.resize(c)).catch(()=>{})}
+// ======================= All charts: one chart per ticked company =======================
+let VM='one',gridT=0;
+function setVM(m){VM=m;document.body.classList.toggle('vgrid',m==='grid');$('grid').hidden=m!=='grid';document.querySelectorAll('#vmode [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ if(m==='grid')renderGrid(true);else{render();setTimeout(()=>{rsz()},30)}}
+function vmLabel(){$('vmgrid').textContent=T('vm_grid',FAV.size)}
+$('vmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setVM(b.dataset.m)});
+function renderGrid(force){if(VM!=='grid')return;const now=Date.now();if(!force&&now-gridT<2500)return;gridT=now;vmLabel();
+ const list=[...FAV].filter(t=>CO[t]||state[t]).slice(0,12),box=$('grid');
+ if(!list.length){box.innerHTML=`<p class="empty" style="grid-column:1/-1">${esc(T('vm_empty'))}</p>`;return}
+ const keep=new Set(list);[...box.children].forEach(c=>{if(!keep.has(c.dataset.t))c.remove()});
+ const w=+$('pw').value,mp=+$('ms').value||0,ent=$('ent').value,exr=$('exr').value;
+ const FP={all:{t:.001,conf:1,cool:0},fewer:{t:.1,conf:2,cool:24},strong:{t:.4,conf:3,cool:48}}[$('sf').value]||{t:.1,conf:2,cool:24};
+ const css=getComputedStyle(document.documentElement),ink=css.getPropertyValue('--ink').trim()||'#0b1f4b',grid=css.getPropertyValue('--line').trim()||'#dde3ef';
+ list.forEach((t,ix)=>{ensure(t);const all=state[t].bars,e0=all.length-1,from=per.from!=null?per.from:per.h?all[e0].t-per.h*3600e3:-Infinity;let a0=all.findIndex(c=>c.t>=from);let e1=e0;if(per.from!=null){while(e1>0&&all[e1].t>per.to)e1--}if(a0<0||e1-a0<30)a0=Math.max(0,Math.min(a0<0?0:a0,e1-30));const b=all.slice(a0,e1+1);
+  let card=box.querySelector(`[data-t="${CSS.escape(t)}"]`);
+  if(!card){card=document.createElement('div');card.className='gc';card.dataset.t=t;card.tabIndex=0;card.setAttribute('role','button');card.innerHTML='<div class="gh"></div><div class="gwrap"><div class="gplot" dir="ltr"></div><span class="gcover" aria-hidden="true"></span></div>';box.append(card)}
+  if(box.children[ix]!==card)box.insertBefore(card,box.children[ix]);
+  const{U,D}=swingRolling(b,w,mp),x=b.length-1,price=b[x].c,up=U[x],lo=D[x];
+  const st=isNaN(up)?'inside':price>up*(1+FP.t/100)?'above':price<lo*(1-FP.t/100)?'below':'inside';
+  const S=signals(b,U,D,ent,exr,FP.t,w,mp,FP),ls=S.sig.at(-1),fresh=ls&&ls.i>=x-6;
+  const chg=(price/b[Math.max(0,x-24)].c-1)*100;
+  card.querySelector('.gh').innerHTML=`<b>${esc(t)}</b><small>${esc(CO[t]?.name||'')}</small><span class="px">${fmt(price)}</span><small class="${chg>=0?'pos':'neg'}">${sgn(chg)}</small>`+
+   `<span class="gs ${fresh?ls.kind:st}">${esc(fresh?T(ls.kind==='entry'?'t_entry':'t_exit'):T(st))}</span>`+(isNaN(up)?'':`<small>${T('blue_now')} ${fmt(up)} · ${T('red_now')} ${fmt(lo)}</small>`);
+  const X=b.map(c=>lbl(c.t)),ext=12,AX=X.concat([...Array(ext)].map((_,k)=>lbl(b[x].t+(k+1)*3600e3)+' '));
+  const tr=[{type:'candlestick',x:X,open:b.map(c=>c.o),high:b.map(c=>c.h),low:b.map(c=>c.l),close:b.map(c=>c.c),name:t,increasing:{line:{color:'#26a69a',width:1}},decreasing:{line:{color:'#ef5350',width:1}},hoverinfo:'x+y'}];
+  tr.push(...swingTraces(b,AX,w,mp));
+  const en=S.sig.filter(q=>q.kind==='entry'),ex=S.sig.filter(q=>q.kind==='exit');
+  if(en.length)tr.push({x:en.map(q=>X[q.i]),y:en.map(q=>q.p),mode:'markers',marker:{symbol:'triangle-up',size:13,color:'#12b76a',line:{color:'#fff',width:1}},name:T('t_entry'),hovertemplate:T('t_entry')+' %{y}<extra></extra>'});
+  if(ex.length)tr.push({x:ex.map(q=>X[q.i]),y:ex.map(q=>q.p),mode:'markers',marker:{symbol:'triangle-down',size:13,color:'#f79009',line:{color:'#fff',width:1}},name:T('t_exit'),hovertemplate:T('t_exit')+' %{y}<extra></extra>'});
+  const lo2=Math.min(...b.map(c=>c.l)),hi2=Math.max(...b.map(c=>c.h)),pad=(hi2-lo2)*.08;
+  const st2=Math.max(1,Math.round(X.length/4));
+  Plotly.react(card.querySelector('.gplot'),tr,{paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Rubik, system-ui, sans-serif',color:ink,size:11},margin:{l:44,r:6,t:6,b:30},showlegend:false,dragmode:false,hovermode:'closest',
+   xaxis:{type:'category',rangeslider:{visible:false},tickmode:'array',tickvals:X.filter((_,k)=>k%st2===0),ticktext:X.filter((_,k)=>k%st2===0).map(v=>v.split(',')[0]),gridcolor:grid,range:[-.5,AX.length-.5]},
+   yaxis:{gridcolor:grid,range:[lo2-pad,hi2+pad]}},{responsive:true,displayModeBar:false,staticPlot:false})})}
+function openCard(t){load(t);setVM('one');window.scrollTo({top:0,behavior:'smooth'})}
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.gc');if(c)openCard(c.dataset.t)});
+$('grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('gc')){e.preventDefault();e.target.click()}});
+{const _r=render;render=function(q){_r(q);if(VM==='grid')renderGrid(!q&&!timer)}}
+{const _c=chips;chips=function(){_c();try{vmLabel()}catch(e){}if(VM==='grid')renderGrid(true)}}
+vmLabel();
+
+}
+</script>
+</body>
+</html>

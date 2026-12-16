@@ -1,0 +1,118 @@
+"""
+Export REAL market data for the Stock Boundaries page.
+
+Writes data/all.json with, for every company listed in the page (web-page/engine.js):
+  b : hourly candles  [unix_seconds, open, high, low, close]  (last ~60 days, Yahoo Finance)
+  n : news headlines  {d, title, src, url, cat, s, imp, out}   (Yahoo + Google News, world news by sector, weather)
+
+Run:  python export_data.py [path/to/engine.js]
+"""
+import json
+import math
+import os
+import re
+import sys
+from datetime import datetime, timezone
+
+import pandas as pd
+
+import core
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ENGINE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "web-page", "engine.js")
+OUT = os.path.join(HERE, "data", "all.json")
+MAX_BARS = 520
+NEWS_DAYS = 30
+
+# page sector -> sector topics used for world news (core.SECTOR_TOPICS)
+SECTOR_MAP = {"Semiconductors": "Technology", "Technology": "Technology", "Consumer": "Consumer Cyclical",
+              "Automotive": "Consumer Cyclical", "Media": "Communication Services", "Banks": "Financial Services",
+              "Energy": "Energy", "Healthcare": "Healthcare", "Defense": "Industrials",
+              "Materials": "Basic Materials", "Telecom": "Communication Services", "Real estate": "Real Estate"}
+
+
+def companies():
+    src = open(ENGINE, encoding="utf-8").read()
+    m = re.search(r"const COMPANIES=(\[.*?\]);", src, re.S)
+    return json.loads(m.group(1))
+
+
+def r4(x):
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return None
+    return float(f"{x:.5g}")
+
+
+def bars_for(t):
+    df = core.fetch_prices(t, "60d", "1h")
+    if df is None or df.empty:
+        return []
+    df = df.dropna(subset=["Open", "High", "Low", "Close"]).tail(MAX_BARS)
+    out = []
+    for ts, r in df.iterrows():
+        ts = pd.Timestamp(ts)
+        ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+        out.append([int(ts.timestamp()), r4(r["Open"]), r4(r["High"]), r4(r["Low"]), r4(r["Close"])])
+    return out
+
+
+def news_rows(df, cat=None, limit=30):
+    if df is None or df.empty:
+        return []
+    df = df.copy()
+    df["time"] = pd.to_datetime(df["time"], utc=True, errors="coerce")
+    cutoff = pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=NEWS_DAYS)
+    df = df[df["time"] >= cutoff].sort_values("time", ascending=False).head(limit)
+    rows = []
+    for _, r in df.iterrows():
+        url = str(r.get("url") or "")
+        rows.append({"d": r["time"].strftime("%Y-%m-%dT%H"), "title": str(r["title"])[:240],
+                     "src": str(r.get("source") or "")[:60], "url": url if url.startswith("https://") else "",
+                     "cat": str(r.get("cat") or cat or "company"), "s": round(float(r.get("score") or 0), 3),
+                     "imp": int(r.get("impact") or 1)})
+    return rows
+
+
+def main():
+    cos = companies()
+    world_cache, out, ok = {}, {}, 0
+    for t, name, sec, ex in cos:
+        try:
+            b = bars_for(t)
+        except Exception as e:
+            print(f"{t}: prices failed {e}")
+            b = []
+        n = []
+        try:
+            n += news_rows(core.fetch_news(t, name), "company", 25)
+        except Exception as e:
+            print(f"{t}: news failed {e}")
+        cs = SECTOR_MAP.get(sec, "")
+        if cs not in world_cache:
+            w = []
+            try:
+                w += news_rows(core.world_news(cs), "world", 15)
+                w += news_rows(core.weather_items(cs), "weather", 6)
+            except Exception as e:
+                print(f"{cs}: world news failed {e}")
+            world_cache[cs] = w
+        n += world_cache[cs]
+        # how widely each story spread: outlets that carried a similar headline
+        if n:
+            sp = core.news_spread(pd.DataFrame([{"title": x["title"], "source": x["src"]} for x in n]))
+            for x, outs in zip(n, sp["outlets"]):
+                x["out"] = [o for o in str(outs).split(", ") if o][:12]
+        out[t] = {"b": b, "n": n}
+        ok += bool(b)
+        print(f"{t}: {len(b)} candles, {len(n)} news")
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    data = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tickers": out}
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"wrote {OUT}: {ok}/{len(cos)} companies with prices, {os.path.getsize(OUT)//1024} KB")
+    if ok == 0:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

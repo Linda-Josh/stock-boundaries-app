@@ -1,0 +1,97 @@
+const COMPANIES=[["NVDA","Nvidia","Semiconductors","US"],["AMD","Advanced Micro Devices","Semiconductors","US"],["INTC","Intel","Semiconductors","US"],["TSM","Taiwan Semiconductor","Semiconductors","US"],
+ ["AAPL","Apple","Technology","US"],["MSFT","Microsoft","Technology","US"],["GOOGL","Alphabet (Google)","Technology","US"],["META","Meta Platforms","Technology","US"],["AMZN","Amazon","Consumer","US"],
+ ["TSLA","Tesla","Automotive","US"],["NFLX","Netflix","Media","US"],["JPM","JPMorgan Chase","Banks","US"],["BAC","Bank of America","Banks","US"],["XOM","Exxon Mobil","Energy","US"],
+ ["JNJ","Johnson & Johnson","Healthcare","US"],["PFE","Pfizer","Healthcare","US"],["KO","Coca-Cola","Consumer","US"],["WMT","Walmart","Consumer","US"],["DIS","Disney","Media","US"],
+ ["CHKP","Check Point Software","Technology","US"],["WIX","Wix.com","Technology","US"],["MNDY","monday.com","Technology","US"],["NICE","NICE Ltd","Technology","US"],
+ ["TEVA.TA","Teva Pharmaceutical","Healthcare","TASE"],["LUMI.TA","Bank Leumi","Banks","TASE"],["POLI.TA","Bank Hapoalim","Banks","TASE"],["DSCT.TA","Israel Discount Bank","Banks","TASE"],
+ ["ESLT.TA","Elbit Systems","Defense","TASE"],["ICL.TA","ICL Group","Materials","TASE"],["NVMI.TA","Nova","Semiconductors","TASE"],["TSEM.TA","Tower Semiconductor","Semiconductors","TASE"],
+ ["BEZQ.TA","Bezeq","Telecom","TASE"],["ORL.TA","Bazan (Oil Refineries)","Energy","TASE"],
+ ["CL=F","Crude oil (WTI)","Energy","Commodities"],["BZ=F","Crude oil (Brent)","Energy","Commodities"],["HO=F","Heating oil","Energy","Commodities"],["NG=F","Natural gas","Energy","Commodities"],
+ ["CVX","Chevron","Energy","US"],["OXY","Occidental Petroleum","Energy","US"],["AZRG.TA","Azrieli Group","Real estate","TASE"],["DLEKG.TA","Delek Group","Energy","TASE"]];
+const CO=Object.fromEntries(COMPANIES.map(c=>[c[0],{name:c[1],sector:c[2],ex:c[3]}]));
+const TICKERS={"CL=F":{p:83.5,v:.28,trend:-.004,shocks:[["2026-12-01T15",3.6],["2026-12-03T15",-2.2],["2026-12-11T15",-4.6]]},"BZ=F":{p:91,v:.3,trend:-.004,shocks:[["2026-12-01T15",3.6],["2026-12-03T15",-2.2],["2026-12-11T15",-4.6]]},"HO=F":{p:2.9,v:.012,trend:0,shocks:[["2026-12-07T15",2.5],["2026-12-11T15",-3.5]]},NVDA:{p:170,v:.9,trend:.02,crash:true},AAPL:{p:230,v:.5,trend:.03},TSLA:{p:340,v:1.4,trend:-.01},"TEVA.TA":{p:6200,v:20,trend:1}};
+// Real headlines (paraphrased) gathered on 13 Dec 2026. cat: company | world | weather. s = tone -1..1, imp = weight
+const OIL_NEWS=[
+ {d:"2026-12-11T20",out:["EnergyNow","Investing.com"],cat:"world",s:-.8,imp:3,src:"EnergyNow",url:"https://energynow.com/2026/12/closing-the-week-oil-prices-plunge-on-iran-peace-hopes-wti-and-brent-lose-more-than-7-for-the-week/",title:"Iran peace hopes sink oil: WTI and Brent each lose over 7% on the week (WTI $77.20, Brent $84.77)"},
+ {d:"2026-12-10T12",out:["Equentis"],cat:"world",s:-.5,imp:1,src:"Equentis",url:"https://www.equentis.com/blog/oil-prices-tumble-over-6-in-a-week-5-factors-driving-the-decline-in-brent-and-wti/",title:"Selling pressure returns: Brent slips under $90 and WTI under $82"},
+ {d:"2026-12-07T12",out:["WCAX"],cat:"weather",s:.4,imp:1,src:"WCAX",url:"https://www.wcax.com/2026/12/07/home-heating-bills-rise-temperatures-drop/?outputType=amp",title:"Temperatures drop in the US Northeast; heating oil prices climb as global diesel demand stays tight"},
+ {d:"2026-12-04T21",out:["Oil Monitor"],cat:"world",s:-.4,imp:1,src:"Oil Monitor",url:"https://unbiasednews.substack.com/p/oil-monitor-weekly-summary-shipping",title:"Rising US supply erases most of the Hormuz-driven rally by Friday"},
+ {d:"2026-12-02T12",out:["OilPrice.com","Bloomberg (cited)"],cat:"weather",s:-.4,imp:1,src:"OilPrice.com",url:"https://oilprice.com/Energy/Energy-General/El-Nio-Is-Spoiling-the-Party-for-Natural-Gas-Bulls.html",title:"El Niño keeps the eastern US warmer than normal into mid-December, cutting heating demand"},
+ {d:"2026-12-01T15",out:["Oil Monitor","OilPrice.com","Investing.com"],cat:"world",s:.8,imp:3,src:"Oil Monitor",url:"https://unbiasednews.substack.com/p/oil-monitor-weekly-summary-shipping",title:"Tankers hit mines leaving the Strait of Hormuz; WTI jumps 4.9% to $86.41"},
+ {d:"2026-11-30T12",out:["Oil & Gas Journal","Reuters / Al-Monitor","News On AIR","Proactive Investors","Zawya","The Financial","EnergyNews.pro","Digg"],cat:"world",s:.15,imp:3,src:"Oil & Gas Journal",url:"https://www.ogj.com/general-interest/economics-markets/news/55421942/opec-defers-2027-output-decision-amid-production-capacity-disputes",title:"OPEC+ keeps current output policy and postpones 2027 quotas to June amid capacity disputes"},
+ {d:"2026-11-30T09",out:["EIA","AJOT"],cat:"weather",s:.3,imp:1,src:"EIA",url:"https://www.eia.gov/todayinenergy/detail.php?id=68264",title:"EIA: US distillate (diesel/heating oil) stocks heading into winter about 11% below the 5-year average"}];
+OIL_NEWS.push({d:"2026-11-01T17",out:["World Oil / Bloomberg","Saudi Gazette","Star-Advertiser / Reuters","Enerdata","Bernama","Daily Sabah","OPEC.org","China Daily HK","Engineering News","Devdiscourse"],cat:"world",s:.1,imp:3,src:"World Oil",url:"https://www.worldoil.com/news/2026/10/30/opec-subgroup-keeps-oil-production-quotas-unchanged-for-december",title:"OPEC+ keeps December output quotas unchanged for a third month"});
+const spreadW=n=>1+.25*Math.log2(Math.max(1,(n.out||[n.src||1]).length));
+const OIL_LINKED={"CL=F":1,"BZ=F":1,"HO=F":1,"NG=F":.7,"XOM":.6,"CVX":.6,"OXY":.8,"ORL.TA":.5,"DLEKG.TA":.4};
+const NEWS={
+ NVDA:[["CEO resigns unexpectedly, shares plunge in early trading",-40],["Chipmaker beats earnings estimates and raises guidance",-150],["Analyst upgrade lifts chip stocks",-90],["Regulators open investigation into export practices",-60],["Company announces new data-center partnership",-200]],
+ AAPL:[["Phone maker reports record services revenue",-120],["Analyst downgrade on slowing hardware demand",-70],["New product launch event announced",-30]],
+ TSLA:[["Carmaker misses delivery estimates",-50],["Recall announced for 200,000 vehicles",-110],["Robotaxi approval expands to new city",-160]],
+ "TEVA.TA":[["Drugmaker wins FDA approval for new treatment",-60],["Company raises full-year guidance",-130],["Lawsuit settlement weighs on shares",-25]]};
+const POS={beat:1,beats:1,record:.8,surge:1,soar:1,jump:.8,rally:.8,upgrade:1,lifts:.6,"raises guidance":1.2,approval:.8,wins:.6,partnership:.6,launch:.3,expands:.5};
+const NEG={miss:1,misses:1,plunge:1.2,tumble:1,crash:1.3,falls:.6,downgrade:1,lawsuit:.9,probe:1,investigation:1,fraud:1.5,recall:1,resigns:1.3,"steps down":1.2,weighs:.6,slowing:.6,ban:1};
+const HIGH=["ceo","founder","resign","earnings","guidance","investigation","fda","recall","export","lawsuit"];
+function sentiment(t){t=' '+t.toLowerCase()+' ';let h=0,k=[];for(const[w,v]of Object.entries(POS))if(new RegExp('\\b'+w+'\\b').test(t)){h+=v;k.push('+'+w)}for(const[w,v]of Object.entries(NEG))if(new RegExp('\\b'+w+'\\b').test(t)){h-=v;k.push('−'+w)}const imp=HIGH.some(x=>t.includes(x))?3:1;return{score:Math.tanh(h/1.5),imp,k}}
+
+function rng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r())}
+let state={},cur="CL=F",timer=null,alerts=[],lastState={},lastSig={};
+function gen(t){const h=[...t].reduce((a,ch)=>a*31+ch.charCodeAt(0),7)%1e6,r0=rng(h);const c=TICKERS[t]||(()=>{const p=CO[t]?.ex==='TASE'?800+r0()*9000:20+r0()*400;return{p,v:p*(.003+r0()*.004),trend:p*(r0()-.45)*.0003}})(),r=rng([...t].reduce((a,ch)=>a+ch.charCodeAt(0),7)*97),n=300,bars=[];let base=c.p;const t0=Date.UTC(2026,11,11,21)-(n-1)*3600e3;const shock={};(c.shocks||[]).forEach(([d,pc])=>shock[Math.round((Date.parse(d+':00:00Z')-t0)/3600e3)]=pc);
+ for(let i=0;i<n;i++){base+=c.trend+c.v*0.45*gauss(r)+Math.sin(i/16)*c.v*.55;if(c.crash&&i>n-40&&i<n-28)base-=c.v*2.6;if(shock[i])base*=1+shock[i]/100;bars.push(candle(t0+i*3600e3,base,c.v,r))}
+ return{bars,r,base,c}}
+function candle(ts,base,v,r){const o=base+v*.3*gauss(r),cl=base+v*.3*gauss(r);return{t:ts,o,c:cl,h:Math.max(o,cl)+Math.abs(v*.6*gauss(r)),l:Math.min(o,cl)-Math.abs(v*.6*gauss(r))}}
+function step(s){if(s.real)return;const c=s.c,r=s.r;const last=s.bars[s.bars.length-1];s.base+=c.trend+c.v*.6*gauss(r)+(r()<.08?c.v*3*(r()<.5?-1:1):0);s.bars.push(candle(last.t+3600e3,s.base,c.v,r))}
+
+function pivots(b,w){const ph=[],pl=[];for(let i=w;i<b.length-w;i++){let hi=true,lo=true;for(let j=i-w;j<=i+w;j++){if(b[j].h>b[i].h)hi=false;if(b[j].l<b[i].l)lo=false}if(hi&&(!ph.length||i-ph.at(-1)>1))ph.push(i);if(lo&&(!pl.length||i-pl.at(-1)>1))pl.push(i)}return{ph,pl}}
+function fit(xs,ys){const n=xs.length;if(n===1)return{s:0,b:ys[0]};const mx=xs.reduce((a,x)=>a+x,0)/n,my=ys.reduce((a,y)=>a+y,0)/n;let nu=0,de=0;for(let i=0;i<n;i++){nu+=(xs[i]-mx)*(ys[i]-my);de+=(xs[i]-mx)**2}const s=nu/de;return{s,b:my-s*mx}}
+function channel(b,hx,lx){// one shared slope (parallel lines): pooled regression of highs and lows
+ const mh=hx.reduce((a,i)=>a+i,0)/hx.length,ml=lx.reduce((a,i)=>a+i,0)/lx.length,yh=hx.reduce((a,i)=>a+b[i].h,0)/hx.length,yl=lx.reduce((a,i)=>a+b[i].l,0)/lx.length;
+ let nu=0,de=0;hx.forEach(i=>{nu+=(i-mh)*(b[i].h-yh);de+=(i-mh)**2});lx.forEach(i=>{nu+=(i-ml)*(b[i].l-yl);de+=(i-ml)**2});const s=de?nu/de:0;
+ // blue touches the highest max point, red touches the lowest min point
+ return{up:{s,b:Math.max(...hx.map(i=>b[i].h-s*i))},lo:{s,b:Math.min(...lx.map(i=>b[i].l-s*i))}}}
+function lines(b,w,u){const{ph,pl}=pivots(b,w);if(!ph.length||!pl.length)return null;const hx=ph.slice(-u),lx=pl.slice(-u),c=channel(b,hx,lx),from=Math.min(hx[0],lx[0]);return{up:{...c.up,from},lo:{...c.lo,from},ph,pl}}
+const at=(L,x)=>L.s*x+L.b;
+// ---- swing channels: one parallel channel per leg (peak -> low, low -> peak)
+function zigzag(b,ph,pl,mp){const pts=ph.map(i=>({i,t:'H',v:b[i].h})).concat(pl.map(i=>({i,t:'L',v:b[i].l}))).sort((a,c)=>a.i-c.i),z=[];
+ for(const p of pts){const q=z.at(-1);if(!q){z.push(p);continue}
+  if(p.t===q.t){if(p.t==='H'?p.v>q.v:p.v<q.v)z[z.length-1]=p;continue}
+  if(p.i>q.i&&Math.abs(p.v/q.v-1)*100>=mp)z.push(p)}return z}
+function leg(b,a,e){let n=0,sx=0,sy=0;for(let i=a;i<=e;i++){n++;sx+=i;sy+=(b[i].h+b[i].l)/2}const mx=sx/n,my=sy/n;let nu=0,de=0;
+ for(let i=a;i<=e;i++){nu+=(i-mx)*((b[i].h+b[i].l)/2-my);de+=(i-mx)**2}const s=de?nu/de:0;let ub=-Infinity,lb=Infinity;
+ for(let i=a;i<=e;i++){ub=Math.max(ub,b[i].h-s*i);lb=Math.min(lb,b[i].l-s*i)}return{s,ub,lb,a,e}}
+function swingRolling(b,w,mp){const{ph,pl}=pivots(b,w),U=[],D=[];for(let i=0;i<b.length;i++){const z=zigzag(b,ph.filter(p=>p+w<=i),pl.filter(p=>p+w<=i),mp),q=z.at(-1);
+ if(!q||i-1-q.i<3){U.push(NaN);D.push(NaN);continue}const c=leg(b,q.i,i-1);U.push(c.s*i+c.ub);D.push(c.s*i+c.lb)}return{U,D}}
+function swingTraces(b,AX,w,mp){const{ph,pl}=pivots(b,w),z=zigzag(b,ph,pl,mp),TT=[],x=b.length-1;
+ const add=(c,a,e,wd,op,nm)=>{const xs=AX.slice(a,e+1);TT.push({x:xs,y:xs.map((_,k)=>c.s*(a+k)+c.ub),mode:'lines',line:{color:'#1f6feb',width:wd},opacity:op,name:T('lg_blue_'+nm),legendgroup:'b'+nm,showlegend:!TT.some(t=>t.legendgroup==='b'+nm),hoverinfo:'skip'},{x:xs,y:xs.map((_,k)=>c.s*(a+k)+c.lb),mode:'lines',line:{color:'#e5383b',width:wd},opacity:op,name:T('lg_red_'+nm),legendgroup:'r'+nm,showlegend:!TT.some(t=>t.legendgroup==='r'+nm),hoverinfo:'skip'})};
+ for(let k=0;k+1<z.length;k++){const c=leg(b,z[k].i,z[k+1].i);add(c,c.a,c.e,2,.8,'each')}
+ const q=z.at(-1);if(q&&x-1-q.i>=3)add(leg(b,q.i,x-1),q.i,AX.length-1,3.5,1,'cur');
+ return TT}
+function rolling(b,w,u){const{ph,pl}=pivots(b,w),U=[],D=[];for(let i=0;i<b.length;i++){const hx=ph.filter(p=>p+w<=i).slice(-u),lx=pl.filter(p=>p+w<=i).slice(-u);if(hx.length&&lx.length){const c=channel(b,hx,lx);U.push(c.up.s*i+c.up.b);D.push(c.lo.s*i+c.lo.b)}else{U.push(NaN);D.push(NaN)}}return{U,D}}
+function signals(b,U,D,ent,exr,t,w,mp,F={conf:1,cool:0}){t/=100;let lastExit=-1e9;const above=i=>{for(let k=0;k<F.conf;k++){const j=i-k;if(j<0||isNaN(U[j])||!(b[j].c>U[j]*(1+t)))return false}return true};const{ph,pl}=pivots(b,w),sig=[],tr=[],turns=[];let pos=null;
+ // live turning-point detector: a low is confirmed when price closes mp% above it, a peak when it closes mp% below it
+ let dir=-1,ext=b[0].l,exti=0;
+ for(let i=1;i<b.length;i++){const u=U[i],l=D[i],C=b[i].c;let ev=null;
+  if(dir===1){if(b[i].h>=ext){ext=b[i].h;exti=i}else if(C<=ext*(1-mp/100)){ev={k:'peak',at:exti,v:ext};turns.push(ev);dir=-1;ext=b[i].l;exti=i}}
+  else{if(b[i].l<=ext){ext=b[i].l;exti=i}else if(C>=ext*(1+mp/100)){ev={k:'low',at:exti,v:ext};turns.push(ev);dir=1;ext=b[i].h;exti=i}}
+  if(!pos){let why=null;
+   if(i-lastExit<F.cool){}else if(ent==="breakout"&&!isNaN(u)&&above(i)&&!above(i-1))why=T("w_above");
+   else if(i-lastExit>=F.cool&&ent==="bounce"&&!isNaN(l)&&b[i].l<=l*(1+t)&&C>l)why=T("w_bounce");
+   else if(i-lastExit>=F.cool&&ent==="swinglow"&&ev&&ev.k==='low')why=T("w_swinglow",fmt(ev.v));
+   if(why){pos={i,p:C,kind:"entry",why};
+    const z=zigzag(b,ph.filter(q=>q+w<=i),pl.filter(q=>q+w<=i),mp),q=z.at(-1),st=q?q.i:Math.max(0,i-20);let m=st;for(let k=st;k<=i;k++)if(b[k].l<b[m].l)m=k;
+    if(ev&&ev.k==='low')m=ev.at;pos.stop=b[m].l;pos.low=m;pos.path=[{i,s:pos.stop}];pos.mins=[m];sig.push(pos)}}
+  else{for(const q of pl)if(q+w===i&&q>pos.mins.at(-1)&&b[q].l>pos.stop){pos.stop=b[q].l;pos.mins.push(q);pos.path.push({i,s:pos.stop})}
+   let why=null,px=C,peak=null;
+   if((()=>{for(let k=0;k<F.conf;k++){const j=i-k;if(j<=pos.i||!(b[j].c<pos.stop*(1-t)))return false}return true})())why=T("w_below_min");
+   else if(exr==="peak"&&ev&&ev.k==='peak'&&ev.at>=pos.i){why=T("w_peak",fmt(ev.v));peak=ev.at}
+   else if(exr==="target"&&i-1-pos.i>=2){const c=leg(b,pos.i,i-1),u2=c.s*i+c.ub;if(b[i].h>=u2){why=T("w_target");px=u2}}
+   if(why){if(peak==null){peak=pos.i;for(let k=pos.i;k<=i;k++)if(b[k].h>b[peak].h)peak=k}
+    sig.push({i,p:px,kind:"exit",why});lastExit=i;tr.push({ei:pos.i,ep:pos.p,xi:i,xp:px,pnl:(px/pos.p-1)*100,why,path:pos.path,mins:pos.mins,low:pos.low,peak});pos=null}}}
+ return{sig,tr,open:pos,turns}}
+function projection(s,b,x,vol){const H=PJD*24,now=b[x].t;let drift=0,nUp=0,nDn=0,nOff=0;
+ for(const n of s.news||[]){if(!n.on){nOff++;continue}if(n.i>x)continue;const ageD=Math.max(0,(now-(b[Math.max(0,n.i)]?.t??now))/864e5),dec=Math.pow(.5,ageD/3);
+  const push=n.score*n.imp*vol*(n.cat==='weather'?.6:1)*spreadW(n)*dec;drift+=push;if(push>0)nUp++;else if(push<0)nDn++}
+ const hv=vol/Math.sqrt(7);return{H,drift,nUp,nDn,nOff,path:[...Array(H+1)].map((_,k)=>({k,m:drift*k/H,band:hv*Math.sqrt(k)}))}}
+function stopTrace(b,X,AX,path,mins,from,to,dash,nm,show){const xs=[],ys=[];let k=0;for(let i=from;i<=to;i++){while(k+1<path.length&&path[k+1].i<=i)k++;xs.push(AX[i]);ys.push(path[k].s)}
+ return[{x:xs,y:ys,mode:'lines',line:{color:'#e0115f',width:3,shape:'hv',dash},name:nm,legendgroup:nm,showlegend:show,hoverinfo:'skip'},
+  {x:mins.filter(m=>m>=0).map(m=>X[m]),y:mins.map(m=>b[m].l),mode:'markers',marker:{size:13,color:'#e0115f',line:{width:2,color:'#fff'}},name:T('lg_swingmin'),legendgroup:'mins',showlegend:show,hovertext:mins.map(m=>T('lg_swingmin')+' '+fmt(b[m].l)),hoverinfo:'text'}]}
