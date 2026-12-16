@@ -88,10 +88,21 @@ function signals(b,U,D,ent,exr,t,w,mp,F={conf:1,cool:0}){t/=100;let lastExit=-1e
    if(why){if(peak==null){peak=pos.i;for(let k=pos.i;k<=i;k++)if(b[k].h>b[peak].h)peak=k}
     sig.push({i,p:px,kind:"exit",why});lastExit=i;tr.push({ei:pos.i,ep:pos.p,xi:i,xp:px,pnl:(px/pos.p-1)*100,why,path:pos.path,mins:pos.mins,low:pos.low,peak});pos=null}}}
  return{sig,tr,open:pos,turns}}
-function projection(s,b,x,vol){const H=PJD*24,now=b[x].t;let drift=0,nUp=0,nDn=0,nOff=0;
+function projection(s,b,x,vol){const H=PJD*24,now=b[x].t;let raw=0,nUp=0,nDn=0,nOff=0;const items=[];
  for(const n of s.news||[]){if(!n.on){nOff++;continue}if(n.i>x)continue;const ageD=Math.max(0,(now-(b[Math.max(0,n.i)]?.t??now))/864e5),dec=Math.pow(.5,ageD/3);
-  const push=n.score*n.imp*vol*(n.cat==='weather'?.6:1)*spreadW(n)*dec;drift+=push;if(push>0)nUp++;else if(push<0)nDn++}
- const hv=vol/Math.sqrt(7);return{H,drift,nUp,nDn,nOff,path:[...Array(H+1)].map((_,k)=>({k,m:drift*k/H,band:hv*Math.sqrt(k)}))}}
+  const push=n.score*n.imp*vol*(n.cat==='weather'?.6:1)*spreadW(n)*dec;raw+=push;if(push>0)nUp++;else if(push<0)nDn++;if(Math.abs(push)>1e-6)items.push({n,push})}
+ // realistic size: many headlines do not add up linearly - the total is capped near one normal move over the horizon
+ const C=Math.max(.5,vol*Math.sqrt(PJD)*.9),drift=C*Math.tanh(raw/C),scale=raw?drift/raw:0;
+ // each headline is priced in step by step: the biggest first (hours), smaller ones later (up to ~2 days)
+ items.sort((p,q)=>Math.abs(q.push)-Math.abs(p.push));
+ const st=items.map((it,r)=>({it,c:it.push*scale,tau:Math.min(H*.7,4+r*10)}));
+ const trend=k=>st.reduce((a,q)=>a+q.c*(1-Math.exp(-k/q.tau)),0),endT=trend(H);
+ // natural up-and-down: a fixed (seeded) random walk tied back to the path at the end, so the line is wavy but repeatable
+ let seed=(Math.round(b[x].t/36e5)*2654435761+Math.round(b[x].c*1000))>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296-.5};
+ const hv=vol/Math.sqrt(7),w=[0];for(let k=1;k<=H;k++)w.push(w[k-1]*.92+rnd()*hv*.55);
+ const path=[...Array(H+1)].map((_,k)=>({k,m:trend(k)*(endT?drift/endT:1)+(w[k]-w[H]*k/H),band:hv*Math.sqrt(k)}));
+ const steps=st.slice(0,5).map(q=>{const k=Math.max(1,Math.min(H,Math.round(q.tau)));return{k,m:path[k].m,c:q.c,title:q.it.n.title,src:q.it.n.src}});
+ return{H,drift,nUp,nDn,nOff,path,steps}}
 function stopTrace(b,X,AX,path,mins,from,to,dash,nm,show){const xs=[],ys=[];let k=0;for(let i=from;i<=to;i++){while(k+1<path.length&&path[k+1].i<=i)k++;xs.push(AX[i]);ys.push(path[k].s)}
  return[{x:xs,y:ys,mode:'lines',line:{color:'#e0115f',width:3,shape:'hv',dash},name:nm,legendgroup:nm,showlegend:show,hoverinfo:'skip'},
   {x:mins.filter(m=>m>=0).map(m=>X[m]),y:mins.map(m=>b[m].l),mode:'markers',marker:{size:13,color:'#e0115f',line:{width:2,color:'#fff'}},name:T('lg_swingmin'),legendgroup:'mins',showlegend:show,hovertext:mins.map(m=>T('lg_swingmin')+' '+fmt(b[m].l)),hoverinfo:'text'}]}
