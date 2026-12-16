@@ -777,7 +777,7 @@ function load(t){
  if(D1&&!hasReal(t)&&CO[t]?.k&&!D1TRIED[t]){D1TRIED[t]=1;toast(T('loading_co',t));fetchD1Chunk(CO[t].k).then(()=>load(t));return}
  if((M1||D1)&&!hasReal(t)&&CO[t]){M1=false;D1=false;for(const k of Object.keys(state))delete state[k];for(const k of Object.keys(PREV))delete PREV[k];per={h:168};document.querySelectorAll('#cndl [data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c==='1h'));toast(T('m1_none'))}
  if(needsChunk(t)){toast(T('loading_co',t));fetchChunk(CO[t].k).then(()=>{if(CB[t])load(t);else toast(T('no_data_co',t))});return}
- ensure(t);cur=t;chips();render()}
+ ensure(t);cur=t;try{localStorage.setItem('sb_cur',t)}catch(e){}chips();render()}
 
 let SHOWN=60,CHIPKEY='',MOREOBS=null;
 function watchMore(){const m=$('moreco');if(!m)return;if(!MOREOBS&&'IntersectionObserver' in window)MOREOBS=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){SHOWN+=150;chips()}},{rootMargin:'400px'});MOREOBS&&MOREOBS.observe(m)}
@@ -813,7 +813,7 @@ async function setCandles(c){
  if(c==='1d'&&CO[cur]?.k&&!REALD1?.tickers?.[cur]){toast(T('loading_co',cur));await fetchD1Chunk(CO[cur].k)}
  if(c==='1d'&&!(REALD1.tickers&&Array.isArray(REALD1.tickers[cur])&&REALD1.tickers[cur].length>=40)){toast(T('d1_none'));return}
  if(c==='1m'&&!hasReal(cur)){toast(T('m1_none'));return}
- stopReplay();M1=c==='1m';D1=c==='1d';if(!M1&&!D1&&needsChunk(cur)){toast(T('loading_co',cur));try{await fetchChunk(CO[cur].k)}catch(e){}}for(const k of Object.keys(PREV))delete PREV[k];for(const k of Object.keys(state))delete state[k];
+ stopReplay();M1=c==='1m';D1=c==='1d';try{localStorage.setItem('sb_cndl',c)}catch(e){}if(!M1&&!D1&&needsChunk(cur)){toast(T('loading_co',cur));try{await fetchChunk(CO[cur].k)}catch(e){}}for(const k of Object.keys(PREV))delete PREV[k];for(const k of Object.keys(state))delete state[k];
  per=M1?{today:true,h:24}:D1?{h:24*365}:{h:168};document.querySelectorAll('#cndl [data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));
  ensure(cur);syncPer();resetDates();chips();render();if(VM==='grid')renderGrid(true)}
 async function loadReal(){try{const r=await fetch('data/all.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();if(!d||typeof d.tickers!=='object')throw new Error('bad');
@@ -873,7 +873,8 @@ $('csv').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
  const bars=rows.slice(1).map(r=>r.split(',')).filter(c=>c.length>ci&&!isNaN(+c[ci])).map(c=>({t:Date.parse(c[di]),o:+c[oi],h:+c[hi],l:+c[li],c:+c[ci]})).filter(x=>!isNaN(x.t)).sort((a,b)=>a.t-b.t);
  if(bars.length<30){toast(T('csv_rows'));return}const name=f.name.replace(/\.csv$/i,'').slice(0,12).toUpperCase();state[name]={bars,news:[],manual:[]};per={h:0};syncPer();cur=name;chips();render();toast(T('csv_loaded',bars.length,name))});
 const ro=new ResizeObserver(()=>{rsz()});ro.observe($('chart'));
-applyLang();load('CL=F');notePrices();loadReal();setInterval(loadReal,10*60e3);
+const SAVED_CUR=(()=>{try{return localStorage.getItem('sb_cur')||''}catch(e){return''}})(),SAVED_CNDL=(()=>{try{return localStorage.getItem('sb_cndl')||''}catch(e){return''}})();
+applyLang();load(SAVED_CUR&&CO[SAVED_CUR]?SAVED_CUR:'CL=F');if(SAVED_CNDL==='1d')setTimeout(()=>setCandles('1d'),300);notePrices();loadReal();setInterval(loadReal,10*60e3);
 $('lang').addEventListener('input',notePrices);
 function resetDates(){if(per.from!=null)return;const b=state[cur].bars,last=b.at(-1).t;$('pto').value=toLocal(last);$('pfrom').value=toLocal(per.today?todayFrom(b):last-(per.h||168)*3600e3)}
 resetDates();
@@ -1047,7 +1048,7 @@ function fillSectorFilter(){const sel=$('sec'),have=new Set([...sel.options].map
  add.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;sel.append(o)})}
 (async()=>{try{const r=await fetch('data/universe.json',{cache:'no-store'});if(!r.ok)return;const U=await r.json();if(!Array.isArray(U))return;
  for(const u of U){if(!u||typeof u.t!=='string')continue;if(u.x)EXC[u.t]=String(u.x);if(u.core||CO[u.t])continue;COMPANIES.push([u.t,String(u.n||u.t),String(u.s||'—'),String(u.x||''),String(u.c||'')]);CO[u.t]={name:String(u.n||u.t),sector:String(u.s||''),ex:String(u.x||''),k:String(u.k||''),p:typeof u.p==='number'?u.p:null,ch:typeof u.ch==='number'?u.ch:null}}
- fillCountryFilter();fillSectorFilter();chips();notePrices()}catch(e){}})();
+ fillCountryFilter();fillSectorFilter();chips();notePrices();if(SAVED_CUR&&cur!==SAVED_CUR&&CO[SAVED_CUR])load(SAVED_CUR)}catch(e){}})();
 fillCountryFilter();$('lang').addEventListener('input',fillCountryFilter);
 
 // ---- chart tools: zoom in/out, pinch to zoom, drag to move through history, draw your own lines
