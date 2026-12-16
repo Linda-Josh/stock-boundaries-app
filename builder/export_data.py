@@ -43,11 +43,37 @@ def r4(x):
     return float(f"{x:.5g}")
 
 
+def official_closes(t):
+    """Official daily closes (closing auction), keyed by exchange-local date."""
+    import yfinance as yf
+    try:
+        d = yf.Ticker(t).history(period="3mo", interval="1d", auto_adjust=False)
+    except Exception:
+        return {}
+    if d is None or d.empty:
+        return {}
+    return {pd.Timestamp(ix).strftime("%Y-%m-%d"): float(r["Close"]) for ix, r in d.iterrows() if r["Close"] == r["Close"]}
+
+
 def bars_for(t):
     df = core.fetch_prices(t, "60d", "1h")
     if df is None or df.empty:
         return []
-    df = df.dropna(subset=["Open", "High", "Low", "Close"]).tail(MAX_BARS)
+    df = df.dropna(subset=["Open", "High", "Low", "Close"]).tail(MAX_BARS).copy()
+    # last hourly candle of each finished day = the official close (like Yahoo / the exchange show)
+    closes = official_closes(t)
+    if closes:
+        idx = pd.DatetimeIndex(df.index)
+        local = idx if idx.tz is not None else idx.tz_localize("UTC")
+        days = pd.Series(local.strftime("%Y-%m-%d"), index=df.index)
+        today = local[-1].strftime("%Y-%m-%d")
+        for day, grp in df.groupby(days.values):
+            if day in closes and (day != today or not core.market_open_hint(t)):
+                ix = grp.index[-1]
+                c = closes[day]
+                df.loc[ix, "Close"] = c
+                df.loc[ix, "High"] = max(df.loc[ix, "High"], c)
+                df.loc[ix, "Low"] = min(df.loc[ix, "Low"], c)
     out = []
     for ts, r in df.iterrows():
         ts = pd.Timestamp(ts)

@@ -921,3 +921,16 @@ def news_spread(news: pd.DataFrame, min_overlap: float = 0.34) -> pd.DataFrame:
 def spread_weight(spread) -> float:
     """x1 for one outlet, x1.5 for four, x1.75 for eight."""
     return 1 + 0.25 * math.log2(max(1, int(spread)))
+
+
+def market_open_hint(ticker: str) -> bool:
+    """Rough check whether the ticker's market is trading right now (so today's close is not final yet)."""
+    now = pd.Timestamp.now(tz="UTC")
+    if ticker.endswith(".TA"):
+        t = now.tz_convert("Asia/Jerusalem")
+        return t.weekday() < 5 and (9, 59) <= (t.hour, t.minute) < (17, 25)
+    if ticker.endswith("=F"):
+        t = now.tz_convert("America/New_York")
+        return not (t.weekday() == 5 or (t.weekday() == 6 and t.hour < 18) or (t.weekday() == 4 and t.hour >= 17))
+    t = now.tz_convert("America/New_York")
+    return t.weekday() < 5 and (9, 30) <= (t.hour, t.minute) < (16, 0)
