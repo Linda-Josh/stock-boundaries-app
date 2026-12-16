@@ -2,10 +2,15 @@
 name: Update website
 on:
   schedule:
-    - cron: "*/15 5-21 * * 1-5"   # every 15 minutes on trading days (UTC)
+    - cron: "*/15 * * * *"   # every 15 minutes, day and night: prices in trading hours, the news agent always
   push:
     branches: [main]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      news_only:
+        description: "Run only the news agent (like at night)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,8 +33,15 @@ jobs:
           cache: pip
           cache-dependency-path: builder/requirements-cloud.txt
       - run: pip install -r builder/requirements-cloud.txt
+      # trading hours (Mon-Fri 05-21 UTC) or a manual run: full price build; nights and weekends: news agent only
+      - name: Choose mode
+        id: mode
+        run: |
+          H=$(date -u +%H); D=$(date -u +%u)
+          if [ "${{ inputs.news_only }}" = "true" ]; then echo "full=0" >> $GITHUB_OUTPUT; echo "mode: news agent only (manual)"; elif [ "${{ github.event_name }}" != "schedule" ] || { [ "$D" -le 5 ] && [ "$H" -ge 5 ] && [ "$H" -le 21 ]; }; then echo "full=1" >> $GITHUB_OUTPUT; echo "mode: prices + news"; else echo "full=0" >> $GITHUB_OUTPUT; echo "mode: news agent only"; fi
       # the list of all companies + their prices: rebuilt once an hour, reused from cache in between
       - name: Restore all-companies data
+        if: steps.mode.outputs.full == '1'
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -39,12 +51,14 @@ jobs:
           key: universe-${{ github.run_id }}
           restore-keys: universe-
       - name: Fetch real market data
+        if: steps.mode.outputs.full == '1'
         env:
           SB_HEADLESS: "1"
         run: |
           if [ "$(date -u +%M)" -lt 15 ] || [ ! -f builder/data/universe.json ] || [ "${{ github.event_name }}" != "schedule" ]; then export SB_UNIVERSE=1; echo "rebuilding all companies"; fi
           python builder/export_data.py builder/engine.js
       - name: Save all-companies data
+        if: steps.mode.outputs.full == '1'
         uses: actions/cache/save@v4
         with:
           path: |
@@ -52,9 +66,17 @@ jobs:
             builder/data/u
             builder/data/u1d
           key: universe-${{ github.run_id }}
+      - name: Keep the last prices (news-only run)
+        if: steps.mode.outputs.full != '1'
+        run: |
+          git clone -q --depth 1 -b data "https://github.com/${{ github.repository }}.git" /tmp/last
+          rm -rf /tmp/last/.git && mkdir -p builder/data && cp -r /tmp/last/. builder/data/
+      - name: News agent (latest news, weather, posts)
+        run: python builder/news_agent.py builder/engine.js || echo "news agent failed - keeping the earlier news"
       - name: Assemble site
         run: |
           mkdir -p _site/data
+          cp builder/data/live.json _site/data/live.json || true
           cp index.html _site/
           cp builder/data/all.json _site/data/all.json
           cp builder/data/m1.json _site/data/m1.json
