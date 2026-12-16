@@ -171,7 +171,12 @@ function levelBreaks(all){const N=all.length;if(N<30)return{lv:[],st:{}};let mv=
  const build=(idx,hi)=>{const pts=idx.map(i=>({i,v:hi?all[i].h:all[i].l}));for(let a=0;a<pts.length;a++)for(let b=a+1;b<pts.length;b++){const p=pts[a],q=pts[b];if(q.i-p.i<4||Math.abs(q.v/p.v-1)>tol)continue;
    const L=(p.v+q.v)/2;let ok=true;for(let k=p.i+1;k<q.i;k++){if(hi?all[k].c>L*(1+tol):all[k].c<L*(1-tol)){ok=false;break}}if(!ok)continue;
    let brk=null;for(let k=q.i+1;k<N;k++){if(hi?all[k].c>L*(1+tol*.5):all[k].c<L*(1-tol*.5)){brk=k;break}}
-   if(!lv.some(o=>o.hi===hi&&Math.abs(o.p/L-1)<tol&&Math.abs(o.t2-q.i)<6))lv.push({hi,p:L,t1:p.i,t2:q.i,brk,dir:hi?1:-1,key:hi?'brk_up':'brk_dn'})}};
+   if(lv.some(o=>o.hi===hi&&Math.abs(o.p/L-1)<tol&&(Math.abs(o.t2-q.i)<6||(o.brk===brk&&brk!=null))))continue;
+   const end=brk??N-1,tch=pts.filter(r=>r.i>=p.i&&r.i<=end&&Math.abs(r.v/L-1)<=tol),zlo=Math.min(...tch.map(r=>r.v)),zhi=Math.max(...tch.map(r=>r.v));
+   let bi=p.i;for(let k=p.i;k<=end;k++){if(hi?all[k].l<all[bi].l:all[k].h>all[bi].h)bi=k}const base=hi?all[bi].l:all[bi].h,edge=hi?zhi:zlo,tgt=edge+(edge-base);
+   // rising line of higher lows (falling line of lower highs for a support break)
+   const piv=(hi?pl:ph).filter(k=>k>bi&&k<end),tl=piv.length?{i0:bi,v0:base,i1:piv.at(-1),v1:hi?all[piv.at(-1)].l:all[piv.at(-1)].h}:null,tlOk=tl&&(hi?tl.v1>tl.v0:tl.v1<tl.v0);
+   lv.push({hi,p:L,t1:p.i,t2:q.i,brk,dir:hi?1:-1,key:hi?'brk_up':'brk_dn',touches:tch.map(r=>r.i),zlo,zhi,base,bi,tgt,tl:tlOk?tl:null})}};
  build(ph,true);build(pl,false);
  const st={};for(const o of lv){if(o.brk==null)continue;const e=o.brk+K,s=st[o.key]||(st[o.key]={ok:0,opp:0,none:0,n:0,mv:0});if(e<N){const m=(all[e].c/all[o.brk].c-1)*100;o.mv=m;const v=Math.abs(m)<mv*50?'none':Math.sign(m)===o.dir?'ok':'opp';s[v]++;s.n++;s.mv+=Math.abs(m);o.v=v}else o.v='wait'}
  for(const k in st){const s=st[k];s.rel=(.35*4+(s.ok-s.opp))/(4+s.n);s.avg=s.n?s.mv/s.n:null}
