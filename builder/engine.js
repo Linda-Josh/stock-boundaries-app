@@ -102,7 +102,7 @@ function projection(s,b,x,vol,extra=[]){const H=D1?PJD*5:PJD*24,now=b[x].t;let r
  // natural up-and-down: a fixed (seeded) random walk tied back to the path at the end, so the line is wavy but repeatable
  let seed=(Math.round(b[x].t/36e5)*2654435761+Math.round(b[x].c*1000))>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296-.5};
  const hv=D1?vol:vol/Math.sqrt(7),w=[0];for(let k=1;k<=H;k++)w.push(w[k-1]*.92+rnd()*hv*.55);
- const path=[...Array(H+1)].map((_,k)=>({k,m:trend(k)*(endT?drift/endT:1)+(w[k]-w[H]*k/H),band:hv*Math.sqrt(k)}));
+ const path=[...Array(H+1)].map((_,k)=>{const t=trend(k)*(endT?drift/endT:1),wg=w[k]-w[H]*k/H;return{k,m:t+wg,t,wg,band:hv*Math.sqrt(k)}});
  const steps=st.slice(0,5).map(q=>{const k=Math.max(1,Math.min(H,Math.round(q.tau)));return{k,m:path[k].m,c:q.c,title:q.it.n.title,src:q.it.n.src}});
  return{H,drift,nUp,nDn,nOff,path,steps,partP:rawP*scale,partN:(raw-rawP)*scale}}
 function stopTrace(b,X,AX,path,mins,from,to,dash,nm,show){const xs=[],ys=[];let k=0;for(let i=from;i<=to;i++){while(k+1<path.length&&path[k+1].i<=i)k++;xs.push(AX[i]);ys.push(path[k].s)}
