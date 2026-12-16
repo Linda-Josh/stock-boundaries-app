@@ -295,6 +295,7 @@ def main():
             import universe
             uni = universe.build_universe(cos)
             universe.hourly_chunks(uni, os.path.dirname(OUT), statements_for, ST)
+            universe.daily_chunks(uni, os.path.dirname(OUT))
         except Exception as e:
             print("universe failed:", e)
     data = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tickers": out}

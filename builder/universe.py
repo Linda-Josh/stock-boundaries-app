@@ -159,3 +159,48 @@ def hourly_chunks(uni: list[dict], outdir: str, statements_for=None, st=None):
     with open(os.path.join(outdir, "universe.json"), "w", encoding="utf-8") as f:
         json.dump(uni + [{"t": t, "x": x, "core": 1} for t, x in CORE_X.items()], f, ensure_ascii=False, separators=(",", ":"))
     print(f"universe: {len(uni)} companies in {files} chunk files")
+
+
+def daily_chunks(uni: list[dict], outdir: str, max_age_h: float = 20):
+    """1 year of daily candles for every company, in the same chunks as the hourly prices (data/u1d/<chunk>.json).
+    Rebuilt at most once a day (daily candles change once a day)."""
+    import time
+    import yfinance as yf
+    d1dir = os.path.join(outdir, "u1d")
+    os.makedirs(d1dir, exist_ok=True)
+    stamp = os.path.join(d1dir, "built.txt")
+    try:
+        if time.time() - float(open(stamp).read().strip()) < max_age_h * 3600 and os.path.exists(os.path.join(d1dir, "US1.json")):
+            print("daily chunks: fresh, kept")
+            return
+    except Exception:
+        pass
+    by_k = {}
+    for u in uni:
+        if u.get("k") and not u.get("core"):
+            by_k.setdefault(u["k"], []).append(u["t"])
+    for k, syms in by_k.items():
+        data = {}
+        try:
+            df = yf.download(syms, period="1y", interval="1d", group_by="ticker", auto_adjust=False, threads=True, progress=False)
+        except Exception as e:
+            print(f"daily {k} failed: {e}")
+            df = None
+        for t in syms:
+            try:
+                d = df[t] if df is not None and len(syms) > 1 else df
+                d = d.dropna(subset=["Open", "High", "Low", "Close"])
+                rows = []
+                for ts, r in d.iterrows():
+                    ts = pd.Timestamp(ts)
+                    ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+                    rows.append([int(ts.timestamp()), r4(r["Open"]), r4(r["High"]), r4(r["Low"]), r4(r["Close"])])
+                if len(rows) >= 20:
+                    data[t] = rows
+            except Exception:
+                pass
+        with open(os.path.join(d1dir, f"{k}.json"), "w", encoding="utf-8") as f:
+            json.dump({"tickers": data}, f, separators=(",", ":"))
+        print(f"daily {k}: {len(data)}/{len(syms)}")
+    with open(stamp, "w") as f:
+        f.write(str(time.time()))
