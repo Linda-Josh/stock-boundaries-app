@@ -164,3 +164,15 @@ function patternPush(PS,all,vol){const N=all.length,K=PS.P.K||5,out=[];
   const tgt=q.target!=null?Math.abs(q.target/all[q.d].c-1)*100:null,mag=tgt!=null?Math.min(tgt,vol*3)*.6:(s.avg||vol)*.8,dec=Math.pow(.5,age/(K*1.5));
   const push=q.dir*rel*mag*dec;if(Math.abs(push)>1e-4)out.push({key:q.key,d:q.d,dir:q.dir,rel,push,title:'📐 '+T('pt_'+q.key)+(q.dir>0?' ↑':' ↓'),src:T('pt_rec',s.ok||0,s.n||0)})}
  return out}
+
+// horizontal levels touched at least twice (old peaks / old lows) and the breakout through them
+function levelBreaks(all){const N=all.length;if(N<30)return{lv:[],st:{}};let mv=0;for(let i=1;i<N;i++)mv+=Math.abs(all[i].c/all[i-1].c-1);mv/=N-1;
+ const tol=Math.max(.004,mv*.8),w=Math.max(2,Math.min(5,Math.round(N/80))),{ph,pl}=pivots(all,w),K=Math.max(3,Math.min(10,Math.round(N/40))),lv=[];
+ const build=(idx,hi)=>{const pts=idx.map(i=>({i,v:hi?all[i].h:all[i].l}));for(let a=0;a<pts.length;a++)for(let b=a+1;b<pts.length;b++){const p=pts[a],q=pts[b];if(q.i-p.i<4||Math.abs(q.v/p.v-1)>tol)continue;
+   const L=(p.v+q.v)/2;let ok=true;for(let k=p.i+1;k<q.i;k++){if(hi?all[k].c>L*(1+tol):all[k].c<L*(1-tol)){ok=false;break}}if(!ok)continue;
+   let brk=null;for(let k=q.i+1;k<N;k++){if(hi?all[k].c>L*(1+tol*.5):all[k].c<L*(1-tol*.5)){brk=k;break}}
+   if(!lv.some(o=>o.hi===hi&&Math.abs(o.p/L-1)<tol&&Math.abs(o.t2-q.i)<6))lv.push({hi,p:L,t1:p.i,t2:q.i,brk,dir:hi?1:-1,key:hi?'brk_up':'brk_dn'})}};
+ build(ph,true);build(pl,false);
+ const st={};for(const o of lv){if(o.brk==null)continue;const e=o.brk+K,s=st[o.key]||(st[o.key]={ok:0,opp:0,none:0,n:0,mv:0});if(e<N){const m=(all[e].c/all[o.brk].c-1)*100;o.mv=m;const v=Math.abs(m)<mv*50?'none':Math.sign(m)===o.dir?'ok':'opp';s[v]++;s.n++;s.mv+=Math.abs(m);o.v=v}else o.v='wait'}
+ for(const k in st){const s=st[k];s.rel=(.35*4+(s.ok-s.opp))/(4+s.n);s.avg=s.n?s.mv/s.n:null}
+ return{lv,st,K}}
