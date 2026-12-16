@@ -76,6 +76,8 @@ jobs:
         run: |
           git clone -q --depth 1 --filter=blob:none --sparse -b data "https://github.com/${{ github.repository }}.git" /tmp/nu && (cd /tmp/nu && git sparse-checkout set nu) && mkdir -p builder/data && cp -r /tmp/nu/nu builder/data/ || echo "no earlier news store"
       - name: News agent (latest news, weather, posts)
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
         run: python builder/news_agent.py builder/engine.js || echo "news agent failed - keeping the earlier news"
       - name: Assemble site
         run: |

@@ -164,7 +164,7 @@ def weather_rows():
 
 
 # ---------- official company filings (US SEC EDGAR): every 8-K / 6-K of every US-listed company ----------
-SEC_UA = {"User-Agent": "StockBoundaries Linda-Josh@users.noreply.github.com", "Accept-Encoding": "gzip, deflate"}
+SEC_UA = {"User-Agent": "StockBoundaries/1.0 " + os.environ.get("SEC_CONTACT", "(+https://linda-josh.github.io/stock-boundaries-app/)"), "Accept-Encoding": "gzip, deflate"}
 ITEM_TONE = {"1.01": .2, "1.02": -.2, "1.03": -1, "2.01": .1, "2.02": 0, "2.03": -.1, "2.04": -.5, "2.05": -.3, "2.06": -.5,
              "3.01": -.7, "3.02": -.1, "4.01": -.3, "4.02": -.8, "5.01": 0, "5.02": -.1, "7.01": 0, "8.01": 0}
 BIG_ITEMS = {"1.03", "2.02", "2.04", "3.01", "4.02", "2.01"}
@@ -175,7 +175,10 @@ def sec_filings(known):
     import feedparser
     import requests
     try:
-        m = requests.get("https://www.sec.gov/files/company_tickers.json", headers=SEC_UA, timeout=20).json()
+        r0 = requests.get("https://www.sec.gov/files/company_tickers.json", headers=SEC_UA, timeout=20)
+        if r0.status_code != 200 or not r0.text.lstrip().startswith("{"):
+            print("SEC answered", r0.status_code, r0.headers.get("content-type"), r0.text[:300].replace("\n", " "))
+        m = r0.json()
         cik2t = {}
         for v in m.values():
             t = str(v.get("ticker", "")).upper().replace("-", ".")
