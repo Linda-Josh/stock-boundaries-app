@@ -11,6 +11,10 @@ on:
         description: "Run only the news agent (like at night)"
         type: boolean
         default: false
+      auto:
+        description: "Started by the previous run (works like the 15-minute timer)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,7 +42,7 @@ jobs:
         id: mode
         run: |
           H=$(date -u +%H); D=$(date -u +%u)
-          if [ "${{ inputs.news_only }}" = "true" ]; then echo "full=0" >> $GITHUB_OUTPUT; echo "mode: news agent only (manual)"; elif [ "${{ github.event_name }}" != "schedule" ] || { [ "$D" -le 5 ] && [ "$H" -ge 5 ] && [ "$H" -le 21 ]; }; then echo "full=1" >> $GITHUB_OUTPUT; echo "mode: prices + news"; else echo "full=0" >> $GITHUB_OUTPUT; echo "mode: news agent only"; fi
+          if [ "${{ inputs.news_only }}" = "true" ]; then echo "full=0" >> $GITHUB_OUTPUT; echo "mode: news agent only (manual)"; elif { [ "${{ github.event_name }}" != "schedule" ] && [ "${{ inputs.auto }}" != "true" ]; } || { [ "$D" -le 5 ] && [ "$H" -ge 5 ] && [ "$H" -le 21 ]; }; then echo "full=1" >> $GITHUB_OUTPUT; echo "mode: prices + news"; else echo "full=0" >> $GITHUB_OUTPUT; echo "mode: news agent only"; fi
       # the list of all companies + their prices: rebuilt once an hour, reused from cache in between
       - name: Restore all-companies data
         if: steps.mode.outputs.full == '1'
@@ -55,7 +59,7 @@ jobs:
         env:
           SB_HEADLESS: "1"
         run: |
-          if [ "$(date -u +%M)" -lt 15 ] || [ ! -f builder/data/universe.json ] || [ "${{ github.event_name }}" != "schedule" ]; then export SB_UNIVERSE=1; echo "rebuilding all companies"; fi
+          if [ "$(date -u +%M)" -lt 15 ] || [ ! -f builder/data/universe.json ] || { [ "${{ github.event_name }}" != "schedule" ] && [ "${{ inputs.auto }}" != "true" ]; }; then export SB_UNIVERSE=1; echo "rebuilding all companies"; fi
           python builder/export_data.py builder/engine.js
       - name: Save all-companies data
         if: steps.mode.outputs.full == '1'
@@ -111,3 +115,24 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # GitHub's timer (schedule) does not fire for this project, so each run starts the next one about 15 minutes after it began
+  next:
+    needs: [build, deploy]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the next update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          START=$(gh api repos/$R/actions/runs/${{ github.run_id }} -q .run_started_at)
+          WAIT=$(( 900 - ( $(date -u +%s) - $(date -u -d "$START" +%s) ) ))
+          [ $WAIT -lt 60 ] && WAIT=60
+          echo "next update in $WAIT seconds"; sleep $WAIT
+          Q=$(gh api "repos/$R/actions/workflows/site.yml/runs?status=queued" -q .total_count)
+          P=$(gh api "repos/$R/actions/workflows/site.yml/runs?status=in_progress" -q .total_count)
+          if [ $(( Q + P )) -le 1 ]; then gh workflow run site.yml -R $R -f auto=true && echo "started the next update"; else echo "another update is already waiting ($Q queued, $P running) - not starting one"; fi
