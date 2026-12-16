@@ -61,9 +61,9 @@ jobs:
       - name: Save data to the "data" branch (used by the app inside Claude)
         run: |
           mkdir -p /tmp/out && cp -r _site/data/. /tmp/out/
-          cd /tmp/out && git init -q -b data && git add -A
+          (cd /tmp/out && git init -q -b data && git add -A
           git -c user.name="Stock Boundaries bot" -c user.email="actions@users.noreply.github.com" commit -qm "Market data $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data)
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
