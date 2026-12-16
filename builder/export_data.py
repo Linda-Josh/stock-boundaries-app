@@ -52,7 +52,19 @@ def official_closes(t):
         return {}
     if d is None or d.empty:
         return {}
-    return {pd.Timestamp(ix).strftime("%Y-%m-%d"): float(r["Close"]) for ix, r in d.iterrows() if r["Close"] == r["Close"]}
+    out = {pd.Timestamp(ix).strftime("%Y-%m-%d"): float(r["Close"]) for ix, r in d.iterrows() if r["Close"] == r["Close"]}
+    # the newest official close often reaches Yahoo's daily history late - take it from the quote
+    try:
+        q = yf.Ticker(t).info or {}
+        p, ts = q.get("regularMarketPrice"), q.get("regularMarketTime")
+        tz = q.get("exchangeTimezoneName") or "UTC"
+        if p and ts and not core.market_open_hint(t):
+            out[pd.Timestamp(ts, unit="s", tz="UTC").tz_convert(tz).strftime("%Y-%m-%d")] = float(p)
+    except Exception as e:
+        print(f"{t}: quote failed {e}")
+    if t in ("NVDA", "LUMI.TA"):
+        print(f"{t} official closes (last 3): {list(out.items())[-3:]}")
+    return out
 
 
 def bars_for(t):
@@ -67,6 +79,8 @@ def bars_for(t):
         local = idx if idx.tz is not None else idx.tz_localize("UTC")
         days = pd.Series(local.strftime("%Y-%m-%d"), index=df.index)
         today = local[-1].strftime("%Y-%m-%d")
+        if t in ("NVDA", "LUMI.TA"):
+            print(f"{t} hourly tz={idx.tz} last bars: {[(str(i), round(float(v),2)) for i, v in df['Close'].tail(2).items()]}")
         for day, grp in df.groupby(days.values):
             if day in closes and (day != today or not core.market_open_hint(t)):
                 ix = grp.index[-1]
