@@ -1117,7 +1117,7 @@ function drawLWC(trs,b,after,AX,AXT,price,PTN,x){
  const markers=[],futM=[],info=(i,html)=>{if(!html)return;const t=LWTT[i];const a=LWINFO.get(t)||[];a.push(html);LWINFO.set(t,a)};
  const BUSY=new Set(['lg_blue_each','lg_red_each','lg_peakline','lg_lowline','lg_minpeak','lg_trade','lg_swingmin','lg_max','lg_min'].map(k=>T(k))),NEWSN=new Set([T('lg_news'),T('lg_people')]),NM=new Map();
  for(const t of trs){if(!t||t.type==='candlestick'||t.yaxis==='y2'||t.fill==='toself'||t.visible===false)continue;if(!SHOWLBL&&BUSY.has(t.name))continue;const md=String(t.mode||'lines');
-  if(NEWSN.has(t.name)){(t.x||[]).forEach((v,k)=>{const i=IDX.get(v);if(i==null||i>=nC)return;const o=NM.get(i)||{p:0,n:0,h:[]};if(t.name===T('lg_people'))o.p++;else o.n++;const hv=Array.isArray(t.hovertext)?t.hovertext[k]:'';if(hv)o.h.push(hv);NM.set(i,o)});continue}
+  if(NEWSN.has(t.name)){(t.x||[]).forEach((v,k)=>{const i=IDX.get(v);if(i==null||i>=nC)return;const o=NM.get(i)||{p:0,n:0,h:[],pc:[],nc:[]};const cc=Array.isArray(t.marker?.color)?t.marker.color[k]:t.marker?.color;if(t.name===T('lg_people')){o.p++;o.pc.push(cc)}else{o.n++;o.nc.push(cc)}const hv=Array.isArray(t.hovertext)?t.hovertext[k]:'';if(hv)o.h.push(hv);NM.set(i,o)});continue}
   const xs=(t.x||[]).map(v=>IDX.get(v)),ys=t.y||[];
   if(md.includes('lines')){const w0=t.line?.width===0,pts=new Map();xs.forEach((i,k)=>{if(i!=null&&ys[k]!=null&&isFinite(ys[k]))pts.set(i,+ys[k])});if(pts.size<2)continue;if(!SHOWLBL&&t.name===T('lg_exitlvl')&&Math.max(...pts.keys())<x-1)continue;
    const col=w0?'rgba(122,90,248,.75)':(t.line?.color||'#787b86'),wd=w0?1:Math.max(1,Math.min(3,Math.round((t.line?.width||1.5)*.8)));
@@ -1127,10 +1127,13 @@ function drawLWC(trs,b,after,AX,AXT,price,PTN,x){
   if(md.includes('markers')){const mk=t.marker||{},col=k=>Array.isArray(mk.color)?mk.color[k]:(mk.color||'#787b86'),sym=k=>Array.isArray(mk.symbol)?mk.symbol[k]:mk.symbol,txt=k=>Array.isArray(t.text)?t.text[k]:(typeof t.text==='string'?t.text:'');
    xs.forEach((i,k)=>{if(i==null)return;const y=ys[k],sh=lwMarkerShape(sym(k));const hv=Array.isArray(t.hovertext)?t.hovertext[k]:t.hovertext;
     let position='inBar';if(i<nC){const c=i<b.length?b[i]:after[i-b.length];position=sh==='arrowUp'?'belowBar':sh==='arrowDown'?'aboveBar':(y>=c.h?'aboveBar':y<=c.l?'belowBar':'inBar')}
-    const m={time:LWTT[i],position,shape:sh,color:col(k)||'#787b86',text:SHOWLBL?String(txt(k)||''):'',size:t.name===T('lg_news')||t.name===T('lg_cdl')?.6:t.name===T('lg_people')?.8:1};
+    const big=[T('lg_entry'),T('lg_exit'),T('lg_down'),T('lg_pj')].includes(t.name),m={time:LWTT[i],position,shape:sh,color:col(k)||'#787b86',text:(SHOWLBL||big)?String(txt(k)||(t.name===T('lg_down')?T('t_down'):'')):'',size:big?1.7:t.name===T('lg_cdl')?.6:1};
     if(i<nC)markers.push(m);else futM.push({...m,position:'inBar'});info(i,hv||(t.name?`<b>${esc(t.name)}</b>`:''))})}}
  // news and statements: one small dot under the time axis side of the candle (details when you point at it)
- for(const[i,o]of NM){markers.push({time:LWTT[i],position:'aboveBar',shape:'circle',color:o.p?'#7a5af8':'#9598a1',text:'',size:.45});info(i,o.h.slice(0,2).join('<br>')+(o.h.length>2?`<br><span style="color:#787b86">+${o.h.length-2}</span>`:''))}
+ if(NM.size){let hi=-Infinity,lo=Infinity;for(const c of b){hi=Math.max(hi,c.h);lo=Math.min(lo,c.l)}const rg=hi-lo||hi*.02,yN=hi+rg*.07,yP=hi+rg*.13,pick=a=>{const g=a.filter(c=>c==='#12b76a').length,r=a.filter(c=>c==='#e5383b').length;return g>r?'#12b76a':r>g?'#e5383b':'#98a2b3'};
+  const mkRow=(y,list)=>{if(!list.length)return;const s=LW.addLineSeries({lineVisible:false,color:'rgba(0,0,0,0)',lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false,pointMarkersVisible:false});s.setData(list.map(q=>({time:LWTT[q.i],value:y})));s.setMarkers(list.map(q=>q.m));LWS.push(s)};
+  const nr=[],pr=[];for(const[i,o]of[...NM].sort((a,c)=>a[0]-c[0])){if(o.n)nr.push({i,m:{time:LWTT[i],position:'inBar',shape:'circle',color:pick(o.nc),size:1.1}});if(o.p)pr.push({i,m:{time:LWTT[i],position:'inBar',shape:'square',color:'#7a5af8',text:'★',size:1}});info(i,o.h.slice(0,2).join('<br>')+(o.h.length>2?`<br><span style="color:#787b86">+${o.h.length-2}</span>`:''))}
+  mkRow(yN,nr);mkRow(yP,pr)}
  // chart patterns: a labelled mark in the middle of each pattern
  if(SHOWPT)for(const q of PTN.chart){const ip=q.pts[Math.floor(q.pts.length/2)],top=q.dir<0||(q.dir===0&&q.key!=='dbot');markers.push({time:LWTT[ip],position:top?'aboveBar':'belowBar',shape:'circle',color:q.dir>0?'#089981':q.dir<0?'#f23645':'#787b86',text:T('pt_'+q.key)+(q.dir>0?' ↑':q.dir<0?' ↓':''),size:.7});info(ip,`<b>${esc(T('pt_'+q.key))}</b> · ${esc(T('ptd_'+q.key))}`)}
  markers.sort((p,q)=>p.time-q.time);LWCAND.setMarkers(markers);
