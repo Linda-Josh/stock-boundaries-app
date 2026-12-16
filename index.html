@@ -586,11 +586,14 @@ function levelBreaks(all){const N=all.length;if(N<30)return{lv:[],st:{}};let mv=
  for(const k in st){const s=st[k];s.rel=(.35*4+(s.ok-s.opp))/(4+s.n);s.avg=s.n?s.mv/s.n:null}
  return{lv,st,K}}
 
+// data source: inside Claude the newest data (every 15 minutes) is read from the public site; if that is blocked, the copy published with the page is used
+const SB_REMOTE='https://linda-josh.github.io/stock-boundaries-app/';let SB_RMT=/github\.io$/.test(location.hostname)?false:null;
+async function sbFetch(p,o){if(SB_RMT!==false){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);const r=await fetch(SB_REMOTE+p,{...(o||{}),cache:'no-store',signal:c.signal});clearTimeout(tm);if(r.ok){SB_RMT=true;return r}}catch(e){if(SB_RMT===null)SB_RMT=false}}return fetch(p,o)}
 let D1CORE=null;
 const EXC={};
 function futT(t,k){if(!D1)return t+(k+1)*STEPMS();let d=t,n=0;while(n<=k){d+=864e5;const w=new Date(d).getDay();if(w!==0&&w!==6)n++}return d}
 const D1CH={},D1TRIED={};
-function fetchD1Chunk(k){if(D1CH[k])return D1CH[k];return D1CH[k]=fetch('data/u1d/'+k+'.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.tickers&&typeof d.tickers==='object'){REALD1=REALD1||{tickers:{}};Object.assign(REALD1.tickers,d.tickers)}return d}).catch(()=>null)}
+function fetchD1Chunk(k){if(D1CH[k])return D1CH[k];return D1CH[k]=sbFetch('data/u1d/'+k+'.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.tickers&&typeof d.tickers==='object'){REALD1=REALD1||{tickers:{}};Object.assign(REALD1.tickers,d.tickers)}return d}).catch(()=>null)}
 let LBS=null,SHOWSMA=true,SHOWRSI=true,SHOWSR=true,LWRSI=null,LWRS=[],LWSRL=[],LWICONS=[],LWNC=0,LW=null,LWCAND=null,LWS=[],LWKEY='',LWMAN=null,LWTT=[],LWINFO=new Map(),LWLAST=null,LWPROJ=null,LWTMP=null,LWDOWN=null;
 const useLWC=()=>!!window.LightweightCharts;
 const LWDASH={dot:1,dash:2,solid:0,dashdot:3,longdash:3};
@@ -858,18 +861,18 @@ let REAL=null;
 const CB={},CHUNKS={};
 function barsOf(t){return D1?(REALD1&&REALD1.tickers&&REALD1.tickers[t]):M1?(REAL1M&&REAL1M.tickers&&REAL1M.tickers[t]):((REAL&&REAL.tickers&&REAL.tickers[t]&&REAL.tickers[t].b)||(CB[t]&&CB[t].b))}
 function needsChunk(t){return !M1&&!D1&&CO[t]&&CO[t].k&&!CB[t]&&!(REAL&&REAL.tickers&&REAL.tickers[t])}
-async function fetchChunk(k){if(CHUNKS[k])return CHUNKS[k];CHUNKS[k]=fetch('data/u/'+k+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():{tickers:{}}).then(d=>{for(const [t,v] of Object.entries(d.tickers||{}))CB[t]=v;return d}).catch(()=>{delete CHUNKS[k];return{tickers:{}}});return CHUNKS[k]}
+async function fetchChunk(k){if(CHUNKS[k])return CHUNKS[k];CHUNKS[k]=sbFetch('data/u/'+k+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():{tickers:{}}).then(d=>{for(const [t,v] of Object.entries(d.tickers||{}))CB[t]=v;return d}).catch(()=>{delete CHUNKS[k];return{tickers:{}}});return CHUNKS[k]}
 function hasReal(t){const b=barsOf(t);return Array.isArray(b)&&b.length>=40}
 // ---- NEWS AGENT: data/live.json is rebuilt every 15 minutes day and night (news, weather, posts) and merged in here
 let LIVE=null,LIVESEEN=null;const nkey=n=>String(n.title||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'').slice(0,80);
 const NU={},NUCH={};
-function fetchNu(k){if(NUCH[k])return NUCH[k];return NUCH[k]=fetch('data/nu/'+k+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.tickers&&typeof d.tickers==='object')for(const[t,v]of Object.entries(d.tickers))if(Array.isArray(v))NU[t]=v;return d}).catch(()=>null)}
+function fetchNu(k){if(NUCH[k])return NUCH[k];return NUCH[k]=sbFetch('data/nu/'+k+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.tickers&&typeof d.tickers==='object')for(const[t,v]of Object.entries(d.tickers))if(Array.isArray(v))NU[t]=v;return d}).catch(()=>null)}
 function liveNews(t,base){const k=CO[t]&&CO[t].k;if(k&&!NUCH[k])fetchNu(k).then(d=>{if(d&&d.tickers&&d.tickers[t]&&d.tickers[t].length&&cur===t){for(const x of Object.keys(PREV))delete PREV[x];delete state[t];ensure(t);render()}});
  const add=[...(NU[t]||[]),...((LIVE&&LIVE.tickers&&Array.isArray(LIVE.tickers[t]))?LIVE.tickers[t]:((LIVE&&Array.isArray(LIVE.general))?LIVE.general:[]))];if(!add.length)return base;
  const seen=new Set(),out=[];for(const n of [...add,...base]){if(!n||typeof n.title!=='string')continue;const k=nkey(n);if(seen.has(k))continue;seen.add(k);out.push(n)}return out}
 function noteAgent(nw){const p=$('anote');if(!p||!LIVE)return;const d=new Date(LIVE.updated),ps=(LIVE.posts||[]).length,wx=(LIVE.weather||[]).length;
  p.textContent=T('agent_note',isNaN(d)?'':d.toLocaleString(I18N[LANG].loc,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),ps,wx)+(nw?' '+T('agent_new',nw):'')}
-async function loadLive(){try{const r=await fetch('data/live.json',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(!d||typeof d.tickers!=='object'||(LIVE&&LIVE.updated===d.updated))return;
+async function loadLive(){try{const r=await sbFetch('data/live.json',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(!d||typeof d.tickers!=='object'||(LIVE&&LIVE.updated===d.updated))return;
   const keys=new Set();for(const v of Object.values(d.tickers))if(Array.isArray(v))v.forEach(n=>keys.add(nkey(n)));(d.general||[]).forEach(n=>keys.add(nkey(n)));
   let nw=0;if(LIVESEEN)for(const k of keys)if(!LIVESEEN.has(k))nw++;LIVESEEN=keys;const first=!LIVE;LIVE=d;for(const k of Object.keys(NUCH))delete NUCH[k];
   if(!first){for(const k of Object.keys(PREV))delete PREV[k];for(const k of Object.keys(state))if(hasReal(k))delete state[k];ensure(cur);render();if(nw)toast(T('agent_new',nw))}else if(REAL||CB[cur]){for(const k of Object.keys(state))if(hasReal(k))delete state[k];ensure(cur);render()}
@@ -883,16 +886,16 @@ function notePrices(){const p=$('pnote');if(!p)return;const tot=COMPANIES.length
  if(REAL&&n){const d=new Date(REAL.updated);p.className='note pnote real';p.textContent=T('real_prices',isNaN(d)?'':d.toLocaleString(I18N[LANG].loc,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),nr.toLocaleString(),tot.toLocaleString())+(nr<tot?' '+T('real_some_sim'):'')}
  else{p.className='note pnote sim';p.textContent=T('sim_prices')}}
 async function setCandles(c){
- if(c==='1m'&&!REAL1M){try{const r=await fetch('data/m1.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(!d||typeof d.tickers!=='object')throw 0;REAL1M=d}catch(e){toast(T('m1_none'));return}}
- if(c==='1d'&&!REALD1?.core){try{const r=await fetch('data/d1.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(!d||typeof d.tickers!=='object')throw 0;REALD1={core:1,tickers:{...(REALD1?.tickers||{}),...d.tickers}}}catch(e){if(!CO[cur]?.k){toast(T('d1_none'));return}REALD1=REALD1||{tickers:{}}}}
+ if(c==='1m'&&!REAL1M){try{const r=await sbFetch('data/m1.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(!d||typeof d.tickers!=='object')throw 0;REAL1M=d}catch(e){toast(T('m1_none'));return}}
+ if(c==='1d'&&!REALD1?.core){try{const r=await sbFetch('data/d1.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(!d||typeof d.tickers!=='object')throw 0;REALD1={core:1,tickers:{...(REALD1?.tickers||{}),...d.tickers}}}catch(e){if(!CO[cur]?.k){toast(T('d1_none'));return}REALD1=REALD1||{tickers:{}}}}
  if(c==='1d'&&CO[cur]?.k&&!REALD1?.tickers?.[cur]){toast(T('loading_co',cur));await fetchD1Chunk(CO[cur].k)}
  if(c==='1d'&&!(REALD1.tickers&&Array.isArray(REALD1.tickers[cur])&&REALD1.tickers[cur].length>=40)){toast(T('d1_none'));return}
  if(c==='1m'&&!hasReal(cur)){toast(T('m1_none'));return}
  stopReplay();M1=c==='1m';D1=c==='1d';try{localStorage.setItem('sb_cndl',c)}catch(e){}if(!M1&&!D1&&needsChunk(cur)){toast(T('loading_co',cur));try{await fetchChunk(CO[cur].k)}catch(e){}}for(const k of Object.keys(PREV))delete PREV[k];for(const k of Object.keys(state))delete state[k];
  per=M1?{today:true,h:24}:D1?{h:24*365}:{h:168};document.querySelectorAll('#cndl [data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));
  ensure(cur);syncPer();resetDates();chips();render();if(VM==='grid')renderGrid(true)}
-async function loadReal(){try{const r=await fetch('data/all.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();if(!d||typeof d.tickers!=='object')throw new Error('bad');
-  const first=!REAL;REAL=d;if(M1){try{const r2=await fetch('data/m1.json',{cache:'no-store'});if(r2.ok)REAL1M=await r2.json()}catch(e){}}if(D1){try{const r3=await fetch('data/d1.json',{cache:'no-store'});if(r3.ok){const d=await r3.json();REALD1={core:1,tickers:{...(REALD1?.tickers||{}),...(d.tickers||{})}}}}catch(e){}}for(const k of Object.keys(PREV))delete PREV[k];for(const k of Object.keys(state))if(hasReal(k))delete state[k];ensure(cur);chips();resetDates();render();notePrices()}catch(e){notePrices()}}
+async function loadReal(){try{const r=await sbFetch('data/all.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();if(!d||typeof d.tickers!=='object')throw new Error('bad');
+  const first=!REAL;REAL=d;if(M1){try{const r2=await sbFetch('data/m1.json',{cache:'no-store'});if(r2.ok)REAL1M=await r2.json()}catch(e){}}if(D1){try{const r3=await sbFetch('data/d1.json',{cache:'no-store'});if(r3.ok){const d=await r3.json();REALD1={core:1,tickers:{...(REALD1?.tickers||{}),...(d.tickers||{})}}}}catch(e){}}for(const k of Object.keys(PREV))delete PREV[k];for(const k of Object.keys(state))if(hasReal(k))delete state[k];ensure(cur);chips();resetDates();render();notePrices()}catch(e){notePrices()}}
 for(const k in state)if(state[k]===null)delete state[k];
 
 function applyLang(){const L=I18N[LANG];document.documentElement.lang=LANG;document.documentElement.dir=L.dir;$('lang').value=LANG;
@@ -1122,7 +1125,7 @@ function fillCountryFilter(){const sel=$('exch'),v=sel.value,cnt={},xc={};COMPAN
   return `<option value="${esc(k)}">${esc(ctryName(k))} (${n(cnt[k])})</option>`+(xs.length>1||(xs.length===1&&k==='US')?xs.map(x=>`<option value="${esc(k+'|'+x)}">\u00a0\u00a0\u00a0— ${esc(x)} (${n(xc[k][x])})</option>`).join(''):'')}).join('');sel.value=v;if(sel.value!==v)sel.value=''}
 function fillSectorFilter(){const sel=$('sec'),have=new Set([...sel.options].map(o=>o.value));const add=[...new Set(COMPANIES.map(c=>c[2]).filter(x=>x&&x!=='—'&&!have.has(x)))].sort();
  add.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;sel.append(o)})}
-(async()=>{try{const r=await fetch('data/universe.json',{cache:'no-store'});if(!r.ok)return;const U=await r.json();if(!Array.isArray(U))return;
+(async()=>{try{const r=await sbFetch('data/universe.json',{cache:'no-store'});if(!r.ok)return;const U=await r.json();if(!Array.isArray(U))return;
  for(const u of U){if(!u||typeof u.t!=='string')continue;if(u.x)EXC[u.t]=String(u.x);if(u.core||CO[u.t])continue;COMPANIES.push([u.t,String(u.n||u.t),String(u.s||'—'),String(u.x||''),String(u.c||'')]);CO[u.t]={name:String(u.n||u.t),sector:String(u.s||''),ex:String(u.x||''),k:String(u.k||''),p:typeof u.p==='number'?u.p:null,ch:typeof u.ch==='number'?u.ch:null}}
  fillCountryFilter();fillSectorFilter();chips();notePrices();if(SAVED_CUR&&cur!==SAVED_CUR&&CO[SAVED_CUR])load(SAVED_CUR)}catch(e){}})();
 fillCountryFilter();$('lang').addEventListener('input',fillCountryFilter);
@@ -1372,7 +1375,7 @@ function chartStory(P){
 // daily candles in the background, so the written analysis can use them
 function ensureDaily(t){if(REALD1?.tickers?.[t])return Promise.resolve(false);
  if(CO[t]?.k)return fetchD1Chunk(CO[t].k).then(()=>!!REALD1?.tickers?.[t]);
- if(!D1CORE)D1CORE=fetch('data/d1.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.tickers){REALD1={core:1,tickers:{...(REALD1?.tickers||{}),...d.tickers}}}return d}).catch(()=>null);
+ if(!D1CORE)D1CORE=sbFetch('data/d1.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.tickers){REALD1={core:1,tickers:{...(REALD1?.tickers||{}),...d.tickers}}}return d}).catch(()=>null);
  return D1CORE.then(()=>!!REALD1?.tickers?.[t])}
 
 // x axis: a label for every day (date, not hours); months and years marked when they change
