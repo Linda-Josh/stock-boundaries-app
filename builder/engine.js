@@ -89,7 +89,8 @@ function signals(b,U,D,ent,exr,t,w,mp,F={conf:1,cool:0}){t/=100;let lastExit=-1e
     sig.push({i,p:px,kind:"exit",why});lastExit=i;tr.push({ei:pos.i,ep:pos.p,xi:i,xp:px,pnl:(px/pos.p-1)*100,why,path:pos.path,mins:pos.mins,low:pos.low,peak});pos=null}}
   if(!pos&&lastExit!==i&&belowR(i)&&!belowR(i-1))downs.push({i,p:b[i].c,line:D[i],why:T("w_below_red",fmt(D[i]))})}
  return{sig,tr,open:pos,turns,downs}}
-function projection(s,b,x,vol){const H=PJD*24,now=b[x].t;let raw=0,nUp=0,nDn=0,nOff=0;const items=[];
+function projection(s,b,x,vol,extra=[]){const H=PJD*24,now=b[x].t;let raw=0,nUp=0,nDn=0,nOff=0,rawP=0;const items=[];
+ for(const q of extra){raw+=q.push;rawP+=q.push;if(q.push>0)nUp++;else if(q.push<0)nDn++;if(Math.abs(q.push)>1e-6)items.push({n:{title:q.title,src:q.src},push:q.push,pat:1})}
  for(const n of s.news||[]){if(!n.on){nOff++;continue}if(n.i>x)continue;const ageD=Math.max(0,(now-(b[Math.max(0,n.i)]?.t??now))/864e5),dec=Math.pow(.5,ageD/3);
   const push=n.score*n.imp*vol*(n.cat==='weather'?.6:1)*spreadW(n)*dec;raw+=push;if(push>0)nUp++;else if(push<0)nDn++;if(Math.abs(push)>1e-6)items.push({n,push})}
  // realistic size: many headlines do not add up linearly - the total is capped near one normal move over the horizon
@@ -103,7 +104,7 @@ function projection(s,b,x,vol){const H=PJD*24,now=b[x].t;let raw=0,nUp=0,nDn=0,n
  const hv=vol/Math.sqrt(7),w=[0];for(let k=1;k<=H;k++)w.push(w[k-1]*.92+rnd()*hv*.55);
  const path=[...Array(H+1)].map((_,k)=>({k,m:trend(k)*(endT?drift/endT:1)+(w[k]-w[H]*k/H),band:hv*Math.sqrt(k)}));
  const steps=st.slice(0,5).map(q=>{const k=Math.max(1,Math.min(H,Math.round(q.tau)));return{k,m:path[k].m,c:q.c,title:q.it.n.title,src:q.it.n.src}});
- return{H,drift,nUp,nDn,nOff,path,steps}}
+ return{H,drift,nUp,nDn,nOff,path,steps,partP:rawP*scale,partN:(raw-rawP)*scale}}
 function stopTrace(b,X,AX,path,mins,from,to,dash,nm,show){const xs=[],ys=[];let k=0;for(let i=from;i<=to;i++){while(k+1<path.length&&path[k+1].i<=i)k++;xs.push(AX[i]);ys.push(path[k].s)}
  return[{x:xs,y:ys,mode:'lines',line:{color:'#e0115f',width:3,shape:'hv',dash},name:nm,legendgroup:nm,showlegend:show,hoverinfo:'skip'},
   {x:mins.filter(m=>m>=0).map(m=>X[m]),y:mins.map(m=>b[m].l),mode:'markers',marker:{size:13,color:'#e0115f',line:{width:2,color:'#fff'}},name:T('lg_swingmin'),legendgroup:'mins',showlegend:show,hovertext:mins.map(m=>T('lg_swingmin')+' '+fmt(b[m].l)),hoverinfo:'text'}]}
@@ -153,3 +154,13 @@ function patterns(b,after){if(!b||b.length<20)return{chart:[],cdl:[]};
  const K=Math.max(3,Math.min(10,Math.round(N/40))),B=b.concat(after||[]);
  for(const q of out.concat(cdl)){const e=q.d+K,dir=q.dir||0;if(e<B.length){const m=(B[e].c/B[q.d].c-1)*100;q.mv=m;q.v=!dir?'neutral':Math.abs(m)<mv*100*.5?'none':Math.sign(m)===dir?'ok':'opp'}else q.v='wait'}
  return{chart:out,cdl,K}}
+
+// how reliable each pattern type has been for THIS stock (its own history), blended with a small textbook prior
+const PT_PRIOR={dtop:.3,dbot:.3,hs:.35,ihs:.35,tri_asc:.3,tri_desc:.3,tri_sym:.2,c_beng:.15,c_seng:.15,c_hammer:.1,c_star:.1,c_mstar:.2,c_estar:.2};
+function patternStats(all){const P=patterns(all,[]),st={};for(const q of P.chart.concat(P.cdl)){const s=st[q.key]||(st[q.key]={ok:0,opp:0,none:0,n:0,mv:0});if(q.v==='ok'||q.v==='opp'||q.v==='none'){s[q.v]++;s.n++;s.mv+=Math.abs(q.mv||0)}}
+ for(const k in st){const s=st[k];s.rel=((PT_PRIOR[k]||.1)*4+(s.ok-s.opp))/(4+s.n);s.avg=s.n?s.mv/s.n:null}return{P,st}}
+function patternPush(PS,all,vol){const N=all.length,K=PS.P.K||5,out=[];
+ for(const q of PS.P.chart.concat(PS.P.cdl)){const age=N-1-q.d;if(age>K*3||!q.dir)continue;const s=PS.st[q.key]||{rel:PT_PRIOR[q.key]||.1,avg:null},rel=s.rel??(PT_PRIOR[q.key]||.1);
+  const tgt=q.target!=null?Math.abs(q.target/all[q.d].c-1)*100:null,mag=tgt!=null?Math.min(tgt,vol*3)*.6:(s.avg||vol)*.8,dec=Math.pow(.5,age/(K*1.5));
+  const push=q.dir*rel*mag*dec;if(Math.abs(push)>1e-4)out.push({key:q.key,d:q.d,dir:q.dir,rel,push,title:'📐 '+T('pt_'+q.key)+(q.dir>0?' ↑':' ↓'),src:T('pt_rec',s.ok||0,s.n||0)})}
+ return out}
