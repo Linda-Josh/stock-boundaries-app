@@ -230,6 +230,14 @@ def main():
     with open(os.path.join(os.path.dirname(OUT), "m1.json"), "w", encoding="utf-8") as f:
         json.dump({"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tickers": m1}, f, separators=(",", ":"))
     print(f"1-minute candles: {len(m1)} companies")
+    # all large companies of several countries (prices + statements), only where SB_UNIVERSE is set (public website)
+    if os.environ.get("SB_UNIVERSE"):
+        try:
+            import universe
+            uni = universe.build_universe(cos)
+            universe.hourly_chunks(uni, os.path.dirname(OUT), statements_for, ST)
+        except Exception as e:
+            print("universe failed:", e)
     data = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tickers": out}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))

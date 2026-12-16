@@ -8,7 +8,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,6 +31,7 @@ jobs:
       - name: Fetch real market data
         env:
           SB_HEADLESS: "1"
+          SB_UNIVERSE: "1"
         run: python builder/export_data.py builder/engine.js
       - name: Assemble site
         run: |
@@ -38,6 +39,14 @@ jobs:
           cp index.html _site/
           cp builder/data/all.json _site/data/all.json
           cp builder/data/m1.json _site/data/m1.json
+          cp builder/data/universe.json _site/data/universe.json || true
+          mkdir -p _site/data/u && cp builder/data/u/*.json _site/data/u/ || true
+      - name: Save data to the "data" branch (used by the app inside Claude)
+        run: |
+          mkdir -p /tmp/out && cp -r _site/data/. /tmp/out/
+          cd /tmp/out && git init -q -b data && git add -A
+          git -c user.name="Stock Boundaries bot" -c user.email="actions@users.noreply.github.com" commit -qm "Market data $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
