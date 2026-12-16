@@ -256,6 +256,24 @@ def main():
     with open(os.path.join(os.path.dirname(OUT), "m1.json"), "w", encoding="utf-8") as f:
         json.dump({"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tickers": m1}, f, separators=(",", ":"))
     print(f"1-minute candles: {len(m1)} companies")
+    # daily candles, 2 years of history (official daily open / high / low / close)
+    d1 = {}
+    for t, name, sec, ex in cos:
+        try:
+            df = core.fetch_prices(t, "2y", "1d")
+            if df is None or df.empty:
+                continue
+            rows = []
+            for ts, r in df.dropna(subset=["Open", "High", "Low", "Close"]).iterrows():
+                ts = pd.Timestamp(ts)
+                ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+                rows.append([int(ts.timestamp()), r4(r["Open"]), r4(r["High"]), r4(r["Low"]), r4(r["Close"])])
+            d1[t] = rows
+        except Exception as e:
+            print(f"{t}: daily failed {e}")
+    with open(os.path.join(os.path.dirname(OUT), "d1.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tickers": d1}, f, separators=(",", ":"))
+    print(f"daily candles: {len(d1)} companies")
     # all large companies of several countries (prices + statements), only where SB_UNIVERSE is set (public website)
     if os.environ.get("SB_UNIVERSE"):
         try:

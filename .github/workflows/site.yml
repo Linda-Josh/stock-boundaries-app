@@ -56,6 +56,7 @@ jobs:
           cp index.html _site/
           cp builder/data/all.json _site/data/all.json
           cp builder/data/m1.json _site/data/m1.json
+          cp builder/data/d1.json _site/data/d1.json || true
           cp builder/data/universe.json _site/data/universe.json || true
           mkdir -p _site/data/u && cp builder/data/u/*.json _site/data/u/ || true
       - name: Save data to the "data" branch (used by the app inside Claude)
