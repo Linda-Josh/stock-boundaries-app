@@ -171,7 +171,21 @@ def daily_chunks(uni: list[dict], outdir: str, max_age_h: float = 20):
     stamp = os.path.join(d1dir, "built.txt")
     try:
         if time.time() - float(open(stamp).read().strip()) < max_age_h * 3600 and os.path.exists(os.path.join(d1dir, "US1.json")):
-            print("daily chunks: fresh, kept")
+            # between the daily rebuilds: redo the last few days from the hourly candles, so today is always there
+            n = 0
+            for f in os.listdir(d1dir):
+                if not f.endswith(".json"):
+                    continue
+                fp = os.path.join(d1dir, f)
+                try:
+                    data = json.load(open(fp, encoding="utf-8"))["tickers"]
+                except Exception:
+                    continue
+                _refresh_recent(data, os.path.join(outdir, "u", f))
+                with open(fp, "w", encoding="utf-8") as fh:
+                    json.dump({"tickers": data}, fh, separators=(",", ":"))
+                n += 1
+            print(f"daily chunks: kept, newest days refreshed from the hourly candles in {n} files")
             return
     except Exception:
         pass
@@ -207,9 +221,48 @@ def daily_chunks(uni: list[dict], outdir: str, max_age_h: float = 20):
         f.write(str(time.time()))
 
 
-def _add_recent_days(data: dict, hourly_file: str):
-    """Yahoo's daily history can lag a day or two: build the newest days from the hourly candles."""
+def tz_hours(t: str) -> float:
+    """Exchange time zone (standard time) - daily candles are stamped at the exchange's local midnight."""
+    t = t.upper()
+    if t.endswith(".TA"):
+        return 2.0
+    if t.endswith(".NS") or t.endswith(".BO"):
+        return 5.5
+    return -5.0
+
+
+def local_day(ts: int, t: str):
+    """Trading day of a candle in the exchange's own time zone (+1 h covers summer time)."""
     from datetime import datetime, timezone
+    return datetime.fromtimestamp(ts + (tz_hours(t) + 1) * 3600, timezone.utc).date()
+
+
+def day_stamp(d, t: str) -> int:
+    """Local midnight of trading day d, as a unix time (how Yahoo stamps daily candles)."""
+    from datetime import datetime, timezone
+    return int(datetime(d.year, d.month, d.day, tzinfo=timezone.utc).timestamp() - tz_hours(t) * 3600)
+
+
+def _refresh_recent(data: dict, hourly_file: str, days: int = 4):
+    """Drop the last few days and rebuild them from the hourly candles (only where hourly candles exist)."""
+    import time
+    try:
+        hourly = json.load(open(hourly_file, encoding="utf-8"))["tickers"]
+    except Exception:
+        return
+    cut = time.time() - days * 86400
+    for t, rows in data.items():
+        hb = (hourly.get(t) or {}).get("b") or []
+        if not hb or not rows or hb[0][0] > cut:
+            continue
+        while len(rows) > 20 and rows[-1][0] >= cut:
+            rows.pop()
+    _add_recent_days(data, hourly_file)
+
+
+def _add_recent_days(data: dict, hourly_file: str):
+    """Yahoo's daily history can lag a day or two: build the newest days from the hourly candles.
+    Days are counted in the exchange's own time zone (a Tel Aviv day starts at 22:00 UTC the evening before)."""
     try:
         hourly = json.load(open(hourly_file, encoding="utf-8"))["tickers"]
     except Exception:
@@ -218,15 +271,15 @@ def _add_recent_days(data: dict, hourly_file: str):
         hb = (hourly.get(t) or {}).get("b") or []
         if not rows or not hb:
             continue
-        last_day = datetime.fromtimestamp(rows[-1][0], timezone.utc).date()
+        last_day = local_day(rows[-1][0], t)
         extra = {}
         for ts, o, h, l, c in hb:
-            d = datetime.fromtimestamp(ts, timezone.utc).date()
+            d = local_day(ts, t)
             if d <= last_day:
                 continue
             x = extra.get(d)
             if x is None:
-                extra[d] = [rows[-1][0] + (d - last_day).days * 86400, o, h, l, c]
+                extra[d] = [day_stamp(d, t), o, h, l, c]
             else:
                 x[2], x[3], x[4] = max(x[2], h), min(x[3], l), c
         rows += [extra[d] for d in sorted(extra)]

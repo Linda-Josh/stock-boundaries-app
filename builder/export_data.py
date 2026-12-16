@@ -271,15 +271,16 @@ def main():
             # Yahoo's daily history can lag a day: build the newest days from the hourly candles (last = official close)
             hb = (out.get(t) or {}).get("b") or []
             if rows and hb:
-                last_day = datetime.fromtimestamp(rows[-1][0], timezone.utc).date()
+                from universe import local_day, day_stamp
+                last_day = local_day(rows[-1][0], t)
                 extra = {}
                 for ts_, o, h, l, c in hb:
-                    d = datetime.fromtimestamp(ts_, timezone.utc).date()
+                    d = local_day(ts_, t)
                     if d <= last_day:
                         continue
                     x = extra.get(d)
                     if x is None:
-                        extra[d] = [rows[-1][0] + (d - last_day).days * 86400, o, h, l, c]
+                        extra[d] = [day_stamp(d, t), o, h, l, c]
                     else:
                         x[2], x[3], x[4] = max(x[2], h), min(x[3], l), c
                 rows += [extra[d] for d in sorted(extra)]

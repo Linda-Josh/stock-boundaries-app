@@ -1207,6 +1207,7 @@ function lwInit(){const el=$('chart'),L=LightweightCharts;el.innerHTML='';const 
 function lwMarkerShape(sym){sym=String(sym||'circle');return sym.includes('triangle-up')?'arrowUp':sym.includes('triangle-down')?'arrowDown':sym.includes('square')?'square':'circle'}
 function drawLWC(trs,b,after,AX,AXT,price,PTN,x,LV){
  if(!LW)lwInit();
+ let KEEPR=null;try{KEEPR=LW.timeScale().getVisibleLogicalRange()}catch(e){}
  for(const s of LWS)try{LW.removeSeries(s)}catch(e){}LWS=[];LWINFO=new Map();LWPROJ=null;
  LWTT=lwTimes(AXT);const IDX=new Map(AX.map((l,i)=>[l,i])),nC=b.length+after.length;
  LW.applyOptions({timeScale:{timeVisible:!D1,rightOffset:3}});
@@ -1247,7 +1248,7 @@ function drawLWC(trs,b,after,AX,AXT,price,PTN,x,LV){
   s.setData([[a,d.y0],[z,d.y1]].sort((p,q)=>p[0]-q[0]).map(([i,v])=>({time:LWTT[i],value:v})));LWS.push(s)}
  // what part of the time line to show: keep the user's view while the company and period stay the same
  const key=CH.key+'|'+b.length+'|'+(b[0]?.t||0)+'|'+UIREV;LWLAST={b,after,x};
- if(key!==LWKEY){LWKEY=key;LWMAN=null;const PH=matchMedia('(max-width:760px)').matches;let st=per.today?Math.max(0,b.findIndex(c=>c.t>=todayFrom(state[cur].bars))):0;if(D1)st=Math.max(st,nC-(PH?45:90));else st=Math.max(st,nC-(PH?40:260));const vr={from:st-.5,to:PH?Math.min(AXT.length,nC+(D1?6:14))-.5:AXT.length-.5};LW.timeScale().setVisibleLogicalRange(vr);setTimeout(()=>{LW.timeScale().setVisibleLogicalRange(vr);setTimeout(lwFut,60)},40);LW.priceScale('right').applyOptions({autoScale:true})}
+ if(key!==LWKEY){LWKEY=key;LWMAN=null;const PH=matchMedia('(max-width:760px)').matches;let st=per.today?Math.max(0,b.findIndex(c=>c.t>=todayFrom(state[cur].bars))):0;if(D1)st=Math.max(st,nC-(PH?30:70));else st=Math.max(st,nC-(PH?35:200));const vr={from:st-.5,to:PH?Math.min(AXT.length,nC+(D1?PJD*5+1:Math.min(48,PJD*24+2)))-.5:AXT.length-.5};LW.timeScale().setVisibleLogicalRange(vr);setTimeout(()=>{LW.timeScale().setVisibleLogicalRange(vr);setTimeout(lwFut,60)},40);LW.priceScale('right').applyOptions({autoScale:true})}else if(KEEPR){const r={from:KEEPR.from,to:KEEPR.to};LW.timeScale().setVisibleLogicalRange(r);setTimeout(()=>{try{LW.timeScale().setVisibleLogicalRange(r)}catch(e){}},40)}
  LWNC=nC;lwIcons();lwFut();setTimeout(lwFut,80);lwLegend(null);const lb=document.querySelector('#ctools [data-z="leg"]');if(lb){lb.hidden=false;lb.setAttribute('aria-pressed',SHOWLEG)}lwLegendBox();setTimeout(updBar,30)}
 function lwLegend(p){const el=$('lwleg');if(!el||!LWLAST)return;const{b,x}=LWLAST;let c=null,t=null;
  if(p&&p.time!=null&&p.seriesData&&LWCAND){const d=p.seriesData.get(LWCAND);if(d&&d.open!=null){c=d;t=p.time}}
