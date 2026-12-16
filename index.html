@@ -634,7 +634,7 @@ function load(t){
 
 function chips(){const q=($('q').value||'').trim().toLowerCase(),sec=$('sec').value,ex=$('exch').value;
  const own=Object.keys(state).filter(k=>!CO[k]).map(k=>[k,T('your_file'),'','']);
- const list=COMPANIES.concat(own).filter(c=>(listMode==='all'||FAV.has(c[0]))&&(!q||c[0].toLowerCase().includes(q)||c[1].toLowerCase().includes(q)||c[2].toLowerCase().includes(q))&&(!sec||c[2]===sec)&&(!ex||ctryOf(c)===ex));
+ const list=COMPANIES.concat(own).filter(c=>(listMode==='all'||FAV.has(c[0]))&&(!q||c[0].toLowerCase().includes(q)||c[1].toLowerCase().includes(q)||c[2].toLowerCase().includes(q))&&(!sec||c[2]===sec)&&placeOk(c,ex));
  const show=list.slice(0,24);if(listMode==='all'&&!show.some(c=>c[0]===cur)&&!q&&!sec&&!ex)show.unshift(COMPANIES.find(c=>c[0]===cur)||[cur,T('your_file'),'','']);
  $('chips').innerHTML=(show.length?show.map(c=>{const st=state[c[0]]||null;let last,chg;if(!st&&needsChunk(c[0])){last=CO[c[0]].p;chg=CO[c[0]].ch??0}else{const g=st||genPreview(c[0]);const bb=g.bars;last=bb.at(-1).c;chg=(last/bb[Math.max(0,bb.length-25)].c-1)*100}
    return`<div class="crow"><input type="checkbox" data-f="${esc(c[0])}" ${FAV.has(c[0])?'checked':''} aria-label="${esc(T('my_list'))}: ${esc(c[0])}"><button data-t="${esc(c[0])}" aria-pressed="${c[0]===cur}"><b>${esc(c[0])}</b><span class="px">${last==null?'–':fmt(last)}</span><small>${esc(c[1])}</small><small class="${chg>=0?'pos':'neg'}" style="text-align:end">${sgn(chg)}</small></button></div>`}).join(''):`<span class="tag">${T(listMode==='fav'?'no_fav':'no_match')}</span>`)+(list.length>24?`<span class="tag">${T('more',list.length-24)}</span>`:'');
@@ -879,13 +879,17 @@ $('cndl').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b
 // ---- all companies: the largest companies of several countries (data/universe.json), prices loaded per country chunk
 const CTRY_CORE={US:'US',TASE:'IL',Commodities:'XX'};
 function ctryOf(c){return c[4]||CTRY_CORE[c[3]]||''}
+const EXC={};function exOf(c){return EXC[c[0]]||(c[3]==='TASE'?'TASE':(c[4]==='IN'?'NSE':''))}
+function placeOk(c,ex){if(!ex)return true;const [cc,x]=ex.split('|');return ctryOf(c)===cc&&(!x||exOf(c)===x)}
 function ctryName(cc){if(cc==='XX')return T('ex_com');try{return new Intl.DisplayNames([I18N[LANG].loc||'en'],{type:'region'}).of(cc)}catch(e){return cc}}
-function fillCountryFilter(){const sel=$('exch'),v=sel.value,cnt={};COMPANIES.forEach(c=>{const k=ctryOf(c);if(k)cnt[k]=(cnt[k]||0)+1});
- sel.innerHTML=`<option value="">${esc(T('all_countries'))} (${COMPANIES.length})</option>`+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>`<option value="${esc(k)}">${esc(ctryName(k))} (${cnt[k]})</option>`).join('');sel.value=v}
+function fillCountryFilter(){const sel=$('exch'),v=sel.value,cnt={},xc={};COMPANIES.forEach(c=>{const k=ctryOf(c);if(!k)return;cnt[k]=(cnt[k]||0)+1;const x=exOf(c);if(x){xc[k]=xc[k]||{};xc[k][x]=(xc[k][x]||0)+1}});
+ const n=x=>x.toLocaleString();
+ sel.innerHTML=`<option value="">${esc(T('all_countries'))} (${n(COMPANIES.length)})</option>`+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>{const xs=Object.keys(xc[k]||{}).filter(x=>xc[k][x]>=20).sort((a,b)=>xc[k][b]-xc[k][a]);
+  return `<option value="${esc(k)}">${esc(ctryName(k))} (${n(cnt[k])})</option>`+(xs.length>1||(xs.length===1&&k==='US')?xs.map(x=>`<option value="${esc(k+'|'+x)}">\u00a0\u00a0\u00a0— ${esc(x)} (${n(xc[k][x])})</option>`).join(''):'')}).join('');sel.value=v;if(sel.value!==v)sel.value=''}
 function fillSectorFilter(){const sel=$('sec'),have=new Set([...sel.options].map(o=>o.value));const add=[...new Set(COMPANIES.map(c=>c[2]).filter(x=>x&&x!=='—'&&!have.has(x)))].sort();
  add.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;sel.append(o)})}
 (async()=>{try{const r=await fetch('data/universe.json',{cache:'no-store'});if(!r.ok)return;const U=await r.json();if(!Array.isArray(U))return;
- for(const u of U){if(!u||typeof u.t!=='string'||CO[u.t])continue;COMPANIES.push([u.t,String(u.n||u.t),String(u.s||'—'),String(u.x||''),String(u.c||'')]);CO[u.t]={name:String(u.n||u.t),sector:String(u.s||''),ex:String(u.x||''),k:String(u.k||''),p:typeof u.p==='number'?u.p:null,ch:typeof u.ch==='number'?u.ch:null}}
+ for(const u of U){if(!u||typeof u.t!=='string')continue;if(u.x)EXC[u.t]=String(u.x);if(u.core||CO[u.t])continue;COMPANIES.push([u.t,String(u.n||u.t),String(u.s||'—'),String(u.x||''),String(u.c||'')]);CO[u.t]={name:String(u.n||u.t),sector:String(u.s||''),ex:String(u.x||''),k:String(u.k||''),p:typeof u.p==='number'?u.p:null,ch:typeof u.ch==='number'?u.ch:null}}
  fillCountryFilter();fillSectorFilter();chips()}catch(e){}})();
 fillCountryFilter();$('lang').addEventListener('input',fillCountryFilter);
 

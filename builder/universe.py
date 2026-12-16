@@ -83,14 +83,20 @@ def nse_companies():
              "c": "IN", "x": "NSE"} for r in rows if r.get("Symbol")]
 
 
+CORE_X: dict = {}
+
+
 def build_universe(core: list) -> list[dict]:
     """core: page COMPANIES [t, name, sector, ex]. They stay first and keep their own data (all.json)."""
     seen = {c[0] for c in core}
+    CORE_X.clear()
     uni = []
     for label, fn in (("US (Nasdaq Trader)", us_companies), ("Israel (TASE)", tase_companies), ("India (NSE)", nse_companies)):
         n0 = len(uni)
         try:
             for u in fn():
+                if u["t"] in seen and u["t"] not in CORE_X and any(c[0] == u["t"] for c in core):
+                    CORE_X[u["t"]] = u["x"]  # the exchange of the app's main companies (e.g. NVDA -> Nasdaq)
                 if u["t"] not in seen:
                     seen.add(u["t"])
                     uni.append({**u, "p": None, "ch": None})
@@ -151,5 +157,5 @@ def hourly_chunks(uni: list[dict], outdir: str, statements_for=None, st=None):
             print(f"chunk {k}: {len(data)}/{len(part)} with prices")
     uni[:] = [u for u in uni if u.get("k")]
     with open(os.path.join(outdir, "universe.json"), "w", encoding="utf-8") as f:
-        json.dump(uni, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(uni + [{"t": t, "x": x, "core": 1} for t, x in CORE_X.items()], f, ensure_ascii=False, separators=(",", ":"))
     print(f"universe: {len(uni)} companies in {files} chunk files")
