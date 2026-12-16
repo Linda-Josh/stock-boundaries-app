@@ -13,8 +13,18 @@ import time
 
 import pandas as pd
 
-REGIONS = [("us", "US", 500), ("il", "IL", 300), ("gb", "GB", 120), ("de", "DE", 100), ("fr", "FR", 100),
-           ("jp", "JP", 150), ("hk", "HK", 100), ("in", "IN", 100), ("ca", "CA", 100)]
+# Main stock indexes of each country (Wikipedia lists), Yahoo Finance symbols for prices
+INDEXES = [
+    ("US", "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", "", ["Symbol"], ["Security"]),
+    ("US", "https://en.wikipedia.org/wiki/Nasdaq-100", "", ["Ticker", "Symbol"], ["Company", "Security"]),
+    ("IL", "https://en.wikipedia.org/wiki/TA-125_Index", ".TA", ["Symbol"], ["Name"]),
+    ("GB", "https://en.wikipedia.org/wiki/FTSE_100_Index", ".L", ["Ticker", "EPIC"], ["Company"]),
+    ("DE", "https://en.wikipedia.org/wiki/DAX", ".DE", ["Ticker"], ["Company"]),
+    ("FR", "https://en.wikipedia.org/wiki/CAC_40", ".PA", ["Ticker"], ["Company"]),
+    ("IN", "https://en.wikipedia.org/wiki/NIFTY_50", ".NS", ["Symbol"], ["Company name", "Company Name", "Company"]),
+    ("CA", "https://en.wikipedia.org/wiki/S%26P/TSX_60", ".TO", ["Symbol"], ["Company"]),
+    ("HK", "https://en.wikipedia.org/wiki/Hang_Seng_Index", ".HK", ["Ticker", "Stock code", "Code"], ["Name", "Company"]),
+]
 CHUNK = 100
 MAX_U_BARS = 300
 
@@ -25,45 +35,68 @@ def r4(x):
     return float(f"{x:.5g}")
 
 
-def screen_region(region: str, want: int) -> list[dict]:
-    import yfinance as yf
-    from yfinance import EquityQuery
-    q = EquityQuery("and", [EquityQuery("eq", ["region", region]), EquityQuery("gt", ["intradaymarketcap", 2e8])])
-    out, off = [], 0
-    while len(out) < want:
-        size = min(250, want - len(out))
-        try:
-            res = yf.screen(q, sortField="intradaymarketcap", sortAsc=False, size=size, offset=off)
-        except Exception as e:
-            print(f"screen {region} failed at {off}: {e}")
-            break
-        quotes = (res or {}).get("quotes", [])
-        if not quotes:
-            break
-        out += quotes
-        off += len(quotes)
-        if len(quotes) < size:
-            break
-        time.sleep(0.5)
-    return out
+def _tables(url):
+    import io
+    import requests
+    html = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (StockBoundaries; +https://github.com/Linda-Josh)"}, timeout=30).text
+    return pd.read_html(io.StringIO(html))
+
+
+def _col(df, names):
+    cols = {str(c).split("[")[0].strip().lower(): c for c in df.columns}
+    for n in names:
+        if n.lower() in cols:
+            return cols[n.lower()]
+    return None
+
+
+def _sym(raw, cc, suffix):
+    t = str(raw).strip().upper()
+    if ":" in t:
+        t = t.split(":")[-1].strip()
+    t = t.replace(" ", "")
+    if cc == "HK":
+        d = "".join(ch for ch in t if ch.isdigit())
+        return (d.zfill(4) + ".HK") if d else None
+    if cc == "US":
+        return t.replace(".", "-") or None
+    t = t.rstrip(".")
+    if suffix and t.endswith(suffix.upper()):
+        return t
+    if cc in ("GB", "CA"):
+        t = t.replace(".", "-")
+    return (t + suffix) if t else None
 
 
 def build_universe(core: list) -> list[dict]:
     """core: page COMPANIES [t, name, sector, ex]. They stay first and keep their own data (all.json)."""
     seen = {c[0] for c in core}
     uni = []
-    for region, cc, want in REGIONS:
-        rows = screen_region(region, want)
+    for cc, url, suffix, sym_cols, name_cols in INDEXES:
         n0 = len(uni)
-        for q in rows:
-            t = q.get("symbol")
-            if not t or t in seen or q.get("quoteType", "EQUITY") != "EQUITY":
+        try:
+            tables = _tables(url)
+        except Exception as e:
+            print(f"list {url} failed: {e}")
+            continue
+        best = None
+        for df in tables:
+            sc, nc = _col(df, sym_cols), _col(df, name_cols)
+            if sc is not None and nc is not None and len(df) >= 20 and (best is None or len(df) > len(best[0])):
+                best = (df, sc, nc)
+        if not best:
+            print(f"list {url}: no constituents table")
+            continue
+        df, sc, nc = best
+        secc = next((c for c in df.columns if any(w in str(c).lower() for w in ("sector", "industry"))), None)
+        for _, r in df.iterrows():
+            t = _sym(r[sc], cc, suffix)
+            if not t or t in seen or t.startswith("NAN"):
                 continue
             seen.add(t)
-            uni.append({"t": t, "n": (q.get("longName") or q.get("shortName") or t)[:60], "s": q.get("sector") or "",
-                        "c": cc, "x": q.get("fullExchangeName") or q.get("exchange") or "",
-                        "p": r4(q.get("regularMarketPrice")), "ch": r4(q.get("regularMarketChangePercent"))})
-        print(f"universe {cc}: {len(uni) - n0} companies")
+            uni.append({"t": t, "n": str(r[nc])[:60], "s": (str(r[secc])[:40] if secc is not None and str(r[secc]) != "nan" else ""),
+                        "c": cc, "x": "", "p": None, "ch": None})
+        print(f"universe {cc} from {url.split('/')[-1]}: {len(uni) - n0} companies")
     return uni
 
 
@@ -109,6 +142,9 @@ def hourly_chunks(uni: list[dict], outdir: str, statements_for=None, st=None):
                     data[u["t"]] = {"b": bars, "n": news}
                     if len(bars) > 1:
                         u["p"] = bars[-1][4]
+                        day = [b for b in bars if b[0] <= bars[-1][0] - 20 * 3600]
+                        ref = (day[-1] if day else bars[0])[4]
+                        u["ch"] = round((bars[-1][4] / ref - 1) * 100, 2) if ref else None
             with open(os.path.join(outdir, "u", f"{k}.json"), "w", encoding="utf-8") as f:
                 json.dump({"tickers": data}, f, ensure_ascii=False, separators=(",", ":"))
             files += 1
