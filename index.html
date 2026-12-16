@@ -622,7 +622,7 @@ function notePrices(){const p=$('pnote');if(!p)return;const tot=COMPANIES.length
  if(REAL&&n){const d=new Date(REAL.updated);p.className='note pnote real';p.textContent=T('real_prices',isNaN(d)?'':d.toLocaleString(I18N[LANG].loc,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),n,tot)+(n<tot?' '+T('real_some_sim'):'')}
  else{p.className='note pnote sim';p.textContent=T('sim_prices')}}
 async function loadReal(){try{const r=await fetch('data/all.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();if(!d||typeof d.tickers!=='object')throw new Error('bad');
-  const first=!REAL;REAL=d;for(const k of Object.keys(PREV))delete PREV[k];for(const k of Object.keys(state))if(hasReal(k))delete state[k];ensure(cur);chips();render();notePrices()}catch(e){notePrices()}}
+  const first=!REAL;REAL=d;for(const k of Object.keys(PREV))delete PREV[k];for(const k of Object.keys(state))if(hasReal(k))delete state[k];ensure(cur);chips();resetDates();render();notePrices()}catch(e){notePrices()}}
 for(const k in state)if(state[k]===null)delete state[k];
 
 function applyLang(){const L=I18N[LANG];document.documentElement.lang=LANG;document.documentElement.dir=L.dir;$('lang').value=LANG;
@@ -655,12 +655,16 @@ function applyDates(){const f=Date.parse($('pfrom').value),to=Date.parse($('pto'
  const all=state[cur].bars,first=all[0].t,last=all.at(-1).t;
  if(to<first||f>last){const o={day:'numeric',month:'short',year:'numeric'},L=I18N[LANG].loc;toast(T('date_out',new Date(first).toLocaleDateString(L,o),new Date(last).toLocaleDateString(L,o)));return}
  stopReplay();per={from:f,to};syncPer();render();if(VM==='grid')renderGrid(true)}
-['pfrom','pto'].forEach(id=>$(id).addEventListener('change',()=>{if($('pfrom').value&&$('pto').value)applyDates()}));
+let dateT=null;['pfrom','pto'].forEach(id=>['change','input'].forEach(ev=>$(id).addEventListener(ev,()=>{clearTimeout(dateT);dateT=setTimeout(()=>{
+ const f=Date.parse($('pfrom').value),to=Date.parse($('pto').value),last=state[cur].bars.at(-1).t;if(isNaN(f)||isNaN(to))return;
+ if(to<=f){ // keep the range valid: moving one end past the other moves the other end
+  if(id==='pfrom')$('pto').value=toLocal(Math.min(last,f+7*864e5));else $('pfrom').value=toLocal(to-7*864e5)}
+ applyDates()},ev==='input'?700:0)})));
 function syncPer(){document.querySelectorAll('#zoom [data-h]').forEach(x=>x.setAttribute('aria-pressed',per.from==null&&+x.dataset.h===per.h))}
 $('zoom').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='fs'){const el=$('cw');(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen?.())?.catch?.(()=>toast(T('fs_err')));return}
  if(t.id==='papply'){applyDates();return}
- per={h:+t.dataset.h};syncPer();render()});
+ per={h:+t.dataset.h};syncPer();resetDates();render()});
 document.addEventListener('fullscreenchange',()=>{$('fs').textContent=T(document.fullscreenElement?'exit_fs':'fullscreen');setTimeout(()=>Plotly.Plots.resize('chart'),100)});
 $('news').addEventListener('change',e=>{const j=e.target.dataset?.j;if(j==null)return;state[cur].news[+j].on=e.target.checked;render()});
 function decide(kind){if(per.from!=null){per={h:0};syncPer()}const s=state[cur],b=s.bars,x=b.length-1;const d=$('dsum').querySelector('b')?.textContent||'';s.manual.push({kind,i:x,p:b[x].c,lean:d});toast(T('toast_dec',cur,T(kind==='enter'?'entered':'exited'),fmt(b[x].c)));render()}
@@ -674,7 +678,8 @@ $('csv').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
 const ro=new ResizeObserver(()=>{rsz()});ro.observe($('chart'));
 applyLang();load('CL=F');notePrices();loadReal();setInterval(loadReal,10*60e3);
 $('lang').addEventListener('input',notePrices);
-{const b=state[cur].bars;$('pfrom').value=toLocal(b[Math.max(0,b.length-121)].t);$('pto').value=toLocal(b[b.length-49].t)}
+function resetDates(){if(per.from!=null)return;const b=state[cur].bars,last=b.at(-1).t;$('pto').value=toLocal(last);$('pfrom').value=toLocal(last-(per.h||168)*3600e3)}
+resetDates();
 
 // ======================= shared: database + WhatsApp message =======================
 const MSG={en:{entry:'📈 {t} ENTRY signal at {p}. Suggested exit if it closes below {s}.',foot:'Not investment advice. Reply STOP to unsubscribe.'},
