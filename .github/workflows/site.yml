@@ -78,7 +78,7 @@ jobs:
       - name: Keep the news of all companies (from the last run)
         if: steps.mode.outputs.full == '1'
         run: |
-          git clone -q --depth 1 --filter=blob:none --sparse -b data "https://github.com/${{ github.repository }}.git" /tmp/nu && (cd /tmp/nu && git sparse-checkout set nu) && mkdir -p builder/data && cp -r /tmp/nu/nu builder/data/ || echo "no earlier news store"
+          git clone -q --depth 1 --filter=blob:none --sparse -b data "https://github.com/${{ github.repository }}.git" /tmp/nu && (cd /tmp/nu && git sparse-checkout set nu) && mkdir -p builder/data && cp -r /tmp/nu/nu builder/data/ && (git -C /tmp/nu show HEAD:live.json > builder/data/live.json || true) || echo "no earlier news store"
       - name: News agent (latest news, weather, posts)
         env:
           SEC_CONTACT: ${{ secrets.SEC_CONTACT }}

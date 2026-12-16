@@ -252,7 +252,10 @@ def one_company(t, name):
     return rows
 
 
-def merge_rows(old, new, limit=25):
+ARCHIVE_DAYS = 60
+
+
+def merge_rows(old, new, limit=60, days=ARCHIVE_DAYS):
     seen, out = set(), []
     for x in new + old:
         k = re.sub(r"\W+", "", str(x.get("title", "")).lower())[:80]
@@ -260,7 +263,7 @@ def merge_rows(old, new, limit=25):
             continue
         seen.add(k)
         out.append(x)
-    cut = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=ex.NEWS_DAYS)).strftime("%Y-%m-%dT%H")
+    cut = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=days)).strftime("%Y-%m-%dT%H")
     out = [x for x in out if str(x.get("d", "")) >= cut]
     return sorted(out, key=lambda x: x.get("d", ""), reverse=True)[:limit]
 
@@ -388,6 +391,13 @@ def main():
         low = ST["title"].str.lower()
         gen = ST[ST["scope"].apply(lambda sc: "all" in sc) & low.apply(lambda x: any(w in x for w in ex.GENERAL_WORDS))]
         general = ex.news_rows(gen, "statement", 25)
+    # keep a news history (60 days) so the page can check old projections against what really happened
+    try:
+        prev = json.load(open(OUT, encoding="utf-8")).get("tickers", {})
+    except Exception:
+        prev = {}
+    for t in out:
+        out[t] = merge_rows(prev.get(t, []), out[t], limit=150)
     data = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tickers": out, "general": general,
             "posts": ex.news_rows(ST, "statement", 40) if ST is not None else [], "weather": wx_rows, "sources": SRC}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
