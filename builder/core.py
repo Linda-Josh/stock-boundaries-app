@@ -601,8 +601,30 @@ def _google_news(query: str, limit: int = 40) -> list[dict]:
     return out
 
 
+def _yahoo_rss(ticker: str, limit: int = 30) -> list[dict]:
+    """Yahoo Finance headline feed for one ticker."""
+    try:
+        import feedparser
+    except ImportError:
+        return []
+    url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={quote_plus(ticker)}&region=US&lang=en-US"
+    try:
+        feed = feedparser.parse(url)
+    except Exception:
+        return []
+    out = []
+    for e in feed.entries[:limit]:
+        try:
+            ts = pd.Timestamp(parsedate_to_datetime(e.published))
+        except Exception:
+            ts = None
+        out.append({"time": ts, "title": e.title, "source": "Yahoo Finance", "url": e.link,
+                    "summary": re.sub(r"<[^>]+>", "", getattr(e, "summary", "") or "")[:300]})
+    return out
+
+
 def fetch_news(ticker: str, name: str | None = None) -> pd.DataFrame:
-    items = _yahoo_news(ticker)
+    items = _yahoo_news(ticker) + _yahoo_rss(ticker)
     q = f'"{name}" stock' if name and name != ticker else f"{ticker} stock"
     items += _google_news(q)
     seen, rows = set(), []
