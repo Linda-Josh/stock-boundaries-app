@@ -32,6 +32,57 @@ SECTOR_MAP = {"Semiconductors": "Technology", "Technology": "Technology", "Consu
               "Materials": "Basic Materials", "Telecom": "Communication Services", "Real estate": "Real Estate"}
 
 
+# Market-moving people: who, Google News query, which companies it concerns ("all", a page sector, or an exchange)
+STATEMENT_SOURCES = [
+    ("Trump", '"Trump" ("Truth Social" OR posted OR says) (tariffs OR stocks OR oil OR market OR economy OR chips OR Fed)', ["all"]),
+    ("Federal Reserve", '"Fed chair" OR "Federal Reserve chair" says rates', ["all"]),
+    ("US Treasury", '"Treasury Secretary" says economy OR tariffs OR markets', ["all"]),
+    ("US Commerce Dept.", '"Commerce Secretary" chips OR tariffs OR export', ["Semiconductors", "Technology"]),
+    ("OPEC / Saudi Arabia", 'OPEC OR "Saudi energy minister" says oil output', ["Energy"]),
+    ("Bank of Israel", '"Bank of Israel" governor says', ["TASE"]),
+    ("Israel government", 'Israel ("finance minister" OR "prime minister") says economy OR budget OR shekel', ["TASE"]),
+    ("Elon Musk", '"Elon Musk" posts OR says', ["TSLA"]),
+    ("Jensen Huang", '"Jensen Huang" says', ["NVDA", "Semiconductors"]),
+]
+SECTOR_WORDS = {"Semiconductors": ["chip", "semiconductor", "nvidia", "ai "], "Technology": ["tech", "ai ", "software", "chip"],
+                "Energy": ["oil", "crude", "opec", "gas", "energy"], "Banks": ["bank", "rate", "fed", "lending"],
+                "Healthcare": ["drug", "pharma", "fda", "health"], "Consumer": ["tariff", "consumer", "retail"],
+                "Automotive": ["car", "auto", "ev ", "tariff"], "Defense": ["defense", "military", "war"],
+                "Materials": ["fertilizer", "potash", "mining", "commodit"], "Media": ["media", "streaming"],
+                "Telecom": ["telecom", "5g"]}
+
+
+def statements():
+    """Statements and posts by market-moving people, as reported in the news (minutes after they appear)."""
+    rows = []
+    for who, q, scope in STATEMENT_SOURCES:
+        try:
+            for it in core._google_news(q, 12):
+                s_, imp, kw = core.sentiment(it["title"])
+                rows.append({**it, "who": who, "scope": scope, "score": s_, "impact": max(imp, 2), "cat": "statement"})
+        except Exception as e:
+            print(f"statements {who}: {e}")
+    df = pd.DataFrame(rows)
+    if df.empty:
+        return df
+    df["time"] = pd.to_datetime(df["time"], utc=True, errors="coerce")
+    df["source"] = df["who"] + " · " + df["source"].astype(str)
+    return df.drop_duplicates("title").sort_values("time", ascending=False).reset_index(drop=True)
+
+
+def statements_for(st, t, name, sec, ex):
+    if st is None or st.empty:
+        return []
+    low = st["title"].str.lower()
+    nm = (name or "").lower().split(" (")[0]
+    mine = low.str.contains(t.split(".")[0].lower(), regex=False) | (low.str.contains(nm, regex=False) if len(nm) > 3 else False)
+    words = SECTOR_WORDS.get(sec, [])
+    topical = low.apply(lambda x: any(w in x for w in words)) if words else False
+    scoped = st["scope"].apply(lambda sc: "all" in sc or t in sc or sec in sc or ("TASE" in sc and ex == "TASE"))
+    pick = st[mine | (scoped & (topical | st["scope"].apply(lambda sc: "all" not in sc))) | (scoped & st["who"].isin(["Trump", "Federal Reserve"]))]
+    return news_rows(pick, "statement", 12)
+
+
 def companies():
     src = open(ENGINE, encoding="utf-8").read()
     m = re.search(r"const COMPANIES=(\[.*?\]);", src, re.S)
@@ -117,6 +168,8 @@ def news_rows(df, cat=None, limit=30):
 def main():
     cos = companies()
     world_cache, out, ok = {}, {}, 0
+    ST = statements()
+    print(f"statements: {0 if ST is None else len(ST)} from {len(STATEMENT_SOURCES)} sources")
     for t, name, sec, ex in cos:
         try:
             b = bars_for(t)
@@ -128,6 +181,10 @@ def main():
             n += news_rows(core.fetch_news(t, name), "company", 25)
         except Exception as e:
             print(f"{t}: news failed {e}")
+        try:
+            n += statements_for(ST, t, name, sec, ex)
+        except Exception as e:
+            print(f"{t}: statements failed {e}")
         cs = SECTOR_MAP.get(sec, "")
         if cs not in world_cache:
             w = []
