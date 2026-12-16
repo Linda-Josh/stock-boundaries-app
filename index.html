@@ -1118,7 +1118,7 @@ function lwTimes(AXT){const out=[];let prev=-Infinity;for(const t of AXT){let v=
 function lwInit(){const el=$('chart'),L=LightweightCharts;el.innerHTML='';const coarse=matchMedia('(pointer:coarse)').matches;
  LW=L.createChart(el,{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:'#131722',fontFamily:'Rubik, system-ui, sans-serif',fontSize:matchMedia('(max-width:760px)').matches?10:12},
   grid:{vertLines:{color:'rgba(42,46,57,.06)'},horzLines:{color:'rgba(42,46,57,.06)'}},crosshair:{mode:L.CrosshairMode.Normal,vertLine:{color:'#9598a1',labelBackgroundColor:'#131722'},horzLine:{color:'#9598a1',labelBackgroundColor:'#131722'}},
-  rightPriceScale:{borderVisible:false,minimumWidth:64,scaleMargins:{top:.13,bottom:.08}},timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:3,barSpacing:9,minBarSpacing:.5},
+  rightPriceScale:{borderVisible:false,minimumWidth:64,scaleMargins:{top:.13,bottom:.08}},timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:3,barSpacing:9,minBarSpacing:.5,tickMarkFormatter:lwTick,tickMarkMaxCharacterLength:3},
   handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:!coarse},handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:true},
   localization:{priceFormatter:p=>fmt(p)}});
  LW.timeScale().subscribeVisibleLogicalRangeChange(r=>{updBar();lwFut();lwIcons();if(LWRSI&&r)try{LWRSI.timeScale().setVisibleLogicalRange(r)}catch(e){}});
@@ -1294,6 +1294,11 @@ function ensureDaily(t){if(REALD1?.tickers?.[t])return Promise.resolve(false);
  if(CO[t]?.k)return fetchD1Chunk(CO[t].k).then(()=>!!REALD1?.tickers?.[t]);
  if(!D1CORE)D1CORE=fetch('data/d1.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.tickers){REALD1={core:1,tickers:{...(REALD1?.tickers||{}),...d.tickers}}}return d}).catch(()=>null);
  return D1CORE.then(()=>!!REALD1?.tickers?.[t])}
+
+// x axis: a label for every day (date, not hours); months and years marked when they change
+function lwTick(t,type){const d=new Date(t*1000),loc=I18N[LANG].loc;if(type===0)return String(d.getUTCFullYear());
+ if(type===1)return d.toLocaleDateString(loc,{month:'short',timeZone:'UTC'});if(type===2)return String(d.getUTCDate());
+ if(M1)return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');return''}
 
 }
 </script>
