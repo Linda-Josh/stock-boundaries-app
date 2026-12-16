@@ -1,0 +1,3215 @@
+{
+"source": "Tel Aviv Stock Exchange - Market Data - Shares (market.tase.co.il), as of 16/12/2026 09:55",
+"shares": [
+{
+"s": "TEVA",
+"n": "TEVA",
+"type": "Shares",
+"mcap_k_ils": 155538010
+},
+{
+"s": "ESLT",
+"n": "ELBIT SYSTEMS",
+"type": "Shares",
+"mcap_k_ils": 129743753
+},
+{
+"s": "LUMI",
+"n": "LEUMI",
+"type": "Shares",
+"mcap_k_ils": 108015434
+},
+{
+"s": "POLI",
+"n": "POALIM",
+"type": "Shares",
+"mcap_k_ils": 95076524
+},
+{
+"s": "MZTF",
+"n": "MIZRAHI TEFAHOT",
+"type": "Shares",
+"mcap_k_ils": 55037786
+},
+{
+"s": "TSEM",
+"n": "TOWER",
+"type": "Shares",
+"mcap_k_ils": 48188249
+},
+{
+"s": "PHOE",
+"n": "PHOENIX",
+"type": "Shares",
+"mcap_k_ils": 44933854
+},
+{
+"s": "AZRG",
+"n": "AZRIELI GROUP",
+"type": "Shares",
+"mcap_k_ils": 43705409
+},
+{
+"s": "HARL",
+"n": "HAREL",
+"type": "Shares",
+"mcap_k_ils": 38503387
+},
+{
+"s": "DSCT",
+"n": "DISCOUNT",
+"type": "Shares",
+"mcap_k_ils": 37175356
+},
+{
+"s": "OPCE",
+"n": "OPC ENERGY",
+"type": "Shares",
+"mcap_k_ils": 36579253
+},
+{
+"s": "ENLT",
+"n": "ENLIGHT ENERGY",
+"type": "Shares",
+"mcap_k_ils": 35758397
+},
+{
+"s": "MMHD",
+"n": "MENORA MIV HLD",
+"type": "Shares",
+"mcap_k_ils": 33584942
+},
+{
+"s": "NVMI",
+"n": "NOVA",
+"type": "Shares",
+"mcap_k_ils": 30253477
+},
+{
+"s": "CLIS",
+"n": "CLAL INSURANCE",
+"type": "Shares",
+"mcap_k_ils": 23449723
+},
+{
+"s": "MGDL",
+"n": "MIGDAL HOLDINGS",
+"type": "Shares",
+"mcap_k_ils": 23379786
+},
+{
+"s": "BEZQ",
+"n": "BEZEQ",
+"type": "Shares",
+"mcap_k_ils": 20853931
+},
+{
+"s": "MLSR",
+"n": "MELISRON",
+"type": "Shares",
+"mcap_k_ils": 20751719
+},
+{
+"s": "FIBI",
+"n": "FIBI BANK",
+"type": "Shares",
+"mcap_k_ils": 20701347
+},
+{
+"s": "NWMD",
+"n": "NEWMED ENERG PU",
+"type": "Participation Unit",
+"mcap_k_ils": 20341845
+},
+{
+"s": "ICL",
+"n": "ICL",
+"type": "Shares",
+"mcap_k_ils": 19541476
+},
+{
+"s": "BIG",
+"n": "BIG",
+"type": "Shares",
+"mcap_k_ils": 19205783
+},
+{
+"s": "NXSN",
+"n": "NEXT VISION",
+"type": "Shares",
+"mcap_k_ils": 18881057
+},
+{
+"s": "MGOR",
+"n": "MEGA OR",
+"type": "Shares",
+"mcap_k_ils": 18607176
+},
+{
+"s": "NICE",
+"n": "NICE",
+"type": "Shares",
+"mcap_k_ils": 16875373
+},
+{
+"s": "SPEN",
+"n": "SHAPIR ENG",
+"type": "Shares",
+"mcap_k_ils": 15043220
+},
+{
+"s": "DORL",
+"n": "DORAL ENERGY",
+"type": "Shares",
+"mcap_k_ils": 14885866
+},
+{
+"s": "NVPT",
+"n": "NAVITAS PTRO PU",
+"type": "Participation Unit",
+"mcap_k_ils": 14511018
+},
+{
+"s": "DLEKG",
+"n": "DELEK GROUP",
+"type": "Shares",
+"mcap_k_ils": 14453119
+},
+{
+"s": "STRS",
+"n": "STRAUSS GROUP",
+"type": "Shares",
+"mcap_k_ils": 13709197
+},
+{
+"s": "TASE",
+"n": "TASE",
+"type": "Shares",
+"mcap_k_ils": 13277159
+},
+{
+"s": "CAMT",
+"n": "CAMTEK",
+"type": "Shares",
+"mcap_k_ils": 12859374
+},
+{
+"s": "ELAL",
+"n": "EL AL",
+"type": "Shares",
+"mcap_k_ils": 12808994
+},
+{
+"s": "ENRG",
+"n": "ENERGIX",
+"type": "Shares",
+"mcap_k_ils": 12192967
+},
+{
+"s": "FTAL",
+"n": "FATTAL HOLD",
+"type": "Shares",
+"mcap_k_ils": 12017227
+},
+{
+"s": "MTRX",
+"n": "MATRIX",
+"type": "Shares",
+"mcap_k_ils": 11431401
+},
+{
+"s": "SKBN",
+"n": "SHIKUN & BINUI",
+"type": "Shares",
+"mcap_k_ils": 11168271
+},
+{
+"s": "MVNE",
+"n": "MIVNE",
+"type": "Shares",
+"mcap_k_ils": 10294681
+},
+{
+"s": "AMOT",
+"n": "AMOT",
+"type": "Shares",
+"mcap_k_ils": 9610576
+},
+{
+"s": "FIBIH",
+"n": "FIBI HOLDINGS",
+"type": "Shares",
+"mcap_k_ils": 9600575
+},
+{
+"s": "MTAV",
+"n": "MEITAV INVEST",
+"type": "Shares",
+"mcap_k_ils": 9322013
+},
+{
+"s": "PAZ",
+"n": "PAZ ENERGY",
+"type": "Shares",
+"mcap_k_ils": 9247564
+},
+{
+"s": "DIMRI",
+"n": "DIMRI",
+"type": "Shares",
+"mcap_k_ils": 9192734
+},
+{
+"s": "ELTR",
+"n": "ELECTRA",
+"type": "Shares",
+"mcap_k_ils": 9184923
+},
+{
+"s": "TDHR",
+"n": "TIDHAR",
+"type": "Shares",
+"mcap_k_ils": 9175003
+},
+{
+"s": "GVYM",
+"n": "GAV YAM",
+"type": "Shares",
+"mcap_k_ils": 8391669
+},
+{
+"s": "BSEN",
+"n": "BET SHEMESH",
+"type": "Shares",
+"mcap_k_ils": 8379415
+},
+{
+"s": "ISRO",
+"n": "ISROTEL",
+"type": "Shares",
+"mcap_k_ils": 8325816
+},
+{
+"s": "AFPR",
+"n": "AFI PROPERTIES",
+"type": "Shares",
+"mcap_k_ils": 8057720
+},
+{
+"s": "SAE",
+"n": "SHUFERSAL",
+"type": "Shares",
+"mcap_k_ils": 7846695
+},
+{
+"s": "MSKE",
+"n": "MESHEK ENERGY",
+"type": "Shares",
+"mcap_k_ils": 7803750
+},
+{
+"s": "VRDS",
+"n": "VERIDIS",
+"type": "Shares",
+"mcap_k_ils": 7341499
+},
+{
+"s": "PTNR",
+"n": "PARTNER",
+"type": "Shares",
+"mcap_k_ils": 6771517
+},
+{
+"s": "FORTY",
+"n": "FORMULA",
+"type": "Shares",
+"mcap_k_ils": 6581639
+},
+{
+"s": "ARPT",
+"n": "AIRPORT CITY",
+"type": "Shares",
+"mcap_k_ils": 6538349
+},
+{
+"s": "ALHE",
+"n": "ALONY HETZ",
+"type": "Shares",
+"mcap_k_ils": 6520991
+},
+{
+"s": "NYAX",
+"n": "NAYAX",
+"type": "Shares",
+"mcap_k_ils": 6510572
+},
+{
+"s": "ILCO",
+"n": "ISRAEL CORP",
+"type": "Shares",
+"mcap_k_ils": 6427847
+},
+{
+"s": "DELG",
+"n": "DELTA GALIL",
+"type": "Shares",
+"mcap_k_ils": 6300336
+},
+{
+"s": "ECNR",
+"n": "ECONERGY",
+"type": "Shares",
+"mcap_k_ils": 6176849
+},
+{
+"s": "CEL",
+"n": "CELLCOM",
+"type": "Shares",
+"mcap_k_ils": 6157200
+},
+{
+"s": "HLAN",
+"n": "HILAN",
+"type": "Shares",
+"mcap_k_ils": 6154444
+},
+{
+"s": "RATI",
+"n": "RATIO PU",
+"type": "Participation Unit",
+"mcap_k_ils": 6063818
+},
+{
+"s": "ONE",
+"n": "ONE TECHNOLOGI",
+"type": "Shares",
+"mcap_k_ils": 6015117
+},
+{
+"s": "ASHG",
+"n": "ASHTROM GROUP",
+"type": "Shares",
+"mcap_k_ils": 5911026
+},
+{
+"s": "NOFR",
+"n": "NOFAR ENERGY",
+"type": "Shares",
+"mcap_k_ils": 5910132
+},
+{
+"s": "GNRS",
+"n": "GENERATION CAP",
+"type": "Shares",
+"mcap_k_ils": 5815600
+},
+{
+"s": "ORL",
+"n": "BAZAN",
+"type": "Shares",
+"mcap_k_ils": 5763393
+},
+{
+"s": "TRPZ",
+"n": "TURPAZ",
+"type": "Shares",
+"mcap_k_ils": 5642955
+},
+{
+"s": "IBI",
+"n": "IBI INV HOUSE",
+"type": "Shares",
+"mcap_k_ils": 5448062
+},
+{
+"s": "ISRA",
+"n": "ISRAMCO PU",
+"type": "Participation Unit",
+"mcap_k_ils": 5391151
+},
+{
+"s": "ISCN",
+"n": "ISRAEL CANADA",
+"type": "Shares",
+"mcap_k_ils": 5348108
+},
+{
+"s": "AURA",
+"n": "AURA",
+"type": "Shares",
+"mcap_k_ils": 5275994
+},
+{
+"s": "YHNF",
+"n": "YOCHANANOF",
+"type": "Shares",
+"mcap_k_ils": 5256196
+},
+{
+"s": "MAXO",
+"n": "MAX STOCK",
+"type": "Shares",
+"mcap_k_ils": 5213349
+},
+{
+"s": "KSTN",
+"n": "KEYSTONE INFRA",
+"type": "Shares",
+"mcap_k_ils": 5082446
+},
+{
+"s": "RMLI",
+"n": "RAMI LEVI",
+"type": "Shares",
+"mcap_k_ils": 4931659
+},
+{
+"s": "FOX",
+"n": "FOX",
+"type": "Shares",
+"mcap_k_ils": 4792912
+},
+{
+"s": "LAPD",
+"n": "LAPIDOTH CAP.",
+"type": "Shares",
+"mcap_k_ils": 4698630
+},
+{
+"s": "AYAL",
+"n": "AYALON HOLD.",
+"type": "Shares",
+"mcap_k_ils": 4624665
+},
+{
+"s": "RIT1",
+"n": "REIT 1",
+"type": "Shares",
+"mcap_k_ils": 4606336
+},
+{
+"s": "AMPA",
+"n": "AMPA",
+"type": "Shares",
+"mcap_k_ils": 4405827
+},
+{
+"s": "INRM",
+"n": "INROM CONST",
+"type": "Shares",
+"mcap_k_ils": 4301726
+},
+{
+"s": "IES",
+"n": "IES",
+"type": "Shares",
+"mcap_k_ils": 4295989
+},
+{
+"s": "DNYA",
+"n": "DANYA CEBUS",
+"type": "Shares",
+"mcap_k_ils": 4283041
+},
+{
+"s": "ISCD",
+"n": "ISRACARD",
+"type": "Shares",
+"mcap_k_ils": 4156893
+},
+{
+"s": "IDIN",
+"n": "IDI INSUR",
+"type": "Shares",
+"mcap_k_ils": 4123455
+},
+{
+"s": "SBEN",
+"n": "SHIKN&BINUI ENE",
+"type": "Shares",
+"mcap_k_ils": 4100955
+},
+{
+"s": "SANO1",
+"n": "SANO",
+"type": "Shares",
+"mcap_k_ils": 4095590
+},
+{
+"s": "EQTL",
+"n": "EQUITAL",
+"type": "Shares",
+"mcap_k_ils": 4014580
+},
+{
+"s": "RMON",
+"n": "RIMON",
+"type": "Shares",
+"mcap_k_ils": 3917272
+},
+{
+"s": "UNMI",
+"n": "UNIVERSAL",
+"type": "Shares",
+"mcap_k_ils": 3882060
+},
+{
+"s": "DRTS",
+"n": "ALPHA TAU",
+"type": "Shares",
+"mcap_k_ils": 3863737
+},
+{
+"s": "BLSR",
+"n": "BLUE SQ REAL ES",
+"type": "Shares",
+"mcap_k_ils": 3842736
+},
+{
+"s": "AFHL",
+"n": "AFCON HOLD",
+"type": "Shares",
+"mcap_k_ils": 3813320
+},
+{
+"s": "MISH",
+"n": "MIVTACH SHAMIR",
+"type": "Shares",
+"mcap_k_ils": 3754716
+},
+{
+"s": "SCOP",
+"n": "SCOPE",
+"type": "Shares",
+"mcap_k_ils": 3728853
+},
+{
+"s": "ISRS",
+"n": "ISRAS",
+"type": "Shares",
+"mcap_k_ils": 3721633
+},
+{
+"s": "LAHAV",
+"n": "LAHAV",
+"type": "Shares",
+"mcap_k_ils": 3708221
+},
+{
+"s": "AVSR",
+"n": "AVISROR",
+"type": "Shares",
+"mcap_k_ils": 3548999
+},
+{
+"s": "MRIN",
+"n": "MORE INVEST",
+"type": "Shares",
+"mcap_k_ils": 3506349
+},
+{
+"s": "BRZN",
+"n": "BARAZANI",
+"type": "Shares",
+"mcap_k_ils": 3437778
+},
+{
+"s": "AZRM",
+"n": "AZORIM",
+"type": "Shares",
+"mcap_k_ils": 3363382
+},
+{
+"s": "ISHI",
+"n": "ISRAEL SHIPYARD",
+"type": "Shares",
+"mcap_k_ils": 3190000
+},
+{
+"s": "VILR",
+"n": "VILLAR",
+"type": "Shares",
+"mcap_k_ils": 3126817
+},
+{
+"s": "TLSY",
+"n": "TELSYS",
+"type": "Shares",
+"mcap_k_ils": 3125111
+},
+{
+"s": "SMT",
+"n": "SUMMIT",
+"type": "Shares",
+"mcap_k_ils": 3077430
+},
+{
+"s": "RPOL",
+"n": "RP OPTICAL",
+"type": "Shares",
+"mcap_k_ils": 2990592
+},
+{
+"s": "DRAL",
+"n": "DOR ALON",
+"type": "Shares",
+"mcap_k_ils": 2989658
+},
+{
+"s": "DLTI",
+"n": "DELTA BRANDS",
+"type": "Shares",
+"mcap_k_ils": 2940788
+},
+{
+"s": "RLRE",
+"n": "RAMI LEVI RE",
+"type": "Shares",
+"mcap_k_ils": 2817743
+},
+{
+"s": "PRSK",
+"n": "PRASHKOVSKY",
+"type": "Shares",
+"mcap_k_ils": 2729777
+},
+{
+"s": "DANE",
+"n": "DANEL",
+"type": "Shares",
+"mcap_k_ils": 2712899
+},
+{
+"s": "ELCO",
+"n": "ELCO",
+"type": "Shares",
+"mcap_k_ils": 2702813
+},
+{
+"s": "MPP",
+"n": "MORE PENSION",
+"type": "Shares",
+"mcap_k_ils": 2692986
+},
+{
+"s": "BGRA",
+"n": "BAGIRA",
+"type": "Shares",
+"mcap_k_ils": 2675089
+},
+{
+"s": "AMRM",
+"n": "AMRM",
+"type": "Shares",
+"mcap_k_ils": 2658864
+},
+{
+"s": "AFRE",
+"n": "AFRICA RESIDENC",
+"type": "Shares",
+"mcap_k_ils": 2633937
+},
+{
+"s": "PRTC",
+"n": "PRIORTECH",
+"type": "Shares",
+"mcap_k_ils": 2617030
+},
+{
+"s": "ARIN",
+"n": "ARI RAEL ESTATE",
+"type": "Shares",
+"mcap_k_ils": 2594066
+},
+{
+"s": "MLTT",
+"n": "MALAM-TEAM TECH",
+"type": "Shares",
+"mcap_k_ils": 2548821
+},
+{
+"s": "DANH",
+"n": "DAN HOTELS",
+"type": "Shares",
+"mcap_k_ils": 2532777
+},
+{
+"s": "TMRP",
+"n": "TAMAR PET",
+"type": "Shares",
+"mcap_k_ils": 2527682
+},
+{
+"s": "ISHO",
+"n": "ISRAS HOLDINGS",
+"type": "Shares",
+"mcap_k_ils": 2495251
+},
+{
+"s": "NTML",
+"n": "NETO MALINDA",
+"type": "Shares",
+"mcap_k_ils": 2494653
+},
+{
+"s": "TATT",
+"n": "TAT TECHNO",
+"type": "Shares",
+"mcap_k_ils": 2407144
+},
+{
+"s": "CRSM",
+"n": "CARASSO MOTORS",
+"type": "Shares",
+"mcap_k_ils": 2400469
+},
+{
+"s": "ORON",
+"n": "ORON GROUP",
+"type": "Shares",
+"mcap_k_ils": 2360316
+},
+{
+"s": "MDTR",
+"n": "MEDITR TOWER",
+"type": "Shares",
+"mcap_k_ils": 2324959
+},
+{
+"s": "BLDI",
+"n": "BALADI",
+"type": "Shares",
+"mcap_k_ils": 2316292
+},
+{
+"s": "LUZN",
+"n": "LUZON GROUP",
+"type": "Shares",
+"mcap_k_ils": 2204208
+},
+{
+"s": "SLARL",
+"n": "SELLA REAL EST",
+"type": "Shares",
+"mcap_k_ils": 2197802
+},
+{
+"s": "BSTG",
+"n": "BST GROUP",
+"type": "Shares",
+"mcap_k_ils": 2189747
+},
+{
+"s": "SOLR",
+"n": "SOLAER",
+"type": "Shares",
+"mcap_k_ils": 2185286
+},
+{
+"s": "PTBL",
+"n": "PROPERT & BUIL",
+"type": "Shares",
+"mcap_k_ils": 2179468
+},
+{
+"s": "AMAL",
+"n": "AMAL HOLDINGS",
+"type": "Shares",
+"mcap_k_ils": 2130833
+},
+{
+"s": "OMCN",
+"n": "OMER CONS",
+"type": "Shares",
+"mcap_k_ils": 2054412
+},
+{
+"s": "WESR",
+"n": "WESURE GLOBALT",
+"type": "Shares",
+"mcap_k_ils": 2044236
+},
+{
+"s": "RPCE",
+"n": "RAPAC ENERGY",
+"type": "Shares",
+"mcap_k_ils": 1919258
+},
+{
+"s": "TDRN",
+"n": "TADIRAN GROUP",
+"type": "Shares",
+"mcap_k_ils": 1882051
+},
+{
+"s": "LURO",
+"n": "LUZON RON",
+"type": "Shares",
+"mcap_k_ils": 1876243
+},
+{
+"s": "HIPR",
+"n": "HIPER GLOBAL",
+"type": "Shares",
+"mcap_k_ils": 1841292
+},
+{
+"s": "DUNI",
+"n": "DUNIEC",
+"type": "Shares",
+"mcap_k_ils": 1799578
+},
+{
+"s": "MNRT",
+"n": "MENIVIM REIT",
+"type": "Shares",
+"mcap_k_ils": 1783127
+},
+{
+"s": "RAFA",
+"n": "RAFA LABORATOR",
+"type": "Shares",
+"mcap_k_ils": 1699917
+},
+{
+"s": "DLEA",
+"n": "DELEK AUTOMOTIV",
+"type": "Shares",
+"mcap_k_ils": 1687382
+},
+{
+"s": "KMDA",
+"n": "KAMADA",
+"type": "Shares",
+"mcap_k_ils": 1685774
+},
+{
+"s": "TPGM",
+"n": "TOP GUM",
+"type": "Shares",
+"mcap_k_ils": 1679242
+},
+{
+"s": "ZPRS",
+"n": "ZEPHYRUS",
+"type": "Shares",
+"mcap_k_ils": 1669128
+},
+{
+"s": "LEVI",
+"n": "LEVINSTEIN ENG",
+"type": "Shares",
+"mcap_k_ils": 1620716
+},
+{
+"s": "QLTU",
+"n": "QUALITAU",
+"type": "Shares",
+"mcap_k_ils": 1618218
+},
+{
+"s": "NAWI",
+"n": "NAWI",
+"type": "Shares",
+"mcap_k_ils": 1614630
+},
+{
+"s": "DIFI",
+"n": "DIRECT FINANCE",
+"type": "Shares",
+"mcap_k_ils": 1593803
+},
+{
+"s": "BKFR",
+"n": "BAIT BAKFAR",
+"type": "Shares",
+"mcap_k_ils": 1565114
+},
+{
+"s": "PERI",
+"n": "PERION NETWORK",
+"type": "Shares",
+"mcap_k_ils": 1531583
+},
+{
+"s": "ILDC",
+"n": "LAND DEV",
+"type": "Shares",
+"mcap_k_ils": 1519600
+},
+{
+"s": "ALLT",
+"n": "ALLOT",
+"type": "Shares",
+"mcap_k_ils": 1494316
+},
+{
+"s": "DIPL",
+"n": "DIPLOMAT HOLDI.",
+"type": "Shares",
+"mcap_k_ils": 1490504
+},
+{
+"s": "PLSN",
+"n": "PLASSON INDUS",
+"type": "Shares",
+"mcap_k_ils": 1484707
+},
+{
+"s": "FBRT",
+"n": "FMS",
+"type": "Shares",
+"mcap_k_ils": 1484063
+},
+{
+"s": "MNRV",
+"n": "MINRAV GROUP",
+"type": "Shares",
+"mcap_k_ils": 1457477
+},
+{
+"s": "ASHO",
+"n": "ASHOT",
+"type": "Shares",
+"mcap_k_ils": 1452737
+},
+{
+"s": "ACKR",
+"n": "ACKERSTEIN GRP.",
+"type": "Shares",
+"mcap_k_ils": 1450580
+},
+{
+"s": "ISTA",
+"n": "ISSTA",
+"type": "Shares",
+"mcap_k_ils": 1443843
+},
+{
+"s": "SOFW",
+"n": "SOFWAVE",
+"type": "Shares",
+"mcap_k_ils": 1434511
+},
+{
+"s": "PRIM",
+"n": "PRIME ENERGY",
+"type": "Shares",
+"mcap_k_ils": 1417078
+},
+{
+"s": "BWAY",
+"n": "BRAINSWAY",
+"type": "Shares",
+"mcap_k_ils": 1402175
+},
+{
+"s": "ARF",
+"n": "ASHDOD REFINERY",
+"type": "Shares",
+"mcap_k_ils": 1380566
+},
+{
+"s": "CRSR",
+"n": "CARASSO REAL ES",
+"type": "Shares",
+"mcap_k_ils": 1353070
+},
+{
+"s": "LBRA",
+"n": "LIBRA",
+"type": "Shares",
+"mcap_k_ils": 1342324
+},
+{
+"s": "HGG",
+"n": "HAGAG",
+"type": "Shares",
+"mcap_k_ils": 1332594
+},
+{
+"s": "MNIF",
+"n": "MENIF",
+"type": "Shares",
+"mcap_k_ils": 1329431
+},
+{
+"s": "ANLT",
+"n": "ANALYST",
+"type": "Shares",
+"mcap_k_ils": 1327654
+},
+{
+"s": "ALTF",
+"n": "ALTSHULER FIN",
+"type": "Shares",
+"mcap_k_ils": 1312567
+},
+{
+"s": "CAST",
+"n": "CASTRO",
+"type": "Shares",
+"mcap_k_ils": 1308354
+},
+{
+"s": "ARYT",
+"n": "ARYT",
+"type": "Shares",
+"mcap_k_ils": 1303410
+},
+{
+"s": "CMDR",
+"n": "COMPUTER DIRECT",
+"type": "Shares",
+"mcap_k_ils": 1277936
+},
+{
+"s": "JBNK",
+"n": "JERUSALEM",
+"type": "Shares",
+"mcap_k_ils": 1260857
+},
+{
+"s": "TTAM",
+"n": "TIV TAAM",
+"type": "Shares",
+"mcap_k_ils": 1258718
+},
+{
+"s": "GILT",
+"n": "GILAT",
+"type": "Shares",
+"mcap_k_ils": 1254813
+},
+{
+"s": "GAD",
+"n": "GAD DAIRIES",
+"type": "Shares",
+"mcap_k_ils": 1248075
+},
+{
+"s": "RPAC",
+"n": "RAPAC",
+"type": "Shares",
+"mcap_k_ils": 1247627
+},
+{
+"s": "ECP",
+"n": "ELECTRA CO PR",
+"type": "Shares",
+"mcap_k_ils": 1185673
+},
+{
+"s": "DLAS",
+"n": "DELEK PROPERTY",
+"type": "Shares",
+"mcap_k_ils": 1162394
+},
+{
+"s": "ICHO",
+"n": "IC HOTELS",
+"type": "Shares",
+"mcap_k_ils": 1150803
+},
+{
+"s": "ARD",
+"n": "ARAD",
+"type": "Shares",
+"mcap_k_ils": 1133904
+},
+{
+"s": "DISI",
+"n": "DISCOUNT INV",
+"type": "Shares",
+"mcap_k_ils": 1133441
+},
+{
+"s": "PRDM",
+"n": "PRODALIM INVEST",
+"type": "Shares",
+"mcap_k_ils": 1114991
+},
+{
+"s": "PCBT",
+"n": "P.C.B TEC",
+"type": "Shares",
+"mcap_k_ils": 1114234
+},
+{
+"s": "WILC",
+"n": "WILLI FOOD INTE",
+"type": "Shares",
+"mcap_k_ils": 1112513
+},
+{
+"s": "ELMR",
+"n": "ELMOR",
+"type": "Shares",
+"mcap_k_ils": 1111292
+},
+{
+"s": "CDEV",
+"n": "COHEN DEV",
+"type": "Shares",
+"mcap_k_ils": 1105269
+},
+{
+"s": "KRUR",
+"n": "KERUR",
+"type": "Shares",
+"mcap_k_ils": 1102672
+},
+{
+"s": "SVRE-L",
+"n": "SAVER O-L",
+"type": "Shares",
+"mcap_k_ils": 1079928
+},
+{
+"s": "GAGR",
+"n": "GAON GROUP",
+"type": "Shares",
+"mcap_k_ils": 1030994
+},
+{
+"s": "SUGT",
+"n": "SUGAT",
+"type": "Shares",
+"mcap_k_ils": 1018049
+},
+{
+"s": "HRON",
+"n": "HIRON",
+"type": "Shares",
+"mcap_k_ils": 1007423
+},
+{
+"s": "GLAM",
+"n": "GALAM",
+"type": "Shares",
+"mcap_k_ils": 996981
+},
+{
+"s": "ALRE",
+"n": "ALMADEV REAL",
+"type": "Shares",
+"mcap_k_ils": 991583
+},
+{
+"s": "GOSS",
+"n": "G 1 SECU",
+"type": "Shares",
+"mcap_k_ils": 972750
+},
+{
+"s": "MGRT",
+"n": "MGURIT",
+"type": "Shares",
+"mcap_k_ils": 969847
+},
+{
+"s": "HGGE",
+"n": "HAGAG EURO",
+"type": "Shares",
+"mcap_k_ils": 969285
+},
+{
+"s": "URBC",
+"n": "URBANICA",
+"type": "Shares",
+"mcap_k_ils": 966895
+},
+{
+"s": "TANM",
+"n": "T&M GROUP",
+"type": "Shares",
+"mcap_k_ils": 959075
+},
+{
+"s": "GCT",
+"n": "G CITY",
+"type": "Shares",
+"mcap_k_ils": 955761
+},
+{
+"s": "SMSH",
+"n": "SMART SHOOTER",
+"type": "Shares",
+"mcap_k_ils": 949320
+},
+{
+"s": "TRX",
+"n": "TERMINAL X",
+"type": "Shares",
+"mcap_k_ils": 942461
+},
+{
+"s": "HLND",
+"n": "HOLLANDIA",
+"type": "Shares",
+"mcap_k_ils": 936000
+},
+{
+"s": "ROTS",
+"n": "ROTSHTEIN",
+"type": "Shares",
+"mcap_k_ils": 925546
+},
+{
+"s": "TRLT",
+"n": "TERA LIGHT",
+"type": "Shares",
+"mcap_k_ils": 920734
+},
+{
+"s": "MCPL",
+"n": "MICHPAL TECH",
+"type": "Shares",
+"mcap_k_ils": 918259
+},
+{
+"s": "PLRM",
+"n": "PALRAM",
+"type": "Shares",
+"mcap_k_ils": 914798
+},
+{
+"s": "DLPR",
+"n": "DELEK PROP",
+"type": "Shares",
+"mcap_k_ils": 898729
+},
+{
+"s": "MGDO",
+"n": "MEGIDO",
+"type": "Shares",
+"mcap_k_ils": 894896
+},
+{
+"s": "ELLO",
+"n": "ELLOMAY",
+"type": "Shares",
+"mcap_k_ils": 851252
+},
+{
+"s": "KRDI",
+"n": "KARDEN ISRAEL",
+"type": "Shares",
+"mcap_k_ils": 850987
+},
+{
+"s": "KARE",
+"n": "KARDAN REAL ES",
+"type": "Shares",
+"mcap_k_ils": 830980
+},
+{
+"s": "GOLD",
+"n": "GOLD",
+"type": "Shares",
+"mcap_k_ils": 821182
+},
+{
+"s": "TSG",
+"n": "TSG",
+"type": "Shares",
+"mcap_k_ils": 810686
+},
+{
+"s": "ZUR",
+"n": "ZUR",
+"type": "Shares",
+"mcap_k_ils": 810423
+},
+{
+"s": "RTLS",
+"n": "RETAILORS",
+"type": "Shares",
+"mcap_k_ils": 797949
+},
+{
+"s": "MTRD",
+"n": "MEITAV TRA",
+"type": "Shares",
+"mcap_k_ils": 785893
+},
+{
+"s": "POLP",
+"n": "POLYRAM PLS",
+"type": "Shares",
+"mcap_k_ils": 780649
+},
+{
+"s": "ZNKL",
+"n": "ZANLAKOL",
+"type": "Shares",
+"mcap_k_ils": 771837
+},
+{
+"s": "WLFD",
+"n": "WILLY FOOD",
+"type": "Shares",
+"mcap_k_ils": 759007
+},
+{
+"s": "ATRY",
+"n": "ATREYU CAP",
+"type": "Shares",
+"mcap_k_ils": 758850
+},
+{
+"s": "MEDN",
+"n": "MEHADRIN",
+"type": "Shares",
+"mcap_k_ils": 749055
+},
+{
+"s": "CMER",
+"n": "MER",
+"type": "Shares",
+"mcap_k_ils": 741674
+},
+{
+"s": "RANI",
+"n": "RANI ZIM",
+"type": "Shares",
+"mcap_k_ils": 737820
+},
+{
+"s": "SRAC",
+"n": "S.R ACCORD",
+"type": "Shares",
+"mcap_k_ils": 732158
+},
+{
+"s": "MCLL",
+"n": "MICHLOL FIN",
+"type": "Shares",
+"mcap_k_ils": 730613
+},
+{
+"s": "EXPO",
+"n": "EXPORT INV",
+"type": "Shares",
+"mcap_k_ils": 726322
+},
+{
+"s": "ADGR",
+"n": "ADGAR INV.",
+"type": "Shares",
+"mcap_k_ils": 723978
+},
+{
+"s": "SHVA",
+"n": "AUTO BANK SERV",
+"type": "Shares",
+"mcap_k_ils": 723363
+},
+{
+"s": "ELCRE",
+"n": "ELECTRA REAL E.",
+"type": "Shares",
+"mcap_k_ils": 715714
+},
+{
+"s": "VTNA",
+"n": "VITANIA",
+"type": "Shares",
+"mcap_k_ils": 713159
+},
+{
+"s": "JCFN",
+"n": "JACOB FINANCE",
+"type": "Shares",
+"mcap_k_ils": 712204
+},
+{
+"s": "AUDC",
+"n": "AUDIOCODES",
+"type": "Shares",
+"mcap_k_ils": 677705
+},
+{
+"s": "CGEN",
+"n": "COMPUGEN",
+"type": "Shares",
+"mcap_k_ils": 655681
+},
+{
+"s": "HLMS",
+"n": "HOLMES PLACE",
+"type": "Shares",
+"mcap_k_ils": 643949
+},
+{
+"s": "KAFR",
+"n": "KAFRIT",
+"type": "Shares",
+"mcap_k_ils": 642116
+},
+{
+"s": "NTO",
+"n": "NETO",
+"type": "Shares",
+"mcap_k_ils": 637914
+},
+{
+"s": "RSTC",
+"n": "RUSTIC BAKERY",
+"type": "Shares",
+"mcap_k_ils": 629416
+},
+{
+"s": "BRIH",
+"n": "RAV BARIACH",
+"type": "Shares",
+"mcap_k_ils": 621520
+},
+{
+"s": "PTCH",
+"n": "PETROCHEMICAL",
+"type": "Shares",
+"mcap_k_ils": 617026
+},
+{
+"s": "ELAD",
+"n": "ELAD SOFTWARE",
+"type": "Shares",
+"mcap_k_ils": 602955
+},
+{
+"s": "STRK",
+"n": "STARK POWER",
+"type": "Shares",
+"mcap_k_ils": 590411
+},
+{
+"s": "ALBA",
+"n": "ALBAAD",
+"type": "Shares",
+"mcap_k_ils": 584226
+},
+{
+"s": "SHAN",
+"n": "SHANIV",
+"type": "Shares",
+"mcap_k_ils": 575486
+},
+{
+"s": "SONR",
+"n": "SONOL",
+"type": "Shares",
+"mcap_k_ils": 568245
+},
+{
+"s": "BKRY",
+"n": "BIKUREY HASHDE",
+"type": "Shares",
+"mcap_k_ils": 560938
+},
+{
+"s": "ELDT",
+"n": "ELDAN TRANS",
+"type": "Shares",
+"mcap_k_ils": 541116
+},
+{
+"s": "EMDV",
+"n": "EMILIA DEVEL",
+"type": "Shares",
+"mcap_k_ils": 538111
+},
+{
+"s": "PIES",
+"n": "PIE SIAM",
+"type": "Shares",
+"mcap_k_ils": 534757
+},
+{
+"s": "TIGBUR",
+"n": "TGBR",
+"type": "Shares",
+"mcap_k_ils": 534386
+},
+{
+"s": "EFCP",
+"n": "EFFI CAP",
+"type": "Shares",
+"mcap_k_ils": 534002
+},
+{
+"s": "MNIN",
+"n": "MENDELSON IF",
+"type": "Shares",
+"mcap_k_ils": 530117
+},
+{
+"s": "BLEG",
+"n": "BLACKEDGE",
+"type": "Shares",
+"mcap_k_ils": 528327
+},
+{
+"s": "BOTI",
+"n": "BONEI TICHON",
+"type": "Shares",
+"mcap_k_ils": 525552
+},
+{
+"s": "ACCL",
+"n": "ACCEL",
+"type": "Shares",
+"mcap_k_ils": 524273
+},
+{
+"s": "AZRT",
+"n": "REIT AZORIM LIV",
+"type": "Shares",
+"mcap_k_ils": 521769
+},
+{
+"s": "VCTR",
+"n": "VICTORY",
+"type": "Shares",
+"mcap_k_ils": 507559
+},
+{
+"s": "ILX",
+"n": "ILEX MEDICAL",
+"type": "Shares",
+"mcap_k_ils": 505591
+},
+{
+"s": "SRFT",
+"n": "SARFATI",
+"type": "Shares",
+"mcap_k_ils": 500663
+},
+{
+"s": "SMNR",
+"n": "SHEMEN ESTATE",
+"type": "Shares",
+"mcap_k_ils": 499876
+},
+{
+"s": "ALL",
+"n": "ALLTRADE",
+"type": "Shares",
+"mcap_k_ils": 498387
+},
+{
+"s": "ETGA",
+"n": "ETGA GROUP",
+"type": "Shares",
+"mcap_k_ils": 491361
+},
+{
+"s": "ICON",
+"n": "ICON GROUP",
+"type": "Shares",
+"mcap_k_ils": 477498
+},
+{
+"s": "ORIN",
+"n": "ORIAN",
+"type": "Shares",
+"mcap_k_ils": 473983
+},
+{
+"s": "CNGL",
+"n": "CANADA GLOBAL",
+"type": "Shares",
+"mcap_k_ils": 467779
+},
+{
+"s": "SPGS",
+"n": "SUPERGAS POWER",
+"type": "Shares",
+"mcap_k_ils": 457138
+},
+{
+"s": "DRSL",
+"n": "DORSEL",
+"type": "Shares",
+"mcap_k_ils": 455478
+},
+{
+"s": "SHVL",
+"n": "SHOVAL",
+"type": "Shares",
+"mcap_k_ils": 449849
+},
+{
+"s": "ISRG",
+"n": "ISRAIR GROUP",
+"type": "Shares",
+"mcap_k_ils": 449613
+},
+{
+"s": "AMRK",
+"n": "AMIR MARK.",
+"type": "Shares",
+"mcap_k_ils": 448104
+},
+{
+"s": "GABY",
+"n": "GABAY GROUP",
+"type": "Shares",
+"mcap_k_ils": 437973
+},
+{
+"s": "HAMAT",
+"n": "HAMAT",
+"type": "Shares",
+"mcap_k_ils": 437161
+},
+{
+"s": "HOD",
+"n": "HOD",
+"type": "Shares",
+"mcap_k_ils": 428570
+},
+{
+"s": "PAYT",
+"n": "PAYTON",
+"type": "Shares",
+"mcap_k_ils": 424317
+},
+{
+"s": "ISI",
+"n": "IMAGESAT I.S.I",
+"type": "Shares",
+"mcap_k_ils": 413555
+},
+{
+"s": "DSIT",
+"n": "DSIT",
+"type": "Shares",
+"mcap_k_ils": 405654
+},
+{
+"s": "GAON",
+"n": "GAON",
+"type": "Shares",
+"mcap_k_ils": 404884
+},
+{
+"s": "ILDR",
+"n": "ILD RENEWAL",
+"type": "Shares",
+"mcap_k_ils": 402869
+},
+{
+"s": "YBOX",
+"n": "YBOX",
+"type": "Shares",
+"mcap_k_ils": 400302
+},
+{
+"s": "GOLF",
+"n": "GOLF",
+"type": "Shares",
+"mcap_k_ils": 395899
+},
+{
+"s": "NVLG",
+"n": "NOVOLOG",
+"type": "Shares",
+"mcap_k_ils": 392352
+},
+{
+"s": "PNRG",
+"n": "PHINERGY",
+"type": "Shares",
+"mcap_k_ils": 380457
+},
+{
+"s": "RTSN",
+"n": "ROTEM SHANI",
+"type": "Shares",
+"mcap_k_ils": 374384
+},
+{
+"s": "ASGR",
+"n": "ASPEN GROUP",
+"type": "Shares",
+"mcap_k_ils": 354321
+},
+{
+"s": "ABOU",
+"n": "ABOU RESIDENC",
+"type": "Shares",
+"mcap_k_ils": 343226
+},
+{
+"s": "PEAX",
+"n": "PEAX SOLUTIONS",
+"type": "Shares",
+"mcap_k_ils": 339936
+},
+{
+"s": "UNIT",
+"n": "UNITRONICS",
+"type": "Shares",
+"mcap_k_ils": 337081
+},
+{
+"s": "BRAN",
+"n": "BARAN",
+"type": "Shares",
+"mcap_k_ils": 335530
+},
+{
+"s": "GEFR",
+"n": "GEFFEN R&R",
+"type": "Shares",
+"mcap_k_ils": 333220
+},
+{
+"s": "SNCM",
+"n": "SUNY COMMUN",
+"type": "Shares",
+"mcap_k_ils": 330104
+},
+{
+"s": "KLIL",
+"n": "KLIL",
+"type": "Shares",
+"mcap_k_ils": 327513
+},
+{
+"s": "BLGO",
+"n": "BULIGO",
+"type": "Shares",
+"mcap_k_ils": 324682
+},
+{
+"s": "ABRA",
+"n": "ABRA",
+"type": "Shares",
+"mcap_k_ils": 323864
+},
+{
+"s": "GKL",
+"n": "GLOBAL KNAFAIM",
+"type": "Shares",
+"mcap_k_ils": 313625
+},
+{
+"s": "ELWS",
+"n": "ELECTREON",
+"type": "Shares",
+"mcap_k_ils": 313473
+},
+{
+"s": "SNFL",
+"n": "SUNFLOWER",
+"type": "Shares",
+"mcap_k_ils": 303031
+},
+{
+"s": "ALMY",
+"n": "ALMA YESODOT",
+"type": "Shares",
+"mcap_k_ils": 301104
+},
+{
+"s": "OPAL",
+"n": "OPAL BALANCE",
+"type": "Shares",
+"mcap_k_ils": 298022
+},
+{
+"s": "ALMA",
+"n": "ALMOGIM",
+"type": "Shares",
+"mcap_k_ils": 291611
+},
+{
+"s": "KNFM",
+"n": "KNAFAIM",
+"type": "Shares",
+"mcap_k_ils": 291032
+},
+{
+"s": "TOEN",
+"n": "TOMER ENERGY",
+"type": "Shares",
+"mcap_k_ils": 290215
+},
+{
+"s": "MLRN",
+"n": "MLRN",
+"type": "Shares",
+"mcap_k_ils": 289788
+},
+{
+"s": "RENT",
+"n": "RENT IT",
+"type": "Shares",
+"mcap_k_ils": 284129
+},
+{
+"s": "NTGR",
+"n": "NETANEL GROUP",
+"type": "Shares",
+"mcap_k_ils": 277129
+},
+{
+"s": "TURB",
+"n": "TURBOGEN",
+"type": "Shares",
+"mcap_k_ils": 275519
+},
+{
+"s": "AVGL",
+"n": "AVGOL",
+"type": "Shares",
+"mcap_k_ils": 267761
+},
+{
+"s": "OVRS",
+"n": "OVERSEAS",
+"type": "Shares",
+"mcap_k_ils": 266701
+},
+{
+"s": "BVGG",
+"n": "BAIT VEGAG GL",
+"type": "Shares",
+"mcap_k_ils": 263176
+},
+{
+"s": "POLY",
+"n": "POLYGON",
+"type": "Shares",
+"mcap_k_ils": 254767
+},
+{
+"s": "CRML",
+"n": "CARMEL CORP",
+"type": "Shares",
+"mcap_k_ils": 253369
+},
+{
+"s": "GRIN",
+"n": "GOLAN INDUS",
+"type": "Shares",
+"mcap_k_ils": 252426
+},
+{
+"s": "MSLA",
+"n": "MASLAVI",
+"type": "Shares",
+"mcap_k_ils": 248537
+},
+{
+"s": "RGAS",
+"n": "RGA SERVICES",
+"type": "Shares",
+"mcap_k_ils": 244310
+},
+{
+"s": "GSFI",
+"n": "GAN SHMUEL",
+"type": "Shares",
+"mcap_k_ils": 242546
+},
+{
+"s": "QNCO",
+"n": "QUEENCO",
+"type": "Shares",
+"mcap_k_ils": 241311
+},
+{
+"s": "AMD",
+"n": "AMIAD",
+"type": "Shares",
+"mcap_k_ils": 239643
+},
+{
+"s": "IBIU",
+"n": "IBI UNDERWRIT",
+"type": "Shares",
+"mcap_k_ils": 237139
+},
+{
+"s": "PSHM",
+"n": "PASTERNAK SHO",
+"type": "Shares",
+"mcap_k_ils": 236959
+},
+{
+"s": "TOPG",
+"n": "TOP GROUP",
+"type": "Shares",
+"mcap_k_ils": 235818
+},
+{
+"s": "SHOM",
+"n": "SHOHAM BUSINESS",
+"type": "Shares",
+"mcap_k_ils": 234245
+},
+{
+"s": "SHNP",
+"n": "SCHNAPP",
+"type": "Shares",
+"mcap_k_ils": 233967
+},
+{
+"s": "RZR",
+"n": "RAZOR LABS",
+"type": "Shares",
+"mcap_k_ils": 231891
+},
+{
+"s": "SADE",
+"n": "SADE REAL ESTAT",
+"type": "Shares",
+"mcap_k_ils": 229558
+},
+{
+"s": "CILO",
+"n": "CIELO-BLU",
+"type": "Shares",
+"mcap_k_ils": 224951
+},
+{
+"s": "AVRT",
+"n": "AVROT",
+"type": "Shares",
+"mcap_k_ils": 223073
+},
+{
+"s": "GLTL",
+"n": "GILAT TELECOM",
+"type": "Shares",
+"mcap_k_ils": 221172
+},
+{
+"s": "JEEN",
+"n": "JEEN AI TECH",
+"type": "Shares",
+"mcap_k_ils": 220270
+},
+{
+"s": "AVIV",
+"n": "AVIV",
+"type": "Shares",
+"mcap_k_ils": 218997
+},
+{
+"s": "ORAD",
+"n": "ORAD",
+"type": "Shares",
+"mcap_k_ils": 214123
+},
+{
+"s": "MRG",
+"n": "MULTI RETAIL",
+"type": "Shares",
+"mcap_k_ils": 210406
+},
+{
+"s": "AVER",
+"n": "AVERBUCH",
+"type": "Shares",
+"mcap_k_ils": 209257
+},
+{
+"s": "GIVO",
+"n": "GIVOT PU",
+"type": "Participation Unit",
+"mcap_k_ils": 208152
+},
+{
+"s": "RIMO",
+"n": "RIMONI",
+"type": "Shares",
+"mcap_k_ils": 207070
+},
+{
+"s": "SLRM",
+"n": "SLRM",
+"type": "Shares",
+"mcap_k_ils": 203581
+},
+{
+"s": "ALUMA",
+"n": "ALUMA INFRASTR'",
+"type": "Shares",
+"mcap_k_ils": 197049
+},
+{
+"s": "LUZC",
+"n": "LUZON CREDIT",
+"type": "Shares",
+"mcap_k_ils": 196903
+},
+{
+"s": "FGAS",
+"n": "FIRE AND GAS",
+"type": "Shares",
+"mcap_k_ils": 196337
+},
+{
+"s": "ARAN",
+"n": "ARAN",
+"type": "Shares",
+"mcap_k_ils": 191654
+},
+{
+"s": "MTRN",
+"n": "MAYTRONICS",
+"type": "Shares",
+"mcap_k_ils": 186671
+},
+{
+"s": "YAAZ",
+"n": "YAAZ",
+"type": "Shares",
+"mcap_k_ils": 186049
+},
+{
+"s": "SOLA",
+"n": "SOLA ENERGIES",
+"type": "Shares",
+"mcap_k_ils": 180991
+},
+{
+"s": "BVC",
+"n": "BATM",
+"type": "Shares",
+"mcap_k_ils": 180146
+},
+{
+"s": "YACO",
+"n": "YACOBI GROUP",
+"type": "Shares",
+"mcap_k_ils": 179382
+},
+{
+"s": "ELRN",
+"n": "ELRON",
+"type": "Shares",
+"mcap_k_ils": 178807
+},
+{
+"s": "ININ",
+"n": "INTER INDSTRIES",
+"type": "Shares",
+"mcap_k_ils": 176105
+},
+{
+"s": "CONX",
+"n": "CONEXA",
+"type": "Shares",
+"mcap_k_ils": 171016
+},
+{
+"s": "AVIA",
+"n": "AVIATION LINKS",
+"type": "Shares",
+"mcap_k_ils": 170141
+},
+{
+"s": "AVGD",
+"n": "AVGAD",
+"type": "Shares",
+"mcap_k_ils": 168246
+},
+{
+"s": "PRMG",
+"n": "PRIMOTEC",
+"type": "Shares",
+"mcap_k_ils": 167352
+},
+{
+"s": "BRMG",
+"n": "BRIMAG",
+"type": "Shares",
+"mcap_k_ils": 167341
+},
+{
+"s": "BONS",
+"n": "BONUS BIOGROUP",
+"type": "Shares",
+"mcap_k_ils": 167043
+},
+{
+"s": "THES",
+"n": "THIRDEYE",
+"type": "Shares",
+"mcap_k_ils": 166721
+},
+{
+"s": "RLCO",
+"n": "RALCO",
+"type": "Shares",
+"mcap_k_ils": 164379
+},
+{
+"s": "NXTM",
+"n": "NEXTCOM",
+"type": "Shares",
+"mcap_k_ils": 160928
+},
+{
+"s": "TGI",
+"n": "TGI",
+"type": "Shares",
+"mcap_k_ils": 155936
+},
+{
+"s": "APLP",
+"n": "APOLLO POWER",
+"type": "Shares",
+"mcap_k_ils": 154275
+},
+{
+"s": "BRKT",
+"n": "BAREKET",
+"type": "Shares",
+"mcap_k_ils": 153952
+},
+{
+"s": "SPNTC",
+"n": "SPUNTECH",
+"type": "Shares",
+"mcap_k_ils": 150826
+},
+{
+"s": "RMN",
+"n": "RAM ON",
+"type": "Shares",
+"mcap_k_ils": 150212
+},
+{
+"s": "GOHO",
+"n": "GOLDEN HOUSE",
+"type": "Shares",
+"mcap_k_ils": 148882
+},
+{
+"s": "LBTL",
+"n": "LIBENTAL",
+"type": "Shares",
+"mcap_k_ils": 148323
+},
+{
+"s": "SHGR",
+"n": "SHAGRIR",
+"type": "Shares",
+"mcap_k_ils": 148058
+},
+{
+"s": "INCR",
+"n": "INTERCURE",
+"type": "Shares",
+"mcap_k_ils": 140108
+},
+{
+"s": "PMNT",
+"n": "PAYMENT FINA",
+"type": "Shares",
+"mcap_k_ils": 139384
+},
+{
+"s": "STG",
+"n": "STG",
+"type": "Shares",
+"mcap_k_ils": 134799
+},
+{
+"s": "ARDM",
+"n": "AERODROME GROUP",
+"type": "Shares",
+"mcap_k_ils": 133402
+},
+{
+"s": "ARBE",
+"n": "ARBE ROBOTICS",
+"type": "Shares",
+"mcap_k_ils": 132907
+},
+{
+"s": "LSCO",
+"n": "LESICO",
+"type": "Shares",
+"mcap_k_ils": 132249
+},
+{
+"s": "MSBI",
+"n": "HAMASHBIR 365",
+"type": "Shares",
+"mcap_k_ils": 124668
+},
+{
+"s": "CPPL",
+"n": "CITY PEOPLE",
+"type": "Shares",
+"mcap_k_ils": 124425
+},
+{
+"s": "TFRLF",
+"n": "TEFRON",
+"type": "Shares",
+"mcap_k_ils": 123965
+},
+{
+"s": "ANGL",
+"n": "ANGEL SALOMON",
+"type": "Shares",
+"mcap_k_ils": 122905
+},
+{
+"s": "CISY",
+"n": "C I SYSTEMS",
+"type": "Shares",
+"mcap_k_ils": 120560
+},
+{
+"s": "PPIL",
+"n": "PLASTOFIL",
+"type": "Shares",
+"mcap_k_ils": 120443
+},
+{
+"s": "FRDN",
+"n": "FRIDENSON",
+"type": "Shares",
+"mcap_k_ils": 116169
+},
+{
+"s": "PRPD",
+"n": "PROPDO",
+"type": "Shares",
+"mcap_k_ils": 114445
+},
+{
+"s": "MSHR",
+"n": "MISHORIM",
+"type": "Shares",
+"mcap_k_ils": 114149
+},
+{
+"s": "ARNG",
+"n": "AIRENGY TECH",
+"type": "Shares",
+"mcap_k_ils": 112742
+},
+{
+"s": "MDIN",
+"n": "MODIIN PU",
+"type": "Participation Unit",
+"mcap_k_ils": 111858
+},
+{
+"s": "REKA",
+"n": "REKAH",
+"type": "Shares",
+"mcap_k_ils": 111575
+},
+{
+"s": "ZOOZ",
+"n": "ZOOZ STRATEGY",
+"type": "Shares",
+"mcap_k_ils": 110447
+},
+{
+"s": "RVL",
+"n": "RAVAL",
+"type": "Shares",
+"mcap_k_ils": 109433
+},
+{
+"s": "GLRS",
+"n": "GLOBRANDS",
+"type": "Shares",
+"mcap_k_ils": 109045
+},
+{
+"s": "SARN",
+"n": "SARINE TECH",
+"type": "Shares",
+"mcap_k_ils": 107713
+},
+{
+"s": "SCC",
+"n": "SPACE COM",
+"type": "Shares",
+"mcap_k_ils": 106743
+},
+{
+"s": "BIRM",
+"n": "BIRMAN",
+"type": "Shares",
+"mcap_k_ils": 104828
+},
+{
+"s": "TAYA",
+"n": "TAYA INV",
+"type": "Shares",
+"mcap_k_ils": 103867
+},
+{
+"s": "INTR",
+"n": "INTERGAMA",
+"type": "Shares",
+"mcap_k_ils": 102464
+},
+{
+"s": "VRYX",
+"n": "VELORYX",
+"type": "Shares",
+"mcap_k_ils": 101340
+},
+{
+"s": "TNDO",
+"n": "TONDO SMART",
+"type": "Shares",
+"mcap_k_ils": 100872
+},
+{
+"s": "LUDN",
+"n": "LUDAN",
+"type": "Shares",
+"mcap_k_ils": 98075
+},
+{
+"s": "SNEL",
+"n": "SYNEL",
+"type": "Shares",
+"mcap_k_ils": 95362
+},
+{
+"s": "NTNB",
+"n": "NETANEL MENIV",
+"type": "Shares",
+"mcap_k_ils": 95181
+},
+{
+"s": "GNGR",
+"n": "GINEGAR",
+"type": "Shares",
+"mcap_k_ils": 94965
+},
+{
+"s": "IMCO",
+"n": "IMCO",
+"type": "Shares",
+"mcap_k_ils": 93011
+},
+{
+"s": "LPHL",
+"n": "LAPIDOT HEL PU",
+"type": "Participation Unit",
+"mcap_k_ils": 92977
+},
+{
+"s": "LEOF",
+"n": "LEVINSKI OFER",
+"type": "Shares",
+"mcap_k_ils": 92640
+},
+{
+"s": "LHIS",
+"n": "LACHISH",
+"type": "Shares",
+"mcap_k_ils": 89633
+},
+{
+"s": "AMAN",
+"n": "AMANET",
+"type": "Shares",
+"mcap_k_ils": 88124
+},
+{
+"s": "SFRN",
+"n": "SUFRIN",
+"type": "Shares",
+"mcap_k_ils": 85052
+},
+{
+"s": "TOFD",
+"n": "TOMER FOOD",
+"type": "Shares",
+"mcap_k_ils": 82869
+},
+{
+"s": "LODZ",
+"n": "LODZIA",
+"type": "Shares",
+"mcap_k_ils": 81311
+},
+{
+"s": "CRMT",
+"n": "CARMIT",
+"type": "Shares",
+"mcap_k_ils": 80926
+},
+{
+"s": "NISA",
+"n": "NISSAN",
+"type": "Shares",
+"mcap_k_ils": 80807
+},
+{
+"s": "MTLF",
+"n": "MATRICELF",
+"type": "Shares",
+"mcap_k_ils": 80753
+},
+{
+"s": "HMAM",
+"n": "HAMAMA",
+"type": "Shares",
+"mcap_k_ils": 76608
+},
+{
+"s": "CNDO",
+"n": "CANDO DRONES",
+"type": "Shares",
+"mcap_k_ils": 75808
+},
+{
+"s": "SEMG",
+"n": "SEACH MEDICAL",
+"type": "Shares",
+"mcap_k_ils": 72924
+},
+{
+"s": "ELSPC",
+"n": "ELSPEC",
+"type": "Shares",
+"mcap_k_ils": 72915
+},
+{
+"s": "RSEL",
+"n": "RSL",
+"type": "Shares",
+"mcap_k_ils": 71800
+},
+{
+"s": "AUIS",
+"n": "AUSTRALIA ISR",
+"type": "Shares",
+"mcap_k_ils": 71509
+},
+{
+"s": "UTRN",
+"n": "UTRON",
+"type": "Shares",
+"mcap_k_ils": 70419
+},
+{
+"s": "GRAC",
+"n": "GRACE BREEDING",
+"type": "Shares",
+"mcap_k_ils": 66338
+},
+{
+"s": "EPIT",
+"n": "EPITOMEE MED",
+"type": "Shares",
+"mcap_k_ils": 66078
+},
+{
+"s": "IDMO",
+"n": "IDOMOO",
+"type": "Shares",
+"mcap_k_ils": 65469
+},
+{
+"s": "TMIS",
+"n": "THEMIS",
+"type": "Shares",
+"mcap_k_ils": 63276
+},
+{
+"s": "RTPT",
+"n": "RATIO PETROL PU",
+"type": "Participation Unit",
+"mcap_k_ils": 60225
+},
+{
+"s": "ELRL",
+"n": "ELBIT REAL EST",
+"type": "Shares",
+"mcap_k_ils": 56188
+},
+{
+"s": "BRIL",
+"n": "BRILL",
+"type": "Shares",
+"mcap_k_ils": 54546
+},
+{
+"s": "CPTP",
+"n": "CAPITAL POINT",
+"type": "Shares",
+"mcap_k_ils": 53566
+},
+{
+"s": "PPBT-L",
+"n": "PURPLE BIOTEC-L",
+"type": "Shares",
+"mcap_k_ils": 53441
+},
+{
+"s": "TIGI",
+"n": "TIGI",
+"type": "Shares",
+"mcap_k_ils": 51754
+},
+{
+"s": "VISN",
+"n": "VISION SIGMA",
+"type": "Shares",
+"mcap_k_ils": 50948
+},
+{
+"s": "BLND",
+"n": "BLENDER",
+"type": "Shares",
+"mcap_k_ils": 49931
+},
+{
+"s": "MIA",
+"n": "MIA DYNAMICS",
+"type": "Shares",
+"mcap_k_ils": 49593
+},
+{
+"s": "BITC",
+"n": "BITCORE CAPITAL",
+"type": "Shares",
+"mcap_k_ils": 48860
+},
+{
+"s": "PLCR",
+"n": "PLASTO CARGAL",
+"type": "Shares",
+"mcap_k_ils": 48777
+},
+{
+"s": "NURI",
+"n": "NUR",
+"type": "Shares",
+"mcap_k_ils": 48000
+},
+{
+"s": "MUTG",
+"n": "URBAN BRAND",
+"type": "Shares",
+"mcap_k_ils": 46644
+},
+{
+"s": "ORNP",
+"n": "ORION",
+"type": "Shares",
+"mcap_k_ils": 45201
+},
+{
+"s": "LUDT",
+"n": "LUDAN-TECH",
+"type": "Shares",
+"mcap_k_ils": 44785
+},
+{
+"s": "GOTO",
+"n": "GOTO",
+"type": "Shares",
+"mcap_k_ils": 44121
+},
+{
+"s": "BUFT",
+"n": "BUFF TECH'",
+"type": "Shares",
+"mcap_k_ils": 43016
+},
+{
+"s": "CTPL1",
+"n": "CITRUS PLANT1",
+"type": "Shares",
+"mcap_k_ils": 42411
+},
+{
+"s": "RAYG",
+"n": "RAY TLV GROUP",
+"type": "Shares",
+"mcap_k_ils": 41518
+},
+{
+"s": "SPRG",
+"n": "SPRING",
+"type": "Shares",
+"mcap_k_ils": 40609
+},
+{
+"s": "ISOP",
+"n": "ISRAEL OP PU",
+"type": "Participation Unit",
+"mcap_k_ils": 39057
+},
+{
+"s": "IBIS",
+"n": "IBI SILVER",
+"type": "Shares",
+"mcap_k_ils": 38701
+},
+{
+"s": "ORTC",
+"n": "O.R.T.",
+"type": "Shares",
+"mcap_k_ils": 38143
+},
+{
+"s": "AXN",
+"n": "AXON VISION",
+"type": "Shares",
+"mcap_k_ils": 37914
+},
+{
+"s": "BRAM",
+"n": "BRAM INDUS",
+"type": "Shares",
+"mcap_k_ils": 36686
+},
+{
+"s": "PHTM",
+"n": "PHOTOMYNE",
+"type": "Shares",
+"mcap_k_ils": 35216
+},
+{
+"s": "AMDA",
+"n": "ALMEDA PU",
+"type": "Participation Unit",
+"mcap_k_ils": 34020
+},
+{
+"s": "NXTG",
+"n": "NEXTAGE",
+"type": "Shares",
+"mcap_k_ils": 32667
+},
+{
+"s": "BIMT",
+"n": "BIOMEAT FOOD PU",
+"type": "Participation Unit",
+"mcap_k_ils": 32128
+},
+{
+"s": "HMGS",
+"n": "HOMEBIOGAS",
+"type": "Shares",
+"mcap_k_ils": 32058
+},
+{
+"s": "CBI",
+"n": "CLAL BIOTECH",
+"type": "Shares",
+"mcap_k_ils": 30585
+},
+{
+"s": "TUZA",
+"n": "TEUZA",
+"type": "Shares",
+"mcap_k_ils": 30536
+},
+{
+"s": "SCDX",
+"n": "SCODIX",
+"type": "Shares",
+"mcap_k_ils": 30317
+},
+{
+"s": "BLRX",
+"n": "BIOLINE RX",
+"type": "Shares",
+"mcap_k_ils": 29932
+},
+{
+"s": "PLSM",
+"n": "PULSENMORE",
+"type": "Shares",
+"mcap_k_ils": 28194
+},
+{
+"s": "TECT",
+"n": "TECTONA",
+"type": "Shares",
+"mcap_k_ils": 27877
+},
+{
+"s": "GLDE",
+"n": "GOLDEN ENERGY",
+"type": "Shares",
+"mcap_k_ils": 27533
+},
+{
+"s": "MRHL",
+"n": "MERCHAVIA HOLD",
+"type": "Shares",
+"mcap_k_ils": 27238
+},
+{
+"s": "BHNY",
+"n": "BEEIO HONEY",
+"type": "Shares",
+"mcap_k_ils": 26753
+},
+{
+"s": "FEAT",
+"n": "FEAT INV PU",
+"type": "Participation Unit",
+"mcap_k_ils": 26621
+},
+{
+"s": "TEDE",
+"n": "TEDEA",
+"type": "Shares",
+"mcap_k_ils": 25388
+},
+{
+"s": "YBRD",
+"n": "Y.B RENEWAL",
+"type": "Shares",
+"mcap_k_ils": 24869
+},
+{
+"s": "GNCL",
+"n": "GENCELL",
+"type": "Shares",
+"mcap_k_ils": 24856
+},
+{
+"s": "ALMD",
+"n": "ALLMED SOLUTION",
+"type": "Shares",
+"mcap_k_ils": 24603
+},
+{
+"s": "XTLB",
+"n": "XTL BIO",
+"type": "Shares",
+"mcap_k_ils": 24386
+},
+{
+"s": "TGTR",
+"n": "TOGETHER",
+"type": "Shares",
+"mcap_k_ils": 24182
+},
+{
+"s": "ROBO",
+"n": "ROBOGROUP",
+"type": "Shares",
+"mcap_k_ils": 23947
+},
+{
+"s": "MYDS",
+"n": "MYDAS",
+"type": "Shares",
+"mcap_k_ils": 23826
+},
+{
+"s": "BOLT",
+"n": "BIOLIGHT",
+"type": "Shares",
+"mcap_k_ils": 23597
+},
+{
+"s": "ALAR",
+"n": "ALARUM",
+"type": "Shares",
+"mcap_k_ils": 23315
+},
+{
+"s": "PRKM",
+"n": "PARKOMAT",
+"type": "Shares",
+"mcap_k_ils": 22458
+},
+{
+"s": "GIXI",
+"n": "GIX",
+"type": "Shares",
+"mcap_k_ils": 22015
+},
+{
+"s": "WILK",
+"n": "WILK",
+"type": "Shares",
+"mcap_k_ils": 21629
+},
+{
+"s": "MSVT",
+"n": "MASSIVIT",
+"type": "Shares",
+"mcap_k_ils": 20919
+},
+{
+"s": "MIFT",
+"n": "MILLENNIUM F PU",
+"type": "Participation Unit",
+"mcap_k_ils": 20682
+},
+{
+"s": "UNCT",
+"n": "UNICORN TECH PU",
+"type": "Participation Unit",
+"mcap_k_ils": 20421
+},
+{
+"s": "JNGO",
+"n": "JUNGO",
+"type": "Shares",
+"mcap_k_ils": 20179
+},
+{
+"s": "IDNT",
+"n": "IDENTI",
+"type": "Shares",
+"mcap_k_ils": 19499
+},
+{
+"s": "AGRD",
+"n": "AUTONOMOUS",
+"type": "Shares",
+"mcap_k_ils": 19114
+},
+{
+"s": "GPAY-M",
+"n": "GLOBAL PAY-M",
+"type": "Shares",
+"mcap_k_ils": 18821
+},
+{
+"s": "ERKA",
+"n": "ERIKA CARMEL",
+"type": "Shares",
+"mcap_k_ils": 18249
+},
+{
+"s": "EVGN",
+"n": "EVOGENE",
+"type": "Shares",
+"mcap_k_ils": 17998
+},
+{
+"s": "UNVO-M",
+"n": "UNIVO-M",
+"type": "Shares",
+"mcap_k_ils": 17229
+},
+{
+"s": "SOLT-M",
+"n": "SOLTERRA-M",
+"type": "Shares",
+"mcap_k_ils": 17204
+},
+{
+"s": "AILN-M",
+"n": "AXILION-M",
+"type": "Shares",
+"mcap_k_ils": 17122
+},
+{
+"s": "NXFR-M",
+"n": "NEXTFERM-M",
+"type": "Shares",
+"mcap_k_ils": 16354
+},
+{
+"s": "SPDV",
+"n": "SPEEDVALUE",
+"type": "Shares",
+"mcap_k_ils": 16042
+},
+{
+"s": "BLITZ",
+"n": "BLITZ",
+"type": "Shares",
+"mcap_k_ils": 15841
+},
+{
+"s": "YESD",
+"n": "YESODOT",
+"type": "Shares",
+"mcap_k_ils": 15648
+},
+{
+"s": "G107",
+"n": "GROUP 107",
+"type": "Shares",
+"mcap_k_ils": 14918
+},
+{
+"s": "WNBZ-L",
+"n": "WIND BU-L",
+"type": "Shares",
+"mcap_k_ils": 14805
+},
+{
+"s": "CANF",
+"n": "CAN FITE BIO",
+"type": "Shares",
+"mcap_k_ils": 14724
+},
+{
+"s": "FLYS-M",
+"n": "FLYING SPARK-M",
+"type": "Shares",
+"mcap_k_ils": 14435
+},
+{
+"s": "BLRN",
+"n": "BLADE RANGER",
+"type": "Shares",
+"mcap_k_ils": 14320
+},
+{
+"s": "BLWV-M",
+"n": "BLUE WAVE-M",
+"type": "Shares",
+"mcap_k_ils": 13564
+},
+{
+"s": "BARI",
+"n": "BARAK INVEST",
+"type": "Shares",
+"mcap_k_ils": 13443
+},
+{
+"s": "UPSL",
+"n": "UPSELLON BRANDS",
+"type": "Shares",
+"mcap_k_ils": 13391
+},
+{
+"s": "PIKA",
+"n": "PIKA ENTERPRISE",
+"type": "Shares",
+"mcap_k_ils": 12733
+},
+{
+"s": "SVRT-M",
+"n": "SAVOREAT-M",
+"type": "Shares",
+"mcap_k_ils": 12251
+},
+{
+"s": "AMX",
+"n": "AUTOMAX",
+"type": "Shares",
+"mcap_k_ils": 11199
+},
+{
+"s": "CTPL5",
+"n": "CITRUS PLANT 5",
+"type": "Shares",
+"mcap_k_ils": 10503
+},
+{
+"s": "STEC",
+"n": "SURE TECH PU",
+"type": "Participation Unit",
+"mcap_k_ils": 10485
+},
+{
+"s": "SHMM",
+"n": "SHAMAYM",
+"type": "Shares",
+"mcap_k_ils": 10174
+},
+{
+"s": "NXGN-M",
+"n": "NEXTGEN-M",
+"type": "Shares",
+"mcap_k_ils": 10114
+},
+{
+"s": "FRSX",
+"n": "FORESIGHT",
+"type": "Shares",
+"mcap_k_ils": 8960
+},
+{
+"s": "BIGT",
+"n": "BIG-TECH 50 PU",
+"type": "Participation Unit",
+"mcap_k_ils": 8691
+},
+{
+"s": "PTX",
+"n": "PETROTX PU",
+"type": "Participation Unit",
+"mcap_k_ils": 8162
+},
+{
+"s": "PSRX",
+"n": "PSYRX BIO-TECH",
+"type": "Shares",
+"mcap_k_ils": 7590
+},
+{
+"s": "MPRS",
+"n": "MEDIPRSS PU",
+"type": "Participation Unit",
+"mcap_k_ils": 7281
+},
+{
+"s": "BIOV",
+"n": "BIO VIEW",
+"type": "Shares",
+"mcap_k_ils": 7277
+},
+{
+"s": "MNRA-M",
+"n": "MENARA PU-M",
+"type": "Participation Unit",
+"mcap_k_ils": 6930
+},
+{
+"s": "SONO",
+"n": "SONOVIA",
+"type": "Shares",
+"mcap_k_ils": 6912
+},
+{
+"s": "PMVM",
+"n": "POMVOM",
+"type": "Shares",
+"mcap_k_ils": 6755
+},
+{
+"s": "HDST-M",
+"n": "HADASIT BIO-M",
+"type": "Shares",
+"mcap_k_ils": 6653
+},
+{
+"s": "NRGN",
+"n": "NRGENE",
+"type": "Shares",
+"mcap_k_ils": 6531
+},
+{
+"s": "RTEN",
+"n": "ROTEM EN REM PU",
+"type": "Participation Unit",
+"mcap_k_ils": 6237
+},
+{
+"s": "CNTL-M",
+"n": "CONTINUAL-M",
+"type": "Shares",
+"mcap_k_ils": 6109
+},
+{
+"s": "RTMD-M",
+"n": "RETAILMINDS -M",
+"type": "Shares",
+"mcap_k_ils": 5987
+},
+{
+"s": "IMED",
+"n": "IMED PU",
+"type": "Participation Unit",
+"mcap_k_ils": 5929
+},
+{
+"s": "BBLS",
+"n": "BUBBLES",
+"type": "Shares",
+"mcap_k_ils": 5015
+},
+{
+"s": "SMAG",
+"n": "SMART AGRO PU",
+"type": "Participation Unit",
+"mcap_k_ils": 4984
+},
+{
+"s": "IARG",
+"n": "I ARGENTO PU",
+"type": "Participation Unit",
+"mcap_k_ils": 4704
+},
+{
+"s": "CNZN-M",
+"n": "CANZON-M",
+"type": "Shares",
+"mcap_k_ils": 4471
+},
+{
+"s": "HIVE",
+"n": "HIVE 2040 PU",
+"type": "Participation Unit",
+"mcap_k_ils": 4016
+},
+{
+"s": "UNTC",
+"n": "UNIC-TECH PU",
+"type": "Participation Unit",
+"mcap_k_ils": 3929
+},
+{
+"s": "STRG",
+"n": "STORAGE DROP",
+"type": "Shares",
+"mcap_k_ils": 3644
+},
+{
+"s": "TKUN-M",
+"n": "TIKUN OLAM CA-M",
+"type": "Shares",
+"mcap_k_ils": 3602
+},
+{
+"s": "EFNC-M",
+"n": "ERECH FINANCEM",
+"type": "Shares",
+"mcap_k_ils": 3435
+},
+{
+"s": "BYON-M",
+"n": "BEYON 3D-M",
+"type": "Shares",
+"mcap_k_ils": 3381
+},
+{
+"s": "HUMX-M",
+"n": "HUMAN XT-M",
+"type": "Shares",
+"mcap_k_ils": 3294
+},
+{
+"s": "AUSA-M",
+"n": "AURA SMART-M",
+"type": "Shares",
+"mcap_k_ils": 3245
+},
+{
+"s": "WATR-M",
+"n": "WATER IO-M",
+"type": "Shares",
+"mcap_k_ils": 2289
+},
+{
+"s": "GLEN-M",
+"n": "GLOBE PU-M",
+"type": "Participation Unit",
+"mcap_k_ils": 1068
+},
+{
+"s": "BULL-M",
+"n": "BULL TRADING-M",
+"type": "Shares",
+"mcap_k_ils": 540
+}
+]
+}

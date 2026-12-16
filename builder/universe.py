@@ -13,20 +13,16 @@ import time
 
 import pandas as pd
 
-# Main stock indexes of each country (Wikipedia lists), Yahoo Finance symbols for prices
-INDEXES = [
-    ("US", "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", "", ["Symbol"], ["Security"]),
-    ("US", "https://en.wikipedia.org/wiki/Nasdaq-100", "", ["Ticker", "Symbol"], ["Company", "Security"]),
-    ("IL", "https://en.wikipedia.org/wiki/TA-125_Index", ".TA", ["Symbol"], ["Name"]),
-    ("GB", "https://en.wikipedia.org/wiki/FTSE_100_Index", ".L", ["Ticker", "EPIC"], ["Company"]),
-    ("DE", "https://en.wikipedia.org/wiki/DAX", ".DE", ["Ticker"], ["Company"]),
-    ("FR", "https://en.wikipedia.org/wiki/CAC_40", ".PA", ["Ticker"], ["Company"]),
-    ("IN", "https://en.wikipedia.org/wiki/NIFTY_50", ".NS", ["Symbol"], ["Company name", "Company Name", "Company"]),
-    ("CA", "https://en.wikipedia.org/wiki/S%26P/TSX_60", ".TO", ["Symbol"], ["Company"]),
-    ("HK", "https://en.wikipedia.org/wiki/Hang_Seng_Index", ".HK", ["Ticker", "Stock code", "Code"], ["Name", "Company"]),
-]
+# Official exchange sources (no encyclopedias):
+#   US     - Nasdaq Trader symbol directory: every company listed on Nasdaq, NYSE, NYSE American (updated daily by Nasdaq)
+#   Israel - Tel Aviv Stock Exchange "Market Data - Shares" list (tase_official.json, exported from market.tase.co.il)
+#   India  - National Stock Exchange of India, NIFTY 500 constituents
+US_FILES = ["https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt",
+            "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt"]
+NSE_FILE = "https://archives.nseindia.com/content/indices/ind_nifty500list.csv"
+SKIP_WORDS = (" warrant", " right", " unit", " units", "preferred", " notes", "debenture", "% ", " depositary share")
 CHUNK = 100
-MAX_U_BARS = 300
+MAX_U_BARS = 200
 
 
 def r4(x):
@@ -35,68 +31,72 @@ def r4(x):
     return float(f"{x:.5g}")
 
 
-def _tables(url):
-    import io
+def _get(url):
     import requests
-    html = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (StockBoundaries; +https://github.com/Linda-Josh)"}, timeout=30).text
-    return pd.read_html(io.StringIO(html))
+    return requests.get(url, headers={"User-Agent": "Mozilla/5.0 (StockBoundaries)", "Accept": "*/*"}, timeout=40).text
 
 
-def _col(df, names):
-    cols = {str(c).split("[")[0].strip().lower(): c for c in df.columns}
-    for n in names:
-        if n.lower() in cols:
-            return cols[n.lower()]
-    return None
+def us_companies():
+    out = []
+    for url in US_FILES:
+        try:
+            lines = _get(url).splitlines()
+        except Exception as e:
+            print(f"US list {url} failed: {e}")
+            continue
+        head = lines[0].split("|")
+        ix = {h.strip(): i for i, h in enumerate(head)}
+        sym = ix.get("Symbol", ix.get("ACT Symbol"))
+        exch = ix.get("Exchange")
+        for ln in lines[1:]:
+            p = ln.split("|")
+            if len(p) < len(head) or ln.startswith("File Creation Time"):
+                continue
+            name = p[ix["Security Name"]]
+            if p[ix["ETF"]] == "Y" or p[ix["Test Issue"]] == "Y" or any(w in name.lower() for w in SKIP_WORDS):
+                continue
+            t = p[sym].strip().replace(".", "-").replace("$", "-P")
+            if not t or "-P" in t:
+                continue
+            x = {"A": "NYSE American", "N": "NYSE", "P": "NYSE Arca", "Z": "Cboe", "V": "IEX"}.get(p[exch], p[exch]) if exch is not None else "Nasdaq"
+            import re
+            nm = re.sub(r"\s+(New\s+)?(Common Stock|Ordinary Shares?|Class [A-C] (Common Stock|Ordinary Shares?)|Common Shares?)\b.*$", "", name.split(" - ")[0]).strip()
+            out.append({"t": t, "n": (nm or name)[:60], "s": "", "c": "US", "x": x})
+    return out
 
 
-def _sym(raw, cc, suffix):
-    t = str(raw).strip().upper()
-    if ":" in t:
-        t = t.split(":")[-1].strip()
-    t = t.replace(" ", "")
-    if cc == "HK":
-        d = "".join(ch for ch in t if ch.isdigit())
-        return (d.zfill(4) + ".HK") if d else None
-    if cc == "US":
-        return t.replace(".", "-") or None
-    t = t.rstrip(".")
-    if suffix and t.endswith(suffix.upper()):
-        return t
-    if cc in ("GB", "CA"):
-        t = t.replace(".", "-")
-    return (t + suffix) if t else None
+def tase_companies():
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = json.load(open(os.path.join(here, "tase_official.json"), encoding="utf-8"))
+    return [{"t": r["s"] + ".TA", "n": r["n"].title(), "s": "", "c": "IL", "x": "TASE"} for r in d["shares"]]
+
+
+def nse_companies():
+    import csv
+    import io
+    try:
+        rows = list(csv.DictReader(io.StringIO(_get(NSE_FILE))))
+    except Exception as e:
+        print(f"NSE list failed: {e}")
+        return []
+    return [{"t": r["Symbol"].strip() + ".NS", "n": r["Company Name"].strip()[:60], "s": r.get("Industry", "").strip(),
+             "c": "IN", "x": "NSE"} for r in rows if r.get("Symbol")]
 
 
 def build_universe(core: list) -> list[dict]:
     """core: page COMPANIES [t, name, sector, ex]. They stay first and keep their own data (all.json)."""
     seen = {c[0] for c in core}
     uni = []
-    for cc, url, suffix, sym_cols, name_cols in INDEXES:
+    for label, fn in (("US (Nasdaq Trader)", us_companies), ("Israel (TASE)", tase_companies), ("India (NSE)", nse_companies)):
         n0 = len(uni)
         try:
-            tables = _tables(url)
+            for u in fn():
+                if u["t"] not in seen:
+                    seen.add(u["t"])
+                    uni.append({**u, "p": None, "ch": None})
         except Exception as e:
-            print(f"list {url} failed: {e}")
-            continue
-        best = None
-        for df in tables:
-            sc, nc = _col(df, sym_cols), _col(df, name_cols)
-            if sc is not None and nc is not None and len(df) >= 20 and (best is None or len(df) > len(best[0])):
-                best = (df, sc, nc)
-        if not best:
-            print(f"list {url}: no constituents table")
-            continue
-        df, sc, nc = best
-        secc = next((c for c in df.columns if any(w in str(c).lower() for w in ("sector", "industry"))), None)
-        for _, r in df.iterrows():
-            t = _sym(r[sc], cc, suffix)
-            if not t or t in seen or t.startswith("NAN"):
-                continue
-            seen.add(t)
-            uni.append({"t": t, "n": str(r[nc])[:60], "s": (str(r[secc])[:40] if secc is not None and str(r[secc]) != "nan" else ""),
-                        "c": cc, "x": "", "p": None, "ch": None})
-        print(f"universe {cc} from {url.split('/')[-1]}: {len(uni) - n0} companies")
+            print(f"{label} failed: {e}")
+        print(f"universe {label}: {len(uni) - n0} companies")
     return uni
 
 

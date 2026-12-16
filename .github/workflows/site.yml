@@ -28,11 +28,28 @@ jobs:
           cache: pip
           cache-dependency-path: builder/requirements-cloud.txt
       - run: pip install -r builder/requirements-cloud.txt
+      # the list of all companies + their prices: rebuilt once an hour, reused from cache in between
+      - name: Restore all-companies data
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            builder/data/universe.json
+            builder/data/u
+          key: universe-${{ github.run_id }}
+          restore-keys: universe-
       - name: Fetch real market data
         env:
           SB_HEADLESS: "1"
-          SB_UNIVERSE: "1"
-        run: python builder/export_data.py builder/engine.js
+        run: |
+          if [ "$(date -u +%M)" -lt 15 ] || [ ! -f builder/data/universe.json ] || [ "${{ github.event_name }}" != "schedule" ]; then export SB_UNIVERSE=1; echo "rebuilding all companies"; fi
+          python builder/export_data.py builder/engine.js
+      - name: Save all-companies data
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            builder/data/universe.json
+            builder/data/u
+          key: universe-${{ github.run_id }}
       - name: Assemble site
         run: |
           mkdir -p _site/data
