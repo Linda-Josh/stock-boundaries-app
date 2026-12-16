@@ -67,7 +67,7 @@ function swingTraces(b,AX,w,mp){const{ph,pl}=pivots(b,w),z=zigzag(b,ph,pl,mp),TT
  const q=z.at(-1);if(q&&x-1-q.i>=3)add(leg(b,q.i,x-1),q.i,AX.length-1,3.5,1,'cur');
  return TT}
 function rolling(b,w,u){const{ph,pl}=pivots(b,w),U=[],D=[];for(let i=0;i<b.length;i++){const hx=ph.filter(p=>p+w<=i).slice(-u),lx=pl.filter(p=>p+w<=i).slice(-u);if(hx.length&&lx.length){const c=channel(b,hx,lx);U.push(c.up.s*i+c.up.b);D.push(c.lo.s*i+c.lo.b)}else{U.push(NaN);D.push(NaN)}}return{U,D}}
-function signals(b,U,D,ent,exr,t,w,mp,F={conf:1,cool:0}){t/=100;let lastExit=-1e9;const above=i=>{for(let k=0;k<F.conf;k++){const j=i-k;if(j<0||isNaN(U[j])||!(b[j].c>U[j]*(1+t)))return false}return true};const{ph,pl}=pivots(b,w),sig=[],tr=[],turns=[];let pos=null;
+function signals(b,U,D,ent,exr,t,w,mp,F={conf:1,cool:0}){t/=100;let lastExit=-1e9;const above=i=>{for(let k=0;k<F.conf;k++){const j=i-k;if(j<0||isNaN(U[j])||!(b[j].c>U[j]*(1+t)))return false}return true};const{ph,pl}=pivots(b,w),sig=[],tr=[],turns=[],downs=[];let pos=null;const belowR=i=>{for(let k=0;k<F.conf;k++){const j=i-k;if(j<0||isNaN(D[j])||!(b[j].c<D[j]*(1-t)))return false}return true};
  // live turning-point detector: a low is confirmed when price closes mp% above it, a peak when it closes mp% below it
  let dir=-1,ext=b[0].l,exti=0;
  for(let i=1;i<b.length;i++){const u=U[i],l=D[i],C=b[i].c;let ev=null;
@@ -86,8 +86,9 @@ function signals(b,U,D,ent,exr,t,w,mp,F={conf:1,cool:0}){t/=100;let lastExit=-1e
    else if(exr==="peak"&&ev&&ev.k==='peak'&&ev.at>=pos.i){why=T("w_peak",fmt(ev.v));peak=ev.at}
    else if(exr==="target"&&i-1-pos.i>=2){const c=leg(b,pos.i,i-1),u2=c.s*i+c.ub;if(b[i].h>=u2){why=T("w_target");px=u2}}
    if(why){if(peak==null){peak=pos.i;for(let k=pos.i;k<=i;k++)if(b[k].h>b[peak].h)peak=k}
-    sig.push({i,p:px,kind:"exit",why});lastExit=i;tr.push({ei:pos.i,ep:pos.p,xi:i,xp:px,pnl:(px/pos.p-1)*100,why,path:pos.path,mins:pos.mins,low:pos.low,peak});pos=null}}}
- return{sig,tr,open:pos,turns}}
+    sig.push({i,p:px,kind:"exit",why});lastExit=i;tr.push({ei:pos.i,ep:pos.p,xi:i,xp:px,pnl:(px/pos.p-1)*100,why,path:pos.path,mins:pos.mins,low:pos.low,peak});pos=null}}
+  if(!pos&&lastExit!==i&&belowR(i)&&!belowR(i-1))downs.push({i,p:b[i].c,line:D[i],why:T("w_below_red",fmt(D[i]))})}
+ return{sig,tr,open:pos,turns,downs}}
 function projection(s,b,x,vol){const H=PJD*24,now=b[x].t;let raw=0,nUp=0,nDn=0,nOff=0;const items=[];
  for(const n of s.news||[]){if(!n.on){nOff++;continue}if(n.i>x)continue;const ageD=Math.max(0,(now-(b[Math.max(0,n.i)]?.t??now))/864e5),dec=Math.pow(.5,ageD/3);
   const push=n.score*n.imp*vol*(n.cat==='weather'?.6:1)*spreadW(n)*dec;raw+=push;if(push>0)nUp++;else if(push<0)nDn++;if(Math.abs(push)>1e-6)items.push({n,push})}

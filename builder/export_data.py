@@ -57,13 +57,34 @@ GENERAL_WORDS = ["stock market", "stocks", "economy", "recession", "inflation", 
                  "dow", "s&p", "wall street", "war ", "shutdown", "jobs report", "fed "]
 
 
+# policy words: what a statement means for stock prices (headline sentiment alone misses most of these)
+POLICY_POS = ["export more", "willing to export", "lift ban", "lifts ban", "eases", "ease restrictions", "approve", "approves",
+              "trade deal", "deal with", "agreement", "truce", "pause tariffs", "delay tariffs", "exempt", "exemption",
+              "rate cut", "cut rates", "cuts rates", "lower rates", "lowering rates", "stimulus", "tax cut", "boost",
+              "support", "invest", "investment", "record", "strong demand", "output cut", "cut output", "cuts output"]
+POLICY_NEG = ["tariff", "ban ", "bans", "restrict", "curb", "sanction", "hike", "raise rates", "higher rates", "higher for longer", "no rush to cut", "probe",
+              "investigat", "threat", "threaten", "halt", "block", "crackdown", "shutdown", "recession", "slowdown",
+              "raise output", "boost output", "increase output", "weak demand", "warns", "warning", "fine "]
+UNDO = ["pause", "delay", "exempt", "lift", "remove", "cut tariffs", "lower tariffs", "drop"]
+
+
+def policy_tone(title, base):
+    t = " " + title.lower() + " "
+    p = sum(1 for w in POLICY_POS if w in t)
+    n = sum(1 for w in POLICY_NEG if w in t)
+    if n and any(u in t for u in UNDO) and "tariff" in t:
+        p, n = p + 1, n - 1           # "pause tariffs", "cut tariffs" are good news for stocks
+    return max(-1.0, min(1.0, base + 0.35 * (p - n)))
+
+
 def statements():
     """Statements and posts by market-moving people, as reported in the news (minutes after they appear)."""
     rows = []
     for who, q, scope in STATEMENT_SOURCES:
         try:
-            for it in core._google_news(q, 12):
+            for it in core._google_news(q + " when:30d", 60):
                 s_, imp, kw = core.sentiment(it["title"])
+                s_ = policy_tone(it["title"], s_)
                 rows.append({**it, "who": who, "scope": scope, "score": s_, "impact": max(imp, 2), "cat": "statement"})
         except Exception as e:
             print(f"statements {who}: {e}")
@@ -86,8 +107,13 @@ def statements_for(st, t, name, sec, ex):
     scoped = st["scope"].apply(lambda sc: "all" in sc or t in sc or sec in sc or ("TASE" in sc and ex == "TASE"))
     general = low.apply(lambda x: any(w in x for w in GENERAL_WORDS))
     narrow = st["scope"].apply(lambda sc: "all" not in sc)          # e.g. OPEC -> energy, Bank of Israel -> TASE
-    pick = st[mine | (scoped & topical) | (scoped & narrow) | (scoped & general)]
-    return news_rows(pick, "statement", 12)
+    pick = st[mine | (scoped & topical) | (scoped & narrow) | (scoped & general)].copy()
+    if pick.empty:
+        return []
+    # spread over the last weeks: at most 3 statements a day, so the chart shows how earlier statements moved the price
+    pick["day"] = pd.to_datetime(pick["time"], utc=True, errors="coerce").dt.strftime("%Y-%m-%d")
+    pick = pick.sort_values("time", ascending=False).groupby("day", sort=False).head(3)
+    return news_rows(pick, "statement", 30)
 
 
 def companies():
