@@ -798,7 +798,7 @@ async function setCandles(c){
  if(c==='1d'&&CO[cur]?.k&&!REALD1?.tickers?.[cur]){toast(T('loading_co',cur));await fetchD1Chunk(CO[cur].k)}
  if(c==='1d'&&!(REALD1.tickers&&Array.isArray(REALD1.tickers[cur])&&REALD1.tickers[cur].length>=40)){toast(T('d1_none'));return}
  if(c==='1m'&&!hasReal(cur)){toast(T('m1_none'));return}
- stopReplay();M1=c==='1m';D1=c==='1d';for(const k of Object.keys(PREV))delete PREV[k];for(const k of Object.keys(state))delete state[k];
+ stopReplay();M1=c==='1m';D1=c==='1d';if(!M1&&!D1&&needsChunk(cur)){toast(T('loading_co',cur));try{await fetchChunk(CO[cur].k)}catch(e){}}for(const k of Object.keys(PREV))delete PREV[k];for(const k of Object.keys(state))delete state[k];
  per=M1?{today:true,h:24}:D1?{h:24*365}:{h:168};document.querySelectorAll('#cndl [data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));
  ensure(cur);syncPer();resetDates();chips();render();if(VM==='grid')renderGrid(true)}
 async function loadReal(){try{const r=await fetch('data/all.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();if(!d||typeof d.tickers!=='object')throw new Error('bad');
