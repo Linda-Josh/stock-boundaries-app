@@ -89,19 +89,19 @@ function signals(b,U,D,ent,exr,t,w,mp,F={conf:1,cool:0}){t/=100;let lastExit=-1e
     sig.push({i,p:px,kind:"exit",why});lastExit=i;tr.push({ei:pos.i,ep:pos.p,xi:i,xp:px,pnl:(px/pos.p-1)*100,why,path:pos.path,mins:pos.mins,low:pos.low,peak});pos=null}}
   if(!pos&&lastExit!==i&&belowR(i)&&!belowR(i-1))downs.push({i,p:b[i].c,line:D[i],why:T("w_below_red",fmt(D[i]))})}
  return{sig,tr,open:pos,turns,downs}}
-function projection(s,b,x,vol,extra=[]){const H=PJD*24,now=b[x].t;let raw=0,nUp=0,nDn=0,nOff=0,rawP=0;const items=[];
+function projection(s,b,x,vol,extra=[]){const H=D1?PJD*5:PJD*24,now=b[x].t;let raw=0,nUp=0,nDn=0,nOff=0,rawP=0;const items=[];
  for(const q of extra){raw+=q.push;rawP+=q.push;if(q.push>0)nUp++;else if(q.push<0)nDn++;if(Math.abs(q.push)>1e-6)items.push({n:{title:q.title,src:q.src},push:q.push,pat:1})}
  for(const n of s.news||[]){if(!n.on){nOff++;continue}if(n.i>x)continue;const ageD=Math.max(0,(now-(b[Math.max(0,n.i)]?.t??now))/864e5),dec=Math.pow(.5,ageD/3);
   const push=n.score*n.imp*vol*(n.cat==='weather'?.6:1)*spreadW(n)*dec;raw+=push;if(push>0)nUp++;else if(push<0)nDn++;if(Math.abs(push)>1e-6)items.push({n,push})}
  // realistic size: many headlines do not add up linearly - the total is capped near one normal move over the horizon
- const C=Math.max(.5,vol*Math.sqrt(PJD)*.9),drift=C*Math.tanh(raw/C),scale=raw?drift/raw:0;
+ const C=Math.max(.5,vol*Math.sqrt(D1?PJD*5:PJD)*.9),drift=C*Math.tanh(raw/C),scale=raw?drift/raw:0;
  // each headline is priced in step by step: the biggest first (hours), smaller ones later (up to ~2 days)
  items.sort((p,q)=>Math.abs(q.push)-Math.abs(p.push));
- const st=items.map((it,r)=>({it,c:it.push*scale,tau:Math.min(H*.7,4+r*10)}));
+ const st=items.map((it,r)=>({it,c:it.push*scale,tau:D1?Math.min(H*.7,.6+r*.5):Math.min(H*.7,4+r*10)}));
  const trend=k=>st.reduce((a,q)=>a+q.c*(1-Math.exp(-k/q.tau)),0),endT=trend(H);
  // natural up-and-down: a fixed (seeded) random walk tied back to the path at the end, so the line is wavy but repeatable
  let seed=(Math.round(b[x].t/36e5)*2654435761+Math.round(b[x].c*1000))>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296-.5};
- const hv=vol/Math.sqrt(7),w=[0];for(let k=1;k<=H;k++)w.push(w[k-1]*.92+rnd()*hv*.55);
+ const hv=D1?vol:vol/Math.sqrt(7),w=[0];for(let k=1;k<=H;k++)w.push(w[k-1]*.92+rnd()*hv*.55);
  const path=[...Array(H+1)].map((_,k)=>({k,m:trend(k)*(endT?drift/endT:1)+(w[k]-w[H]*k/H),band:hv*Math.sqrt(k)}));
  const steps=st.slice(0,5).map(q=>{const k=Math.max(1,Math.min(H,Math.round(q.tau)));return{k,m:path[k].m,c:q.c,title:q.it.n.title,src:q.it.n.src}});
  return{H,drift,nUp,nDn,nOff,path,steps,partP:rawP*scale,partN:(raw-rawP)*scale}}
