@@ -268,6 +268,21 @@ def main():
                 ts = pd.Timestamp(ts)
                 ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
                 rows.append([int(ts.timestamp()), r4(r["Open"]), r4(r["High"]), r4(r["Low"]), r4(r["Close"])])
+            # Yahoo's daily history can lag a day: build the newest days from the hourly candles (last = official close)
+            hb = (out.get(t) or {}).get("b") or []
+            if rows and hb:
+                last_day = datetime.fromtimestamp(rows[-1][0], timezone.utc).date()
+                extra = {}
+                for ts_, o, h, l, c in hb:
+                    d = datetime.fromtimestamp(ts_, timezone.utc).date()
+                    if d <= last_day:
+                        continue
+                    x = extra.get(d)
+                    if x is None:
+                        extra[d] = [rows[-1][0] + (d - last_day).days * 86400, o, h, l, c]
+                    else:
+                        x[2], x[3], x[4] = max(x[2], h), min(x[3], l), c
+                rows += [extra[d] for d in sorted(extra)]
             d1[t] = rows
         except Exception as e:
             print(f"{t}: daily failed {e}")
