@@ -41,7 +41,7 @@ td.eff{min-width:190px}td.eff small{display:block;color:var(--mute);margin-top:3
 .tag.more{cursor:pointer;border:1px solid var(--line);background:var(--panel);font-weight:600;width:100%;padding:10px}
 #xbar{position:relative;height:14px;margin:0 0 10px;background:#f1f3f7;border-radius:7px;touch-action:none;cursor:pointer;user-select:none}#xbar::before{content:"";position:absolute;left:-10px;right:-10px;top:-10px;bottom:-10px}#xthumb{position:absolute;top:2px;bottom:2px;background:#c5ccd8;border-radius:5px;cursor:grab;min-width:24px;transition:background .15s}#xbar:hover #xthumb,#xthumb:active{background:#98a2b3}#xthumb:active{cursor:grabbing}#xbar .h{position:absolute;top:-4px;bottom:-4px;width:12px;cursor:ew-resize}#xbar .h::after{content:"";position:absolute;top:3px;bottom:3px;left:4px;width:4px;border-radius:2px;background:#667085;opacity:0;transition:opacity .15s}#xbar:hover .h::after{opacity:1}#xbar .h.l{left:-2px}#xbar .h.r{right:-2px}@media (pointer:coarse){#xbar{height:18px}#xbar .h::after{opacity:1}}body.vgrid #xbar{display:none}#cw{position:relative}#ybar{position:absolute;width:12px;background:#f1f3f7;border-radius:6px;touch-action:none;cursor:pointer;user-select:none;z-index:2}#ybar::before{content:"";position:absolute;left:-8px;right:-8px;top:-6px;bottom:-6px}#ythumb{position:absolute;left:2px;right:2px;background:#c5ccd8;border-radius:4px;cursor:grab;min-height:24px;transition:background .15s}#ybar:hover #ythumb,#ythumb:active{background:#98a2b3}#ybar .h{position:absolute;left:-4px;right:-4px;height:12px;cursor:ns-resize}#ybar .h::after{content:"";position:absolute;left:3px;right:3px;top:4px;height:4px;border-radius:2px;background:#667085;opacity:0;transition:opacity .15s}#ybar:hover .h::after{opacity:1}#ybar .h.t{top:-2px}#ybar .h.b{bottom:-2px}@media (pointer:coarse){#ybar{width:16px}#ybar .h::after{opacity:1}}body.vgrid #ybar{display:none}
 .anp{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:10px 0 6px;padding:8px 10px;border-radius:10px;background:rgba(122,90,248,.06);font-size:14px}.anl{margin:4px 0 8px;padding-inline-start:18px;font-size:13px}.anl li{margin:3px 0}.anl li b,.anp b{font-size:14px!important;font-weight:700}.anp span{font-size:13px;color:#475467}.rec{color:#667085;font-weight:400}
-#chart{position:relative}#lwfut{position:absolute;top:0;pointer-events:none;background:rgba(122,90,248,.07);border-left:1.5px dashed #7a5af8;z-index:1}#lwfut span{position:absolute;bottom:6px;left:6px;font-size:12px;color:#7a5af8;background:rgba(122,90,248,.12);padding:2px 6px;border-radius:5px;white-space:nowrap}#lwleg{position:absolute;top:6px;left:28px;z-index:3;font-size:12px;line-height:1.5;pointer-events:none;background:rgba(255,255,255,.82);padding:3px 8px;border-radius:6px;color:#131722;max-width:calc(100% - 120px)}#lwleg span{margin-inline-start:8px;color:#787b86}#lwleg i{font-style:normal}#lwleg .nm{color:#787b86}#lwleg .mi{margin-top:3px;padding-top:3px;border-top:1px solid #e0e3eb;color:#131722;font-size:12px}
+#chart{position:relative}#lwicons{position:absolute;left:0;top:0;height:0;z-index:2}#lwicons i{position:absolute;transform:translateX(-50%);cursor:help}#lwicons .nd{top:50px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);border:1px solid #fff;border-radius:1px}#lwicons .ps{top:31px;font-style:normal;font-size:14px;line-height:1;color:#7a5af8;text-shadow:0 0 2px #fff}#lwfut{position:absolute;top:0;pointer-events:none;background:rgba(122,90,248,.07);border-left:1.5px dashed #7a5af8;z-index:1}#lwfut span{position:absolute;bottom:6px;left:6px;font-size:12px;color:#7a5af8;background:rgba(122,90,248,.12);padding:2px 6px;border-radius:5px;white-space:nowrap}#lwleg{position:absolute;top:6px;left:28px;z-index:3;font-size:12px;line-height:1.5;pointer-events:none;background:rgba(255,255,255,.82);padding:3px 8px;border-radius:6px;color:#131722;max-width:calc(100% - 120px)}#lwleg span{margin-inline-start:8px;color:#787b86}#lwleg i{font-style:normal}#lwleg .nm{color:#787b86}#lwleg .mi{margin-top:3px;padding-top:3px;border-top:1px solid #e0e3eb;color:#131722;font-size:12px}
 .pill.statement{background:#7a5af8}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -558,7 +558,7 @@ function patternPush(PS,all,vol){const N=all.length,K=PS.P.K||5,out=[];
 function futT(t,k){if(!D1)return t+(k+1)*STEPMS();let d=t,n=0;while(n<=k){d+=864e5;const w=new Date(d).getDay();if(w!==0&&w!==6)n++}return d}
 const D1CH={},D1TRIED={};
 function fetchD1Chunk(k){if(D1CH[k])return D1CH[k];return D1CH[k]=fetch('data/u1d/'+k+'.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.tickers&&typeof d.tickers==='object'){REALD1=REALD1||{tickers:{}};Object.assign(REALD1.tickers,d.tickers)}return d}).catch(()=>null)}
-let LWNC=0,LW=null,LWCAND=null,LWS=[],LWKEY='',LWMAN=null,LWTT=[],LWINFO=new Map(),LWLAST=null,LWPROJ=null,LWTMP=null,LWDOWN=null;
+let LWICONS=[],LWNC=0,LW=null,LWCAND=null,LWS=[],LWKEY='',LWMAN=null,LWTT=[],LWINFO=new Map(),LWLAST=null,LWPROJ=null,LWTMP=null,LWDOWN=null;
 const useLWC=()=>!!window.LightweightCharts;
 const LWDASH={dot:1,dash:2,solid:0,dashdot:3,longdash:3};
 const whoOf=n=>{const p=String(n.src||'').split(' · ');return p.length>1?p[0]:(n.who||p[0]||'')};
@@ -1088,12 +1088,12 @@ function lwTimes(AXT){const out=[];let prev=-Infinity;for(const t of AXT){let v=
 function lwInit(){const el=$('chart'),L=LightweightCharts;el.innerHTML='';const coarse=matchMedia('(pointer:coarse)').matches;
  LW=L.createChart(el,{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:'#131722',fontFamily:'Rubik, system-ui, sans-serif',fontSize:12},
   grid:{vertLines:{color:'rgba(42,46,57,.06)'},horzLines:{color:'rgba(42,46,57,.06)'}},crosshair:{mode:L.CrosshairMode.Normal,vertLine:{color:'#9598a1',labelBackgroundColor:'#131722'},horzLine:{color:'#9598a1',labelBackgroundColor:'#131722'}},
-  rightPriceScale:{borderVisible:false,scaleMargins:{top:.1,bottom:.08}},timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:3,barSpacing:9,minBarSpacing:.5},
+  rightPriceScale:{borderVisible:false,scaleMargins:{top:.13,bottom:.08}},timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:3,barSpacing:9,minBarSpacing:.5},
   handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:!coarse},handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:true},
   localization:{priceFormatter:p=>fmt(p)}});
- LW.timeScale().subscribeVisibleLogicalRangeChange(()=>{updBar();lwFut()});
+ LW.timeScale().subscribeVisibleLogicalRangeChange(()=>{updBar();lwFut();lwIcons()});
  LW.subscribeCrosshairMove(p=>lwLegend(p));
- const lg=document.createElement('div');lg.id='lwleg';el.appendChild(lg);const fu=document.createElement('div');fu.id='lwfut';fu.innerHTML='<span></span>';el.appendChild(fu);new ResizeObserver(()=>lwFut()).observe(el);
+ const lg=document.createElement('div');lg.id='lwleg';el.appendChild(lg);const fu=document.createElement('div');fu.id='lwfut';fu.innerHTML='<span></span>';el.appendChild(fu);const ic=document.createElement('div');ic.id='lwicons';el.appendChild(ic);new ResizeObserver(()=>{lwFut();lwIcons()}).observe(el);
  // drawing your own lines: press ✏ and drag on the chart
  const pos=e=>{const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,l=LW.timeScale().coordinateToLogical(x),p=LWCAND.coordinateToPrice(y);return l==null||p==null?null:{l,p}};
  el.addEventListener('pointerdown',e=>{if(!DRAWING||!LWCAND)return;const p=pos(e);if(!p)return;LWDOWN=p;el.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()},true);
@@ -1127,13 +1127,11 @@ function drawLWC(trs,b,after,AX,AXT,price,PTN,x){
   if(md.includes('markers')){const mk=t.marker||{},col=k=>Array.isArray(mk.color)?mk.color[k]:(mk.color||'#787b86'),sym=k=>Array.isArray(mk.symbol)?mk.symbol[k]:mk.symbol,txt=k=>Array.isArray(t.text)?t.text[k]:(typeof t.text==='string'?t.text:'');
    xs.forEach((i,k)=>{if(i==null)return;const y=ys[k],sh=lwMarkerShape(sym(k));const hv=Array.isArray(t.hovertext)?t.hovertext[k]:t.hovertext;
     let position='inBar';if(i<nC){const c=i<b.length?b[i]:after[i-b.length];position=sh==='arrowUp'?'belowBar':sh==='arrowDown'?'aboveBar':(y>=c.h?'aboveBar':y<=c.l?'belowBar':'inBar')}
-    const big=[T('lg_entry'),T('lg_exit'),T('lg_down'),T('lg_pj')].includes(t.name),m={time:LWTT[i],position,shape:sh,color:col(k)||'#787b86',text:(SHOWLBL||big)?String(txt(k)||(t.name===T('lg_down')?T('t_down'):'')):'',size:big?1.7:t.name===T('lg_cdl')?.6:1};
-    if(i<nC)markers.push(m);else futM.push({...m,position:'inBar'});info(i,hv||(t.name?`<b>${esc(t.name)}</b>`:''))})}}
+    const big=[T('lg_entry'),T('lg_exit'),T('lg_down'),T('lg_pj')].includes(t.name),m={time:LWTT[i],position,shape:sh,color:col(k)||'#787b86',text:(SHOWLBL||big)?String(txt(k)||(t.name===T('lg_down')?T('t_down'):'')):'',size:big?1.1:t.name===T('lg_cdl')?.5:.8};
+    if(i<nC)markers.push(m);else futM.push({...m,position:'inBar',size:Math.min(m.size,.5)});info(i,hv||(t.name?`<b>${esc(t.name)}</b>`:''))})}}
  // news and statements: one small dot under the time axis side of the candle (details when you point at it)
- if(NM.size){let hi=-Infinity,lo=Infinity;for(const c of b){hi=Math.max(hi,c.h);lo=Math.min(lo,c.l)}const rg=hi-lo||hi*.02,yN=hi+rg*.07,yP=hi+rg*.13,pick=a=>{const g=a.filter(c=>c==='#12b76a').length,r=a.filter(c=>c==='#e5383b').length;return g>r?'#12b76a':r>g?'#e5383b':'#98a2b3'};
-  const mkRow=(y,list)=>{if(!list.length)return;const s=LW.addLineSeries({lineVisible:false,color:'rgba(0,0,0,0)',lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false,pointMarkersVisible:false});s.setData(list.map(q=>({time:LWTT[q.i],value:y})));s.setMarkers(list.map(q=>q.m));LWS.push(s)};
-  const nr=[],pr=[];for(const[i,o]of[...NM].sort((a,c)=>a[0]-c[0])){if(o.n)nr.push({i,m:{time:LWTT[i],position:'inBar',shape:'circle',color:pick(o.nc),size:1.1}});if(o.p)pr.push({i,m:{time:LWTT[i],position:'inBar',shape:'square',color:'#7a5af8',text:'★',size:1}});info(i,o.h.slice(0,2).join('<br>')+(o.h.length>2?`<br><span style="color:#787b86">+${o.h.length-2}</span>`:''))}
-  mkRow(yN,nr);mkRow(yP,pr)}
+ LWICONS=[];{const pick=a=>{const g=a.filter(c=>c==='#12b76a').length,r=a.filter(c=>c==='#e5383b').length;return g>r?'#12b76a':r>g?'#e5383b':'#98a2b3'};
+  for(const[i,o]of NM){const tip=o.h.map(h=>String(h).replace(/<br>/g,' · ').replace(/<[^>]+>/g,'')).join('\n');if(o.n)LWICONS.push({t:LWTT[i],k:'n',c:pick(o.nc),tip});if(o.p)LWICONS.push({t:LWTT[i],k:'p',c:'#7a5af8',tip});info(i,o.h.slice(0,2).join('<br>')+(o.h.length>2?`<br><span style="color:#787b86">+${o.h.length-2}</span>`:''))}}
  // chart patterns: a labelled mark in the middle of each pattern
  if(SHOWPT)for(const q of PTN.chart){const ip=q.pts[Math.floor(q.pts.length/2)],top=q.dir<0||(q.dir===0&&q.key!=='dbot');markers.push({time:LWTT[ip],position:top?'aboveBar':'belowBar',shape:'circle',color:q.dir>0?'#089981':q.dir<0?'#f23645':'#787b86',text:T('pt_'+q.key)+(q.dir>0?' ↑':q.dir<0?' ↓':''),size:.7});info(ip,`<b>${esc(T('pt_'+q.key))}</b> · ${esc(T('ptd_'+q.key))}`)}
  markers.sort((p,q)=>p.time-q.time);LWCAND.setMarkers(markers);
@@ -1144,7 +1142,7 @@ function drawLWC(trs,b,after,AX,AXT,price,PTN,x){
  // what part of the time line to show: keep the user's view while the company and period stay the same
  const key=CH.key+'|'+b.length+'|'+(b[0]?.t||0)+'|'+UIREV;LWLAST={b,after,x};
  if(key!==LWKEY){LWKEY=key;LWMAN=null;let st=per.today?Math.max(0,b.findIndex(c=>c.t>=todayFrom(state[cur].bars))):0;if(D1)st=Math.max(st,nC-90);else st=Math.max(st,nC-260);const vr={from:st-.5,to:AXT.length-.5};LW.timeScale().setVisibleLogicalRange(vr);setTimeout(()=>{LW.timeScale().setVisibleLogicalRange(vr);setTimeout(lwFut,60)},40);LW.priceScale('right').applyOptions({autoScale:true})}
- LWNC=nC;lwFut();setTimeout(lwFut,80);lwLegend(null);const lb=document.querySelector('#ctools [data-z="leg"]');if(lb)lb.hidden=true;setTimeout(updBar,30)}
+ LWNC=nC;lwIcons();lwFut();setTimeout(lwFut,80);lwLegend(null);const lb=document.querySelector('#ctools [data-z="leg"]');if(lb)lb.hidden=true;setTimeout(updBar,30)}
 function lwLegend(p){const el=$('lwleg');if(!el||!LWLAST)return;const{b,x}=LWLAST;let c=null,t=null;
  if(p&&p.time!=null&&p.seriesData&&LWCAND){const d=p.seriesData.get(LWCAND);if(d&&d.open!=null){c=d;t=p.time}}
  let hov=!!c;if(!c){const q=b[x];c={open:q.o,high:q.h,low:q.l,close:q.c};t=LWTT[x]}
@@ -1169,6 +1167,12 @@ function rsz(){if(LW){updBar();return}const c=$('chart');if(c&&c.offsetParent)Pr
 // shaded future area with its label (where the projection is drawn)
 function lwFut(){const f=$('lwfut');if(!f||!LW)return;const n=CH?.AXT.length||0;if(LWNC>=n||LWNC<1||LWNC>=LWTT.length||M1){f.hidden=true;return}const ts=LW.timeScale(),c1=ts.timeToCoordinate(LWTT[LWNC]),c0=ts.timeToCoordinate(LWTT[LWNC-1]),x0=c1!=null&&c0!=null?(c0+c1)/2:c1,w=lwPane().w;
  if(x0==null||x0>=w){f.hidden=true;return}f.hidden=false;const l=Math.max(0,x0);f.style.left=l+'px';f.style.width=(w-l)+'px';f.style.height=lwPane().h+'px';f.firstChild.textContent=T('future')}
+
+// news (diamonds, green / red / grey) and important people (★) in two fixed rows at the top of the chart, always the same size
+function lwIcons(){const box=$('lwicons');if(!box||!LW)return;const ts=LW.timeScale(),w=lwPane().w;let h='';
+ for(const q of LWICONS){const x=ts.timeToCoordinate(q.t);if(x==null||x<0||x>w)continue;
+  h+=q.k==='n'?`<i class="nd" style="left:${x}px;background:${q.c}" title="${esc(q.tip)}"></i>`:`<i class="ps" style="left:${x}px" title="${esc(q.tip)}">★</i>`}
+ box.innerHTML=h}
 
 }
 </script>
