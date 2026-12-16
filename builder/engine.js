@@ -107,3 +107,49 @@ function projection(s,b,x,vol){const H=PJD*24,now=b[x].t;let raw=0,nUp=0,nDn=0,n
 function stopTrace(b,X,AX,path,mins,from,to,dash,nm,show){const xs=[],ys=[];let k=0;for(let i=from;i<=to;i++){while(k+1<path.length&&path[k+1].i<=i)k++;xs.push(AX[i]);ys.push(path[k].s)}
  return[{x:xs,y:ys,mode:'lines',line:{color:'#e0115f',width:3,shape:'hv',dash},name:nm,legendgroup:nm,showlegend:show,hoverinfo:'skip'},
   {x:mins.filter(m=>m>=0).map(m=>X[m]),y:mins.map(m=>b[m].l),mode:'markers',marker:{size:13,color:'#e0115f',line:{width:2,color:'#fff'}},name:T('lg_swingmin'),legendgroup:'mins',showlegend:show,hovertext:mins.map(m=>T('lg_swingmin')+' '+fmt(b[m].l)),hoverinfo:'text'}]}
+// ---- trading patterns: chart patterns from the price swings + candlestick patterns, with what happened after each one
+function ptSwings(b,k,mm){const{ph,pl}=pivots(b,k);const pts=ph.map(i=>({i,t:'H',v:b[i].h})).concat(pl.map(i=>({i,t:'L',v:b[i].l}))).sort((a,c)=>a.i-c.i),z=[];
+ for(const p of pts){const q=z.at(-1);if(!q){z.push(p);continue}if(q.t===p.t){if((p.t==='H'&&p.v>q.v)||(p.t==='L'&&p.v<q.v))z[z.length-1]=p;continue}if(Math.abs(p.v/q.v-1)<mm)continue;z.push(p)}return z}
+function patterns(b,after){if(!b||b.length<20)return{chart:[],cdl:[]};
+ let mv=0;for(let i=1;i<b.length;i++)mv+=Math.abs(b[i].c/b[i-1].c-1);mv/=b.length-1;const tol=Math.max(.003,mv*1.2),z=ptSwings(b,3,tol*1.5),N=b.length;
+ const near=(a,c,t=tol)=>Math.abs(a/c-1)<=t;
+ const lineAt=(i0,y0,i1,y1,i)=>y0+(y1-y0)*(i-i0)/((i1-i0)||1);
+ const firstClose=(from,test)=>{for(let k=from+1;k<N;k++)if(test(k))return k;return null};
+ const res=(key,dir,pts,lines,conf,target,extra={})=>{const last=pts.at(-1).i,d=conf??last;return{key,dir,pts:pts.map(p=>p.i),lines,conf,target,d,last,...extra}};
+ const out=[],used=new Set();
+ for(let j=0;j<z.length;j++){
+  // head and shoulders (top) / inverse (bottom): 5 swings
+  if(j>=4){const[s1,n1,h,n2,s2]=z.slice(j-4,j+1),top=h.t==='H';
+   if(s1.t===h.t&&s2.t===h.t&&((top&&h.v>s1.v*(1+tol)&&h.v>s2.v*(1+tol))||(!top&&h.v<s1.v*(1-tol)&&h.v<s2.v*(1-tol)))&&near(s1.v,s2.v,tol*2.2)&&!used.has(h.i)){
+    const nk=k=>lineAt(n1.i,n1.v,n2.i,n2.v,k),conf=firstClose(s2.i,k=>top?b[k].c<nk(k):b[k].c>nk(k)),end=conf??Math.min(N-1,s2.i+6),hgt=Math.abs(h.v-nk(h.i));
+    out.push(res(top?'hs':'ihs',top?-1:1,[s1,n1,h,n2,s2],[{p:[s1,n1,h,n2,s2]},{i0:n1.i,y0:n1.v,i1:end,y1:nk(end),neck:1}],conf,nk(end)+(top?-hgt:hgt)));[s1,n1,h,n2,s2].forEach(p=>used.add(p.i));continue}}
+  // double top / bottom: 3 swings
+  if(j>=2){const[a,m,c]=z.slice(j-2,j+1),top=a.t==='H';
+   if(a.t===c.t&&near(a.v,c.v)&&Math.abs(m.v/a.v-1)>=tol*2&&c.i-a.i>=4&&!used.has(a.i)&&!used.has(c.i)){
+    const conf=firstClose(c.i,k=>top?b[k].c<m.v:b[k].c>m.v),end=conf??Math.min(N-1,c.i+6),hgt=Math.abs((a.v+c.v)/2-m.v);
+    out.push(res(top?'dtop':'dbot',top?-1:1,[a,m,c],[{p:[a,m,c]},{i0:m.i,y0:m.v,i1:end,y1:m.v,neck:1}],conf,m.v+(top?-hgt:hgt)));[a,m,c].forEach(p=>used.add(p.i));continue}}
+  // triangles: 4 swings (two highs, two lows) getting closer
+  if(j>=3){const q=z.slice(j-3,j+1),H=q.filter(p=>p.t==='H'),L=q.filter(p=>p.t==='L');if(H.length===2&&L.length===2&&!q.some(p=>used.has(p.i))){
+   const hf=near(H[0].v,H[1].v,tol*.8),lf=near(L[0].v,L[1].v,tol*.8),hd=H[1].v<H[0].v*(1-tol*.8),lu=L[1].v>L[0].v*(1+tol*.8);
+   let key=null;if(hf&&lu)key='tri_asc';else if(hd&&lf)key='tri_desc';else if(hd&&lu)key='tri_sym';
+   if(key){const up=k=>lineAt(H[0].i,H[0].v,H[1].i,H[1].v,k),dn=k=>lineAt(L[0].i,L[0].v,L[1].i,L[1].v,k),st=q[0].i,ls=q.at(-1).i;
+    if(up(ls)-dn(ls)<(up(st)-dn(st))*.85&&up(ls)>dn(ls)){
+     const conf=firstClose(ls,k=>b[k].c>up(k)||b[k].c<dn(k)),end=conf??Math.min(N-1,ls+8),dir=conf!=null?(b[conf].c>up(conf)?1:-1):(key==='tri_asc'?1:key==='tri_desc'?-1:0),hgt=up(st)-dn(st);
+     out.push(res(key,dir,q,[{i0:H[0].i,y0:H[0].v,i1:end,y1:up(end)},{i0:L[0].i,y0:L[0].v,i1:end,y1:dn(end)}],conf,conf!=null?(dir>0?up(conf)+hgt:dn(conf)-hgt):null,{bias:key==='tri_asc'?1:key==='tri_desc'?-1:0}));q.forEach(p=>used.add(p.i))}}}}
+ }
+ // candlestick patterns
+ const cdl=[],rng=c=>Math.max(1e-9,c.h-c.l),body=c=>Math.abs(c.c-c.o),avgR=b.reduce((a,c)=>a+rng(c),0)/N;
+ for(let i=5;i<N;i++){const c=b[i],p=b[i-1],down=b[i-1].c<b[i-5].c*(1-tol),up=b[i-1].c>b[i-5].c*(1+tol),bd=body(c),r=rng(c),lw=Math.min(c.o,c.c)-c.l,uw=c.h-Math.max(c.o,c.c);let key=null,dir=0;
+  if(r<avgR*.6){}
+  else if(i>=2&&(()=>{const a=b[i-2];return body(a)>avgR*.5&&body(p)<body(a)*.4&&bd>avgR*.5})()){const a=b[i-2];if(down&&a.c<a.o&&c.c>c.o&&c.c>(a.o+a.c)/2){key='c_mstar';dir=1}else if(up&&a.c>a.o&&c.c<c.o&&c.c<(a.o+a.c)/2){key='c_estar';dir=-1}}
+  if(!key&&r>=avgR*.6){
+   if(down&&p.c<p.o&&c.c>c.o&&c.o<=p.c&&c.c>=p.o&&bd>body(p)){key='c_beng';dir=1}
+   else if(up&&p.c>p.o&&c.c<c.o&&c.o>=p.c&&c.c<=p.o&&bd>body(p)){key='c_seng';dir=-1}
+   else if(down&&bd<=r*.35&&lw>=bd*2&&lw>=r*.55&&uw<=r*.15){key='c_hammer';dir=1}
+   else if(up&&bd<=r*.35&&uw>=bd*2&&uw>=r*.55&&lw<=r*.15){key='c_star';dir=-1}}
+  if(key)cdl.push({key,dir,i,d:i})}
+ // what happened after: move in the pattern's direction a few candles later (in this chart's candles)
+ for(const q of out)if(q.target!=null&&Math.abs(q.target/b[q.d].c-1)>.25)q.target=null;
+ const K=Math.max(3,Math.min(10,Math.round(N/40))),B=b.concat(after||[]);
+ for(const q of out.concat(cdl)){const e=q.d+K,dir=q.dir||0;if(e<B.length){const m=(B[e].c/B[q.d].c-1)*100;q.mv=m;q.v=!dir?'neutral':Math.abs(m)<mv*100*.5?'none':Math.sign(m)===dir?'ok':'opp'}else q.v='wait'}
+ return{chart:out,cdl,K}}
