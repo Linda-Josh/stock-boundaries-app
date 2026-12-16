@@ -52,6 +52,11 @@ SECTOR_WORDS = {"Semiconductors": ["chip", "semiconductor", "nvidia", "ai "], "T
                 "Telecom": ["telecom", "5g"]}
 
 
+# whole-market words: a statement with these moves every stock, not only one sector
+GENERAL_WORDS = ["stock market", "stocks", "economy", "recession", "inflation", "interest rate", "rates", "tariffs on all",
+                 "dow", "s&p", "wall street", "war ", "shutdown", "jobs report", "fed "]
+
+
 def statements():
     """Statements and posts by market-moving people, as reported in the news (minutes after they appear)."""
     rows = []
@@ -79,7 +84,9 @@ def statements_for(st, t, name, sec, ex):
     words = SECTOR_WORDS.get(sec, [])
     topical = low.apply(lambda x: any(w in x for w in words)) if words else False
     scoped = st["scope"].apply(lambda sc: "all" in sc or t in sc or sec in sc or ("TASE" in sc and ex == "TASE"))
-    pick = st[mine | (scoped & (topical | st["scope"].apply(lambda sc: "all" not in sc))) | (scoped & st["who"].isin(["Trump", "Federal Reserve"]))]
+    general = low.apply(lambda x: any(w in x for w in GENERAL_WORDS))
+    narrow = st["scope"].apply(lambda sc: "all" not in sc)          # e.g. OPEC -> energy, Bank of Israel -> TASE
+    pick = st[mine | (scoped & topical) | (scoped & narrow) | (scoped & general)]
     return news_rows(pick, "statement", 12)
 
 
