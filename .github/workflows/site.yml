@@ -37,6 +37,7 @@ jobs:
           mkdir -p _site/data
           cp index.html _site/
           cp builder/data/all.json _site/data/all.json
+          cp builder/data/m1.json _site/data/m1.json
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

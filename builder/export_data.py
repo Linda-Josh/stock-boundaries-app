@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "web-page", "engine.js")
 OUT = os.path.join(HERE, "data", "all.json")
 MAX_BARS = 520
+MAX_M1 = 900
 NEWS_DAYS = 30
 
 # page sector -> sector topics used for world news (core.SECTOR_TOPICS)
@@ -145,7 +146,26 @@ def main():
         out[t] = {"b": b, "n": n}
         ok += bool(b)
         print(f"{t}: {len(b)} candles, {len(n)} news")
+    # 1-minute candles, last 2 trading days (Yahoo keeps 1-minute data for about a week)
+    m1 = {}
+    for t, name, sec, ex in cos:
+        try:
+            df = core.fetch_prices(t, "2d", "1m")
+            if df is None or df.empty:
+                continue
+            df = df.dropna(subset=["Open", "High", "Low", "Close"]).tail(MAX_M1)
+            rows = []
+            for ts, r in df.iterrows():
+                ts = pd.Timestamp(ts)
+                ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+                rows.append([int(ts.timestamp()), r4(r["Open"]), r4(r["High"]), r4(r["Low"]), r4(r["Close"])])
+            m1[t] = rows
+        except Exception as e:
+            print(f"{t}: 1-minute failed {e}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(os.path.join(os.path.dirname(OUT), "m1.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tickers": m1}, f, separators=(",", ":"))
+    print(f"1-minute candles: {len(m1)} companies")
     data = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tickers": out}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
