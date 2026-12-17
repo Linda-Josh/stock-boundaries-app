@@ -59,6 +59,7 @@ body.cfull{overflow:hidden}body.cfull #cw{position:fixed!important;inset:0;z-ind
 body.cfull #cw>*{display:none!important}body.cfull #cw>#ctools,body.cfull #cw>#chart,body.cfull #cw>#xbar,body.cfull #cw>#ybar,body.cfull #cw>#rsi{display:revert!important}body.cfull #cw>#ctools{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:4px;margin:0 0 4px;order:-1}body.cfull #ctools button{flex:0 0 auto;font-size:12px;padding:4px 8px;min-height:30px}body.cfull #chart{height:calc(100vh - 62px)!important;min-height:0!important;flex:1 0 auto}body.cfull #cw>#rsi{display:none!important}body.cfull .bnav{display:none!important}
 body.cfull #fsbtn{background:#101828;color:#fff;border-color:#101828}
 @media (max-width:900px){body.cfull #chart{height:calc(100vh - 52px)!important}}
+#fsfab{position:absolute;right:70px;bottom:34px;z-index:40;width:44px;height:44px;border-radius:12px;border:0;background:rgba(16,24,40,.82);color:#fff;font-size:22px;line-height:44px;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}#fsfab:hover{background:#101828}body.cfull #fsfab{right:70px;bottom:40px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1435,6 +1436,11 @@ function toggleFull(on){const b=document.body,want=on===undefined?!b.classList.c
  if(want&&isPhone()&&innerHeight>innerWidth)toast(T('full_rot'));setTimeout(()=>{try{rsz()}catch(e){}},120)}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('cfull'))toggleFull(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('cfull'))toggleFull(false)});
+
+// a big full-screen button on the chart itself
+(function(){const c=$('chart');if(!c||$('fsfab'))return;const b=document.createElement('button');b.id='fsfab';b.type='button';b.textContent='⛶';b.title=T('z_full');b.setAttribute('aria-label',T('z_full'));
+ b.addEventListener('click',e=>{e.stopPropagation();toggleFull()});c.appendChild(b);new MutationObserver(()=>{if(b.parentNode!==c)c.appendChild(b)}).observe(c,{childList:true});
+ const upd=()=>{const on=document.body.classList.contains('cfull');b.textContent=on?'✕':'⛶';b.title=T(on?'z_full_x':'z_full');b.setAttribute('aria-label',b.title)};new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']})})();
 
 }
 </script>
