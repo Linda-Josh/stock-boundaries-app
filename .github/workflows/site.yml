@@ -116,7 +116,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  # GitHub's timer (schedule) does not fire for this project, so each run starts the next one about 15 minutes after it began
+  # GitHub's timer (schedule) does not fire for this project, so each run starts the next one: every 5 minutes in trading hours, otherwise every 15
   next:
     needs: [build, deploy]
     if: always()
@@ -130,7 +130,10 @@ jobs:
           R: ${{ github.repository }}
         run: |
           START=$(gh api repos/$R/actions/runs/${{ github.run_id }} -q .run_started_at)
-          WAIT=$(( 900 - ( $(date -u +%s) - $(date -u -d "$START" +%s) ) ))
+          H=$(date -u +%H); D=$(date -u +%u); EVERY=900
+          # trading hours (Tel Aviv 07-15 UTC, New York 13:30-21 UTC, Mon-Fri): every 5 minutes; otherwise every 15
+          if [ "$D" -le 5 ] && [ "$H" -ge 7 ] && [ "$H" -le 20 ]; then EVERY=300; fi
+          WAIT=$(( EVERY - ( $(date -u +%s) - $(date -u -d "$START" +%s) ) ))
           [ $WAIT -lt 60 ] && WAIT=60
           echo "next update in $WAIT seconds"; sleep $WAIT
           Q=$(gh api "repos/$R/actions/workflows/site.yml/runs?status=queued" -q .total_count)

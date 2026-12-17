@@ -983,7 +983,7 @@ $('csv').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
  if(bars.length<30){toast(T('csv_rows'));return}const name=f.name.replace(/\.csv$/i,'').slice(0,12).toUpperCase();state[name]={bars,news:[],manual:[]};per={h:0};syncPer();cur=name;chips();render();toast(T('csv_loaded',bars.length,name))});
 const ro=new ResizeObserver(()=>{rsz()});ro.observe($('chart'));
 const SAVED_CUR=(()=>{try{return localStorage.getItem('sb_cur')||''}catch(e){return''}})(),SAVED_CNDL=(()=>{try{return localStorage.getItem('sb_cndl')||''}catch(e){return''}})();
-applyLang();load(SOLO&&SOLO_T&&CO[SOLO_T]?SOLO_T:SAVED_CUR&&CO[SAVED_CUR]?SAVED_CUR:'CL=F');if(SOLO?SOLO_C==='1d':SAVED_CNDL==='1d')setTimeout(()=>setCandles('1d'),300);notePrices();loadReal();setInterval(loadReal,10*60e3);loadLive();setInterval(loadLive,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive()});
+applyLang();load(SOLO&&SOLO_T&&CO[SOLO_T]?SOLO_T:SAVED_CUR&&CO[SAVED_CUR]?SAVED_CUR:'CL=F');if(SOLO?SOLO_C==='1d':SAVED_CNDL==='1d')setTimeout(()=>setCandles('1d'),300);notePrices();loadReal();setInterval(loadReal,2*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadReal()});loadLive();setInterval(loadLive,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive()});
 $('lang').addEventListener('input',notePrices);
 function resetDates(){if(per.from!=null)return;const b=state[cur].bars,last=b.at(-1).t;$('pto').value=toLocal(last);$('pfrom').value=toLocal(per.today?todayFrom(b):last-(per.h||168)*3600e3)}
 resetDates();
