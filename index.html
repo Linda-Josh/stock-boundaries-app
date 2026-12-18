@@ -877,7 +877,7 @@ function ensure(t){if(!state[t]){if(hasReal(t)){state[t]=realSeries(t);return}co
   if(OIL_LINKED[t]){const k=OIL_LINKED[t],wx=t==='HO=F'||t==='NG=F';s.news=OIL_NEWS.map(n=>({title:n.title,src:n.src,out:n.out,url:n.url,cat:n.cat,real:true,date:n.d,i:Math.round((Date.parse(n.d+':00:00Z')-t0)/3600e3),score:n.s*k*(n.cat==='weather'&&wx?1.6:1),imp:n.imp,k:[],on:true}))}
   else s.news=(NEWS[t]||[]).map(([title,off])=>{const se=sentiment(title);return{title,i:s.bars.length+off,...se,cat:/regulat|export|investigation|fed|rates/i.test(title)?'world':'company',src:'Sample',on:true}});
   s.manual=[];state[t]=s}}
-function load(t){
+function load(t){try{if(!SOLO&&LAST_REAL&&Date.now()-LAST_REAL>60e3){LAST_REAL=Date.now();setTimeout(()=>loadReal(),300)}}catch(e){}
  if(D1&&!hasReal(t)&&CO[t]?.k&&!D1TRIED[t]){D1TRIED[t]=1;toast(T('loading_co',t));fetchD1Chunk(CO[t].k).then(()=>load(t));return}
  if((M1||D1)&&!hasReal(t)&&CO[t]){M1=false;D1=false;for(const k of Object.keys(state))delete state[k];for(const k of Object.keys(PREV))delete PREV[k];per={h:168};document.querySelectorAll('#cndl [data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c==='1h'));toast(T('m1_none'))}
  if(needsChunk(t)){toast(T('loading_co',t));fetchChunk(CO[t].k).then(()=>{if(CB[t])load(t);else toast(T('no_data_co',t))});return}
@@ -992,7 +992,7 @@ $('csv').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)ret
  if(bars.length<30){toast(T('csv_rows'));return}const name=f.name.replace(/\.csv$/i,'').slice(0,12).toUpperCase();state[name]={bars,news:[],manual:[]};per={h:0};syncPer();cur=name;chips();render();toast(T('csv_loaded',bars.length,name))});
 const ro=new ResizeObserver(()=>{rsz()});ro.observe($('chart'));
 const SAVED_CUR=(()=>{try{return localStorage.getItem('sb_cur')||''}catch(e){return''}})(),SAVED_CNDL=(()=>{try{return localStorage.getItem('sb_cndl')||''}catch(e){return''}})();
-applyLang();load(SOLO&&SOLO_T&&CO[SOLO_T]?SOLO_T:SAVED_CUR&&CO[SAVED_CUR]?SAVED_CUR:'CL=F');if(SOLO?SOLO_C==='1d':SAVED_CNDL==='1d')setTimeout(()=>setCandles('1d'),300);notePrices();loadReal();let LAST_REAL=Date.now();const autoReal=()=>{if(D1)return;if(Date.now()-LAST_REAL<5*60e3-5e3)return;LAST_REAL=Date.now();loadReal()};setInterval(autoReal,30e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoReal()});loadLive();setInterval(loadLive,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive()});
+applyLang();load(SOLO&&SOLO_T&&CO[SOLO_T]?SOLO_T:SAVED_CUR&&CO[SAVED_CUR]?SAVED_CUR:'CL=F');if(SOLO?SOLO_C==='1d':SAVED_CNDL==='1d')setTimeout(()=>setCandles('1d'),300);notePrices();loadReal();var LAST_REAL=Date.now();const autoReal=()=>{if(D1)return;if(Date.now()-LAST_REAL<5*60e3-5e3)return;LAST_REAL=Date.now();loadReal()};setInterval(autoReal,30e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoReal()});loadLive();setInterval(loadLive,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadLive()});
 $('lang').addEventListener('input',notePrices);
 function resetDates(){if(per.from!=null)return;const b=state[cur].bars,last=b.at(-1).t;$('pto').value=toLocal(last);$('pfrom').value=toLocal(per.today?todayFrom(b):last-(per.h||168)*3600e3)}
 resetDates();
