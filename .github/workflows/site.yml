@@ -88,7 +88,7 @@ jobs:
           mkdir -p _site/data
           cp builder/data/live.json _site/data/live.json || true
           mkdir -p _site/data/nu && cp builder/data/nu/*.json _site/data/nu/ || true
-          cp index.html _site/
+          cp index.html _site/ && (cp update-msg.html _site/ 2>/dev/null || true)
           cp builder/data/all.json _site/data/all.json
           cp builder/data/m1.json _site/data/m1.json
           cp builder/data/d1.json _site/data/d1.json || true
